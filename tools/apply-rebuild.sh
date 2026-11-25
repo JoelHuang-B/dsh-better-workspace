@@ -15,9 +15,11 @@ SRC="${1:?usage: apply-rebuild.sh <pristine-0.44.1-package-dir>}"
 
 [ -f "$PATCH" ] || { echo "missing patch: $PATCH" >&2; exit 1; }
 [ -f "$SRC/package.json" ] || { echo "not a package dir: $SRC" >&2; exit 1; }
+SRC="$(cd "$SRC" && pwd)"
 
 node -e '
-const p = require(process.argv[1] + "/package.json");
+const fs = require("node:fs");
+const p = JSON.parse(fs.readFileSync(process.argv[1] + "/package.json", "utf8"));
 if (p.name !== "dsh-better-workspace" || p.version !== "0.44.1") {
   console.error("expected pristine dsh-better-workspace 0.44.1, got " + p.name + "@" + p.version);
   process.exit(1);
