@@ -1,5 +1,5 @@
 /**
- * dsh-better-workspace — panel stylesheet (package-local client chunk).
+ * dsh-better-workspace-custom — panel stylesheet (package-local client chunk).
  *
  * The plugin stylesheet lives here; apply() awaits this chunk once and StyleNode renders whatever CSS_TEXT it published.
  *
@@ -9,7 +9,7 @@
  * match /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-better-workspace',
+  id: 'dsh-better-workspace-custom',
   chunk: 'client.styles.js',
   factory: () => {
     const CSS_TEXT = [

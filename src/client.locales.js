@@ -1,5 +1,5 @@
 /**
- * dsh-better-workspace — locale dictionaries (package-local client chunk).
+ * dsh-better-workspace-custom — locale dictionaries (package-local client chunk).
  *
  * Every shipped language table lives here so the entry file stays readable; apply() awaits this chunk once before registering the namespace.
  *
@@ -9,7 +9,7 @@
  * match /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-better-workspace',
+  id: 'dsh-better-workspace-custom',
   chunk: 'client.locales.js',
   factory: () => {
 

@@ -1,39 +1,40 @@
 #!/usr/bin/env bash
+# Rebase src/ from a pristine dsh-better-workspace@0.44.1 package.
+#
+#   bash tools/apply-rebuild.sh <pristine-package-dir>
+#
+# Applies patches/0001-better-workspace-0.44.1-custom.patch to a scratch copy,
+# restores the custom package identity, copies the five sources into this repo's
+# src/, and runs the syntax checks. It never writes into a DSH profile:
+# deployment is tools/pack.sh plus installing the produced tgz.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PATCH="$ROOT/patches/0001-better-workspace-0.44.1-custom.patch"
-TARGET="${1:-$HOME/.dsh/profiles/desktop/node_modules/dsh-better-workspace}"
+SRC="${1:?usage: apply-rebuild.sh <pristine-0.44.1-package-dir>}"
 
-if [ ! -f "$PATCH" ]; then
-  echo "missing patch: $PATCH" >&2
-  exit 1
-fi
-if [ ! -f "$TARGET/package.json" ]; then
-  echo "target is not a dsh-better-workspace package: $TARGET" >&2
-  exit 1
-fi
+[ -f "$PATCH" ] || { echo "missing patch: $PATCH" >&2; exit 1; }
+[ -f "$SRC/package.json" ] || { echo "not a package dir: $SRC" >&2; exit 1; }
 
 node -e '
 const p = require(process.argv[1] + "/package.json");
 if (p.name !== "dsh-better-workspace" || p.version !== "0.44.1") {
-  console.error("expected dsh-better-workspace 0.44.1, got " + p.name + "@" + p.version);
+  console.error("expected pristine dsh-better-workspace 0.44.1, got " + p.name + "@" + p.version);
   process.exit(1);
-}
-' "$TARGET"
+}' "$SRC"
 
-cd "$TARGET"
-echo "checking patch against $TARGET"
-patch -p1 --dry-run < "$PATCH"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+cp -R "$SRC"/. "$WORK"/
 
-BACKUP="$TARGET.installed-backup-$(date +%Y%m%d-%H%M%S)"
-cp -a "$TARGET" "$BACKUP"
-echo "backup: $BACKUP"
+patch -d "$WORK" -p1 --dry-run < "$PATCH"
+patch -d "$WORK" -p1 < "$PATCH"
+node "$ROOT/tools/rename-identity.mjs" "$WORK"
 
-patch -p1 < "$PATCH"
-node --check src/client.js
-node --check src/client.styles.js
-node --check src/client.locales.js
+for f in client.js client.styles.js client.locales.js index.js title-source.js; do
+  cp "$WORK/src/$f" "$ROOT/src/$f"
+  node --check "$ROOT/src/$f"
+done
 
-echo "installed. Fully quit every DSH NEXT process (including tray/background), then start DSH again."
-echo "rollback: rm -rf \"$TARGET\" && mv \"$BACKUP\" \"$TARGET\""
+echo
+echo "rebased; review with: git -C \"$ROOT\" diff --stat"

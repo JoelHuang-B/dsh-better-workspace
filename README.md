@@ -1,4 +1,6 @@
-# dsh-better-workspace
+# dsh-better-workspace-custom
+
+> 本仓库是 [dsh-better-workspace](https://github.com/KannaKuron/dsh-better-workspace) 0.44.1 的自定义 fork，独立打包为 `dsh-better-workspace-custom`，按本地 tarball 安装。上游 npm 包停用即可，两边不会互相覆盖；行 id 仍保留为 `better-workspace`，现有的外观自定义（styling）零迁移。
 
 [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 
@@ -88,12 +90,16 @@
 
 ## 安装
 
+本包不在 npm 上，按本地 tarball 安装：
+
 ```bash
-dsh plugin --profile web add dsh-better-workspace   # npm 公开包
-# 源码与 Release: https://github.com/KannaKuron/dsh-better-workspace
+pnpm pack                      # 产出 dsh-better-workspace-custom-<version>.tgz
+dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
 ```
 
-纯 JS、零构建、零 npm 依赖(只依赖 dsh 客户端基线模块),安装不触发任何构建脚本。装完**重启 DSH** 即生效。
+纯 JS、零构建、零 npm 依赖(只依赖 dsh 客户端基线模块)，安装不触发任何构建脚本。tgz 必须留在磁盘上——profile 的依赖指向它，删掉后重新安装会失败。装完刷新页面；若侧栏没变化，**完全退出并重启 DSH**。
+
+升级本包：改版本号 → `pnpm pack` → 先移除再安装新 tgz（HMR 下同版本 / 同路径会被 `already-installed` 拒绝）。
 
 <details>
 <summary>手动挂载(不用 CLI 时)</summary>
@@ -103,7 +109,7 @@ dsh plugin --profile web add dsh-better-workspace   # npm 公开包
 ```yaml
 - insert:
     - id: better-workspace
-      name: 'dsh-better-workspace'
+      name: 'dsh-better-workspace-custom'
 ```
 
 </details>

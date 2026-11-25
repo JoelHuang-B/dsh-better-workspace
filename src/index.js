@@ -1,5 +1,5 @@
 /**
- * dsh-better-workspace — host half (plain JavaScript, no build step).
+ * dsh-better-workspace-custom — host half (plain JavaScript, no build step).
  *
  * The feature lives in the client half (src/client.js): the hierarchy tree,
  * the add-workspace flow, and view state (persisted in the browser through the
@@ -8,7 +8,7 @@
  */
 import { registerTitleSource } from './title-source.js'
 
-export const name = 'dsh-better-workspace'
+export const name = 'dsh-better-workspace-custom'
 
 /**
  * The schemastery module, resolved LAZILY: it is a PEER, so a profile whose
@@ -28,7 +28,7 @@ try {
 } catch (error) {
   Schema = null
   console.warn(
-    '[dsh-better-workspace] @deepseek-ai/schemastery is not resolvable here; the row Config surface is absent'
+    '[dsh-better-workspace-custom] @deepseek-ai/schemastery is not resolvable here; the row Config surface is absent'
     + ' (the browser features do not depend on it): ' + (error && error.message || String(error)),
   )
 }
@@ -57,6 +57,6 @@ export async function apply(ctx) {
     ? (msg) => ctx.logger.info(msg)
     : (msg) => console.log(msg)
   const registered = await registerTitleSource(ctx, log)
-  log('[dsh-better-workspace] host half loaded; UI runs in the browser (client half)'
+  log('[dsh-better-workspace-custom] host half loaded; UI runs in the browser (client half)'
     + (registered ? '; session title provenance projection registered' : '; title provenance unavailable'))
 }

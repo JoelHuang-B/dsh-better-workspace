@@ -1,22 +1,23 @@
-# dsh-better-workspace bundle patch.
+# dsh-better-workspace-custom bundle patch.
 #
-# Installed through the official CLI —
+# 本包是 dsh-better-workspace@0.44.1 的自定义 fork，独立打包、独立安装：
 #
-#   dsh plugin --profile <name> add dsh-better-workspace
+#   pnpm pack
+#   dsh plugin --profile <name> add <absolute-path>/dsh-better-workspace-custom-<version>.tgz
 #
-# — the command reconciles dsh.profile.bundles against installed packages and,
-# seeing this declaration, merges THIS patch exactly like the manual mount
-# line below. No profile file edits needed.
+# 行 id 保持 'better-workspace'：profile 的 cordis.patch.yml 以行 id 为键
+# 持久化整段 styling/appearance 配置（设置卡也按这个 id 读取 forms），
+# 改名会让用户已有的自定义外观全部失配。
 #
 # Manual mount equivalent (profile cordis.patch.yml):
 #
 #   - insert:
 #       - id: better-workspace
-#         name: 'dsh-better-workspace'
+#         name: 'dsh-better-workspace-custom'
 #
 # Only the Node half loads through this row; the web client half is served
 # through the package's exports["./client"] entry and mounted by the browser
 # boot graph (window.__DSH_BOOT__).
 - insert:
     - id: better-workspace
-      name: 'dsh-better-workspace'
+      name: 'dsh-better-workspace-custom'
