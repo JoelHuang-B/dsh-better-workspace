@@ -46,7 +46,7 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
 <table>
 <tr>
 <td align="center" width="58%"><img src="docs/screenshots/3-appearance-dialog.png" alt="Appearance dialog with live preview"/></td>
-<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), font weight, font shadow, an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. A new global switch, <b>Color icons and rails only</b>, paints custom colors on row icons and the left rail while labels keep the theme default; it applies to every row. Reset returns to default in one click.</td>
+<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), font weight, font shadow, an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. Folder rows get an extra <b>Group background</b> section: flip the switch, pick a color, drag opacity and radius, and the preview follows live. A new global switch, <b>Color icons and rails only</b>, paints custom colors on row icons and the left rail while labels keep the theme default; it applies to every row. Reset returns to default in one click.</td>
 </tr>
 <tr>
 <td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="Custom appearance result"/></td>

@@ -2198,6 +2198,28 @@ window.__ModuleLoader__.load({
       }
       return readAppearance(merged)
     }
+    // Group background ("分组底色") rides the SAME styling entry as the row
+    // appearance, but it is not part of the row-appearance contract: only
+    // folder rows edit it, and the group box/head renderers read it straight
+    // from the persisted entry. Kept separate from readAppearance so the
+    // colour/weight/shadow equality checks never see these extra keys.
+    const GROUP_TONE_DEFAULTS = { bg: '', on: false, opacity: 30, radius: 8 }
+    const clampGroupTonePercent = (value, fallback) => {
+      const n = Number(value)
+      return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback
+    }
+    const readGroupTone = (raw) => {
+      const src = raw && typeof raw === 'object' ? raw : {}
+      const bg = typeof src.bg === 'string' ? src.bg : ''
+      const radius = Number(src.radius)
+      return {
+        bg,
+        exact: src.bgMode === 'exact',
+        on: bg !== '' && src.bgOn !== false,
+        opacity: clampGroupTonePercent(src.bgOpacity, GROUP_TONE_DEFAULTS.opacity),
+        radius: Number.isFinite(radius) ? Math.max(0, Math.min(28, Math.round(radius))) : GROUP_TONE_DEFAULTS.radius,
+      }
+    }
 
     // rc.1 keyboard trigger, mirroring the shared menu's own getTriggerProps:
     // ContextMenu or Shift+F10 opens the row menu and the row itself is
@@ -3092,14 +3114,22 @@ window.__ModuleLoader__.load({
      * solid icon) clears the row's entry instead of pinning a redundant copy;
      * Reset removes the entry outright.
      */
-    function CustomizeDialog({ open, seedKey, initial, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
+    function CustomizeDialog({ open, seedKey, initial, toneEntry, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
       // Icons render only for workspace / workspace-folder rows. Session rows
       // already carry the official status dot (pending/running/done) in the
       // leading slot, and session sub-group rows have no icon either — so the
       // icon grid is offered only where it actually displays.
       const allowIcon = kind === 'folder' || kind === 'workspace'
+      // The group box exists only behind a folder row; workspaces and sessions
+      // keep the run-time hover wash, so their dialog gets no background tone.
+      const allowGroupTone = kind === 'folder'
       const fallback = readAppearance(defaults)
       const [draft, setDraft] = React.useState(DEFAULT_APPEARANCE)
+      const [tone, setTone] = React.useState(GROUP_TONE_DEFAULTS)
+      // True once the operator actually picks a background colour (or flips
+      // the switch on). A legacy entry painted by the old hue-ladder must keep
+      // its look when the dialog is opened and closed without touching it.
+      const [bgTouched, setBgTouched] = React.useState(false)
       // The seed reads the CURRENT initial through a ref, and the effect keys
       // on the edited row (seedKey) instead of the initial object: the owner
       // rebuilds that object on every render, and a running Session re-renders
@@ -3108,15 +3138,25 @@ window.__ModuleLoader__.load({
       // default" report). Only opening the dialog or switching rows re-seeds.
       const initialRef = React.useRef(initial)
       initialRef.current = initial
+      const toneRef = React.useRef(toneEntry)
+      toneRef.current = toneEntry
       React.useEffect(() => {
         if (!open) return
         const seed = initialRef.current
         const base = readAppearance(seed)
         setDraft({ ...base, icon: (seed && seed.icon) || 'solid' })
+        setTone(readGroupTone(toneRef.current))
+        setBgTouched(false)
       }, [open, seedKey])
       if (!open) return null
-      const unchanged = APPEARANCE_FIELDS.every((field) => draft[field] === fallback[field])
+      const seedTone = readGroupTone(toneRef.current)
+      const appearanceUnchanged = APPEARANCE_FIELDS.every((field) => draft[field] === fallback[field])
         && (!allowIcon || (draft.icon || 'solid') === 'solid')
+      // A group box is stored state: committing "nothing changed" is only safe
+      // when the row carries no box either, otherwise the null write would
+      // silently erase an existing background.
+      const toneUnchanged = !allowGroupTone
+        || (!tone.on && !(seedTone.on && seedTone.bg !== ''))
       const commit = () => {
         const entry = {
           color: draft.color,
@@ -3124,9 +3164,23 @@ window.__ModuleLoader__.load({
           shadow: draft.shadow || undefined,
           ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
         }
-        onChange(unchanged ? null : entry)
+        if (allowGroupTone && tone.on && tone.bg !== '') {
+          entry.bg = tone.bg
+          entry.bgOn = true
+          entry.bgOpacity = tone.opacity
+          entry.radius = tone.radius
+          // `exact` = paint the picked colour as-is (alpha from bgOpacity).
+          // Entries written by the old fork carry no mode and keep the
+          // hue-only ladder unless the operator actually picks a new colour,
+          // so opening the dialog never repaints a group by itself.
+          if (seedTone.exact || bgTouched) entry.bgMode = 'exact'
+        }
+        onChange(appearanceUnchanged && toneUnchanged ? null : entry)
         onClose()
       }
+      const setToneField = (patch) => setTone((prev) => ({ ...prev, ...patch }))
+      const toneOn = allowGroupTone && tone.on && tone.bg !== ''
+      const swatchActive = (swatch) => tone.bg.toLowerCase() === swatch.toLowerCase()
       return E(ui.Modal, {
         open: true,
         onClose,
@@ -3157,6 +3211,79 @@ window.__ModuleLoader__.load({
             }, E('span', { className: 'bw-switch-thumb' })),
           ),
           E('div', { className: 'bw-hint' }, t('custom.colorIconRailOnly.hint')),
+          allowGroupTone ? E('div', { className: 'bw-group-tone' },
+            E('div', { className: 'bw-setting-row' },
+              E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
+              E('button', {
+                type: 'button',
+                role: 'switch',
+                'aria-checked': toneOn,
+                'aria-label': t('custom.groupBg'),
+                className: cls('bw-switch', toneOn && 'bw-switch-on'),
+                onClick: () => {
+                  if (!tone.on) setBgTouched(true)
+                  setToneField({ on: !tone.on, bg: tone.bg || '#5b8def' })
+                },
+              }, E('span', { className: 'bw-switch-thumb' })),
+            ),
+            toneOn ? E('div', { className: 'bw-field' },
+              t('custom.color'),
+              E('div', { className: 'bw-dialog-input-row' },
+                SWATCHES.filter((swatch) => swatch !== '').map((swatch) => E('button', {
+                  key: swatch,
+                  type: 'button',
+                  className: cls('bw-swatch', swatchActive(swatch) && 'bw-swatch-active'),
+                  style: { background: swatch },
+                  'aria-label': swatch,
+                  onClick: () => { setBgTouched(true); setToneField({ bg: swatch, on: true }) },
+                })),
+                E('input', {
+                  type: 'color',
+                  className: 'bw-color-input',
+                  value: /^#[0-9a-f]{6}$/i.test(tone.bg) ? tone.bg : '#5b8def',
+                  onChange: (e) => { setBgTouched(true); setToneField({ bg: e.target.value, on: true }) },
+                }),
+              ),
+              E('div', { className: 'bw-range-row' },
+                E('span', { className: 'bw-range-label' }, t('custom.groupBg.opacity')),
+                E('input', {
+                  type: 'range',
+                  className: 'bw-slider',
+                  min: 0,
+                  max: 100,
+                  step: 1,
+                  value: tone.opacity,
+                  'aria-label': t('custom.groupBg.opacity'),
+                  onChange: (e) => setToneField({ opacity: Number(e.target.value) }),
+                }),
+                E('span', { className: 'bw-range-value' }, tone.opacity + '%'),
+              ),
+              E('div', { className: 'bw-range-row' },
+                E('span', { className: 'bw-range-label' }, t('custom.groupBg.radius')),
+                E('input', {
+                  type: 'range',
+                  className: 'bw-slider',
+                  min: 0,
+                  max: 28,
+                  step: 1,
+                  value: tone.radius,
+                  'aria-label': t('custom.groupBg.radius'),
+                  onChange: (e) => setToneField({ radius: Number(e.target.value) }),
+                }),
+                E('span', { className: 'bw-range-value' }, tone.radius + 'px'),
+              ),
+              E('div', { className: 'bw-field' },
+                t('custom.preview'),
+                E('div', {
+                  className: 'bw-group-preview',
+                  style: {
+                    background: 'color-mix(in srgb, ' + tone.bg + ' ' + tone.opacity + '%, transparent)',
+                    borderRadius: tone.radius + 'px',
+                  },
+                }, E('span', null, t('custom.preview.sample'))),
+              ),
+            ) : E('div', { className: 'bw-hint' }, t('custom.groupBg.hint')),
+          ) : null,
           E(AppearanceControls, {
             value: draft,
             // patch.icon must WIN: the trailing fallback only fills the
@@ -4392,7 +4519,7 @@ window.__ModuleLoader__.load({
         const sat = groupToneSaturation(tone)
         const lit = Number(tone.lightness)
         const boxLit = Math.max((Number.isFinite(lit) ? lit : 15) - 2, GROUP_BOX_MIN_LIGHTNESS)
-        const hue = hueOfColor(entry.bg)
+        const hue = entry.bgMode === 'exact' ? null : hueOfColor(entry.bg)
         const color = hue === null
           ? 'color-mix(in srgb, ' + entry.bg + ' ' + Math.max(0, Math.min(100, alpha)) + '%, transparent)'
           : 'hsl(' + hue + ' ' + (Number.isFinite(sat) ? Math.max(0, Math.min(100, sat)) : 20) + '% '
@@ -4411,7 +4538,7 @@ window.__ModuleLoader__.load({
         const entry = styleEntry(key)
         if (!entry || !entry.bg || entry.bgOn === false) return null
         const tone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
-        const hue = hueOfColor(entry.bg)
+        const hue = entry.bgMode === 'exact' ? null : hueOfColor(entry.bg)
         const sat = groupToneSaturation(tone)
         const headLitRaw = Number(tone.headLightness)
         const headLit = (Number.isFinite(headLitRaw) ? headLitRaw : 30) - 2
@@ -4438,7 +4565,7 @@ window.__ModuleLoader__.load({
         if (!groupBoxStyleOf(key)) return null
         const entry = styleEntry(key)
         const tone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
-        const hue = hueOfColor(entry.bg)
+        const hue = entry.bgMode === 'exact' ? null : hueOfColor(entry.bg)
         if (hue === null) return 'color-mix(in srgb, ' + entry.bg + ' 10%, transparent)'
         const sat = groupToneSaturation(tone)
         const headLitRaw = Number(tone.headLightness)
@@ -7896,6 +8023,9 @@ window.__ModuleLoader__.load({
           initial: customize
             ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
             : undefined,
+          // The raw entry (not appearanceOf) carries the group background keys
+          // that readAppearance intentionally drops.
+          toneEntry: customize ? styleEntry(customize.entryKey) : null,
           onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
           onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
           onClose: () => setCustomize(null),
