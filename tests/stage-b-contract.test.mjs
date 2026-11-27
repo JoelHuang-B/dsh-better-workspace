@@ -10,8 +10,8 @@ const locales = fs.readFileSync(path.join(root, 'src/client.locales.js'), 'utf8'
 
 const cases = [
   ['workspace hover tint uses 8%', js.includes("wsColor + ' 8%, transparent)'")],
-  ['group saturation is floored at 32', js.includes('GROUP_BOX_MIN_SATURATION = 32') && (js.match(/groupToneSaturation\(tone\)/g) || []).length >= 2],
-  ['group box lightness floors at 18', js.includes('GROUP_BOX_MIN_LIGHTNESS = 18') && js.includes('Math.max((Number.isFinite(lit) ? lit : 15) - 2, GROUP_BOX_MIN_LIGHTNESS)')],
+  ['legacy group tone keeps the old look', js.includes('toneRevision === undefined') && js.includes('Math.max(lightness, 18)') && js.includes('Math.max(saturation, 32)')],
+  ['group tone fills the box with an active layer', js.includes('groupToneColorOf') && js.includes('--bw-group-bg-active')],
   ['group header brightness ladder exists', ['headOpacity + 4', 'headOpacity + 6', 'headOpacity + 10'].every((s) => js.includes(s))],
   ['group box exposes active state', js.includes("'data-group-active': groupActive")],
   ['group header gets the bw-group-head class', js.includes("groupHead && 'bw-group-head'")],
