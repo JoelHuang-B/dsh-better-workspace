@@ -14,7 +14,7 @@ const cases = [
   ['group tone fills the box with an active layer', js.includes('groupToneColorOf') && js.includes('--bw-group-bg-active')],
   ['group header brightness ladder exists', ['headAt(0)', 'headAt(3)', 'headAt(6)', 'headAt(9)'].every((s) => js.includes(s))],
   ['group box exposes active state', js.includes("'data-group-active': groupActive")],
-  ['active workspace card floats inside its group', css.includes('.bw-group-box>.bw-ws-block::before{inset:2px 3px 3px 3px;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}') && css.includes('.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}')],
+  ['active workspace card floats inside its group', css.includes('.bw-group-box>.bw-ws-block::before{inset:0 3px 3px 3px;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}') && css.includes('.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}')],
   ['active workspace card tucks its top corners under the group header', css.includes('border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)')],
   ['active workspace fill is a CSS variable, not a block background', js.includes("'--bw-ws-active-tint': wsActiveTint") && !js.includes('backgroundColor: wsActiveTint')],
   ['workspace hover fill rides the same card layer', css.includes('.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}')],
