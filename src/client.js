@@ -7205,6 +7205,11 @@ window.__ModuleLoader__.load({
         const groupActive = pathHoldsCurrent(currentWsPath, node.path) || nodeHoldsCurrent(node)
         const boxStyle = groupBoxStyleOf('folder:' + idPath)
         const headStyle = boxStyle ? groupHeadStyleOf('folder:' + idPath) : null
+        // Collapsed groups show the header alone: its extra ladder rung would
+        // read as a second, lighter card floating inside the group fill. Let
+        // the box colour show through instead, so the closed group is one
+        // solid surface. Hover/active rungs stay for feedback.
+        if (headStyle && !expanded) headStyle['--bw-group-head-base'] = 'transparent'
         const header = E(FolderRow, {
           key: 'f-' + idPath,
           node,
