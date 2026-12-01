@@ -55,6 +55,7 @@ window.__ModuleLoader__.load({
       '.bw-group-box[data-collapsed="1"]{padding:0}',
       '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px}',
       '.bw-group-box>.bw-ws-block{margin:0;border-radius:0}',
+      '.bw-group-box>.bw-ws-block.bw-ws-active{border-radius:8px}',
       '.bw-ws-block.bw-ws-hover-tint{transition:background-color .16s ease}',
       '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover{background-color:var(--bw-ws-hover-tint)!important}',
       '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:transparent}',
