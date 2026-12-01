@@ -4683,11 +4683,17 @@ window.__ModuleLoader__.load({
         const t = groupToneOf(entry)
         if (t.opacity <= 0) return null
         const hue = t.hue === null ? 0 : t.hue
-        const hsl = (alpha) => 'hsl(' + hue + ' ' + t.saturation + '% ' + t.lightness + '% / ' + (alpha / 100) + ')'
+        const hsl = (alpha, lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
+          + Math.max(0, Math.min(100, t.lightness + lift)) + '% / ' + (alpha / 100) + ')'
+        // Selection must read as "raised", not "sunken": the old formula added
+        // alpha on top of an already dark fill, which deepened the whole group
+        // until it looked black. Lift the lightness instead and keep the same
+        // opacity, so the active group is a lighter rung of the same hue.
+        const lift = t.activeAlpha * 0.6
         const radius = Number(entry.radius)
         return {
-          '--bw-group-bg': hsl(t.opacity),
-          '--bw-group-bg-active': hsl(Math.min(100, t.opacity + t.activeAlpha)),
+          '--bw-group-bg': hsl(t.opacity, 0),
+          '--bw-group-bg-active': hsl(t.opacity, lift),
           borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
         }
       }
@@ -4698,14 +4704,17 @@ window.__ModuleLoader__.load({
         if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
         const t = groupToneOf(entry)
         const hue = t.hue === null ? 0 : t.hue
-        const lit = Math.max(0, Math.min(100, t.lightness + 10))
-        const headAt = (opacity) => 'hsl(' + hue + ' ' + t.saturation + '% ' + lit + '% / '
-          + (Math.max(0, Math.min(100, opacity)) / 100) + ')'
+        const base = Math.max(0, Math.min(100, t.lightness + 10))
+        // Same rule as the box: the ladder moves brightness, never opacity, so
+        // hover/selection never turn the header denser and darker.
+        const headAt = (lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
+          + Math.max(0, Math.min(100, base + lift)) + '% / '
+          + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
         return {
-          '--bw-group-head-base': headAt(t.headOpacity),
-          '--bw-group-head-hover': headAt(t.headOpacity + 4),
-          '--bw-group-head-active': headAt(t.headOpacity + 6),
-          '--bw-group-head-active-hover': headAt(t.headOpacity + 10),
+          '--bw-group-head-base': headAt(0),
+          '--bw-group-head-hover': headAt(3),
+          '--bw-group-head-active': headAt(6),
+          '--bw-group-head-active-hover': headAt(9),
         }
       }
       // Hover fill for a workspace block follows the ENCLOSING group's tone.

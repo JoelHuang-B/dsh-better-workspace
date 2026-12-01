@@ -12,7 +12,7 @@ const cases = [
   ['workspace hover tint uses 8%', js.includes("wsColor + ' 8%, transparent)'")],
   ['legacy group tone keeps the old look', js.includes('toneRevision === undefined') && js.includes('Math.max(lightness, 18)') && js.includes('Math.max(saturation, 32)')],
   ['group tone fills the box with an active layer', js.includes('groupToneColorOf') && js.includes('--bw-group-bg-active')],
-  ['group header brightness ladder exists', ['headOpacity + 4', 'headOpacity + 6', 'headOpacity + 10'].every((s) => js.includes(s))],
+  ['group header brightness ladder exists', ['headAt(0)', 'headAt(3)', 'headAt(6)', 'headAt(9)'].every((s) => js.includes(s))],
   ['group box exposes active state', js.includes("'data-group-active': groupActive")],
   ['group header gets the bw-group-head class', js.includes("groupHead && 'bw-group-head'")],
   ['session hover is 3%', css.includes('.bw-session-row:not(.bw-row-current):hover') && css.includes(' 3%,transparent')],
