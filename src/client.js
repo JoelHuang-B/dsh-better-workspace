@@ -4722,13 +4722,14 @@ window.__ModuleLoader__.load({
       // wash over the red box; the block lives on that surface, so it must
       // lighten the surface's own hue. Falls back to the workspace accent
       // when the block is not inside a styled group.
-      const groupHoverTintOf = (key) => {
+      const groupFillOf = (key, lift, alpha) => {
         if (!groupBoxStyleOf(key)) return null
-        const entry = styleEntry(key)
-        const t = groupToneOf(entry)
+        const t = groupToneOf(styleEntry(key))
         const hue = t.hue === null ? 0 : t.hue
-        return 'hsl(' + hue + ' ' + t.saturation + '% ' + Math.min(100, t.lightness + 6) + '% / 12%)'
+        return 'hsl(' + hue + ' ' + t.saturation + '% '
+          + Math.min(100, t.lightness + lift) + '% / ' + alpha + '%)'
       }
+      const groupHoverTintOf = (key) => groupFillOf(key, 12, 10)
       const keyOf = (kind, payload) => {
         // Render keys folders by idPath (renderPlainFolder), which prefixes
         // the ws id to disambiguate same-named groups across disk levels;
@@ -7062,7 +7063,7 @@ window.__ModuleLoader__.load({
         })
       }
 
-      const renderWorkspaceEntry = (entry, depth, pulse, groupTint) => {
+      const renderWorkspaceEntry = (entry, depth, pulse, groupTint, groupKey) => {
         const { workspace } = entry
         if (!workspaceVisible(workspace)) return []
         const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
@@ -7111,7 +7112,7 @@ window.__ModuleLoader__.load({
         // fact; the sessions still belong to this row. Search views are
         // flattened, so sub levels never render there.
         if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
-          rows.push(...renderLevelRows(workspace.sub, depth + 1, groupTint))
+          rows.push(...renderLevelRows(workspace.sub, depth + 1, groupTint, groupKey))
         }
         const sessionRows = renderSessionTree(workspace, depth + 1)
         const wsColor = colorOf('workspace:' + workspace.workspaceId)
@@ -7129,11 +7130,20 @@ window.__ModuleLoader__.load({
         const wsHoverTint = groupTint || (wsColor
           ? 'color-mix(in srgb, ' + wsColor + ' 8%, transparent)'
           : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 7%, transparent)')
+        // The selected block must stay in the same colour family as the group
+        // it sits on. A plain white wash over a dark tinted box reads as dirty
+        // grey, so derive the active fill from the enclosing group tone too.
+        const wsActiveTint = wsActive
+          ? (groupKey && groupFillOf(groupKey, 18, 14))
+            || (wsColor
+              ? 'color-mix(in srgb, ' + wsColor + ' 14%, transparent)'
+              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)')
+          : null
         return [E('div', {
           key: 'wsblock-' + workspace.workspaceId,
           className: cls('bw-ws-block', wsActive && 'bw-ws-active', wsHoverTint && 'bw-ws-hover-tint'),
           style: {
-            ...(wsActive ? { backgroundColor: 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)' } : null),
+            ...(wsActiveTint ? { backgroundColor: wsActiveTint } : null),
             ...(wsHoverTint ? { '--bw-ws-hover-tint': wsHoverTint } : null),
           },
         }, ...rows)]
@@ -7170,18 +7180,18 @@ window.__ModuleLoader__.load({
       const currentWsPath = currentId
         ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
         : undefined
-      const renderLevelRows = (level, depth, groupTint) => {
+      const renderLevelRows = (level, depth, groupTint, groupKey) => {
         const rows = []
         for (const item of levelSeqOf(level)) {
           rows.push(...(item.kind === 'ws'
-            ? renderWorkspaceEntry({ workspace: item.entry }, depth, wsPulseOf(item.entry), groupTint)
-            : renderPlainFolder(item.node, depth, groupTint)))
+            ? renderWorkspaceEntry({ workspace: item.entry }, depth, wsPulseOf(item.entry), groupTint, groupKey)
+            : renderPlainFolder(item.node, depth, groupTint, groupKey)))
         }
         return rows
       }
 
-      const renderPlainFolder = (node, depth, groupTint) => {
-        if (node.kind === 'ws') return renderWorkspaceEntry({ workspace: node.workspace }, depth, wsPulseOf(node.workspace), groupTint)
+      const renderPlainFolder = (node, depth, groupTint, groupKey) => {
+        if (node.kind === 'ws') return renderWorkspaceEntry({ workspace: node.workspace }, depth, wsPulseOf(node.workspace), groupTint, groupKey)
         // Archived-only view: a group whose Workspaces all lost their archived
         // Sessions is as empty as they are (see countVisibleAt).
         if (archivedOnly && countVisibleAt(node) === 0) return []
@@ -7213,11 +7223,12 @@ window.__ModuleLoader__.load({
         // The nearest styled group owns the block hover fill; a plain folder
         // (no bg) simply passes its own inherited tint down unchanged.
         const childTint = groupHoverTintOf('folder:' + idPath) || groupTint
+        const childKey = boxStyle ? 'folder:' + idPath : groupKey
         if (expanded) {
           for (const item of levelSeqOf(node)) {
             children.push(...(item.kind === 'ws'
-              ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry), childTint)
-              : renderPlainFolder(item.node, depth + 1, childTint)))
+              ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry), childTint, childKey)
+              : renderPlainFolder(item.node, depth + 1, childTint, childKey)))
           }
         }
         if (boxStyle) {
