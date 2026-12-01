@@ -4729,7 +4729,7 @@ window.__ModuleLoader__.load({
         return 'hsl(' + hue + ' ' + t.saturation + '% '
           + Math.min(100, t.lightness + lift) + '% / ' + alpha + '%)'
       }
-      const groupHoverTintOf = (key) => groupFillOf(key, 12, 10)
+      const groupHoverTintOf = (key) => groupFillOf(key, 20, 14)
       const keyOf = (kind, payload) => {
         // Render keys folders by idPath (renderPlainFolder), which prefixes
         // the ws id to disambiguate same-named groups across disk levels;
@@ -7134,10 +7134,10 @@ window.__ModuleLoader__.load({
         // it sits on. A plain white wash over a dark tinted box reads as dirty
         // grey, so derive the active fill from the enclosing group tone too.
         const wsActiveTint = wsActive
-          ? (groupKey && groupFillOf(groupKey, 18, 14))
+          ? (groupKey && groupFillOf(groupKey, 34, 28))
             || (wsColor
-              ? 'color-mix(in srgb, ' + wsColor + ' 14%, transparent)'
-              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)')
+              ? 'color-mix(in srgb, ' + wsColor + ' 22%, transparent)'
+              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)')
           : null
         // One flat rung for the whole block: the name row must not carry a
         // brighter tier of its own, otherwise the title looks lit while the
