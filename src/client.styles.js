@@ -53,11 +53,14 @@ window.__ModuleLoader__.load({
       '.bw-group-box{box-sizing:border-box;margin:0 0 2px;padding:0 0 2px;border-radius:8px;overflow:hidden;background-color:var(--bw-group-bg,transparent)}',
       '.bw-group-box[data-group-active="1"]{background-color:var(--bw-group-bg-active,var(--bw-group-bg,transparent))}',
       '.bw-group-box[data-collapsed="1"]{padding:0}',
-      '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px}',
+      '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px;position:relative;isolation:isolate}',
+      '.bw-ws-block::before{content:"";position:absolute;inset:0;border-radius:inherit;background-color:transparent;z-index:-1;pointer-events:none;transition:background-color .16s ease}',
       '.bw-group-box>.bw-ws-block{margin:0;border-radius:0}',
-      '.bw-group-box>.bw-ws-block.bw-ws-active{border-radius:8px}',
-      '.bw-ws-block.bw-ws-hover-tint{transition:background-color .16s ease}',
-      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover{background-color:var(--bw-ws-hover-tint)!important}',
+      // Inside a group the selected block is a card with a little air around
+      // it: the rows keep their exact layout, only the painted fill is inset.
+      '.bw-group-box>.bw-ws-block::before{inset:3px;border-radius:var(--dsw-radius-md,8px)}',
+      '.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}',
+      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
       '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:transparent}',
       '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}',
       '.bw-session-row{isolation:isolate}',
