@@ -7240,7 +7240,7 @@ window.__ModuleLoader__.load({
           }
         }
         if (boxStyle) {
-          return [E('div', { key: 'gbox-' + idPath, className: 'bw-group-box', 'data-group-active': groupActive ? '1' : undefined, style: boxStyle }, header, ...children)]
+          return [E('div', { key: 'gbox-' + idPath, className: 'bw-group-box', 'data-group-active': groupActive ? '1' : undefined, 'data-collapsed': expanded ? undefined : '1', style: boxStyle }, header, ...children)]
         }
         return [header, ...children]
       }
