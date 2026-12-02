@@ -1802,7 +1802,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..f15f24e 100644
+index 21b7b2c..80bb819 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1923,7 +1923,7 @@ index 21b7b2c..f15f24e 100644
        '.bw-overflow-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
        '.bw-dot{flex:none;width:6px;height:6px;border-radius:50%;background:transparent}',
 +      '.bw-session-body{position:relative}',
-+      '.bw-session-body::before{content:"";position:absolute;top:0;bottom:calc(var(--bw-session-h,32px) / 3);left:var(--bw-session-rail-left,16px);width:1px;pointer-events:none;background:var(--bw-rail-color,color-mix(in srgb,var(--dsw-alias-label-primary,#e6e6e6) 55%,transparent))}',
++      '.bw-session-body::before{content:"";position:absolute;top:0;bottom:calc(var(--bw-session-h,32px) / 2);left:var(--bw-session-rail-left,16px);width:1px;pointer-events:none;background:var(--bw-rail-color,color-mix(in srgb,var(--dsw-alias-label-primary,#e6e6e6) 55%,transparent))}',
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
