@@ -194,7 +194,7 @@ window.__ModuleLoader__.load({
       // padding covers the widest rim (2px at the top of the slider). margin
       // cancels it, so text still starts and truncates where it did.
       '.bw-row-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;margin:-3px}',
-      '.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 0}',
+      '.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 4px}',
       /* Marquee: Chromium keeps painting the ellipsis at the right edge of a
          scrolling ellipsis element (engine behavior; official rows share it).
          Switch to clip while scrolling — the fade masks carry both edges and
