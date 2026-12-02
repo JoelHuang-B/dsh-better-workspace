@@ -2643,16 +2643,17 @@ window.__ModuleLoader__.load({
             onClick: (e) => { e.stopPropagation(); if (typeof onSelectToggle === 'function') onSelectToggle(node.id) },
           }, selected ? icon('IconCheckOutlineRegular', 12) : null)
           : null,
-        E('span', { className: 'bw-row-icon', title: status ? status.title : undefined },
-          status && typeof ui.StateDot === 'function'
-            ? (state === 'ongoing' && breathing
-              // Running breathes blue ON the session row only (never relays);
-              // the settings toggle covers this breathing too. The dot takes
-              // its official size (14px spinner / 10px lamp), inside the
-              // fixed 16px leading cell.
-              ? E(PulseGlow, { state: 'ongoing' }, E(ui.StateDot, { state: status.state }))
-              : E(ui.StateDot, { state: status.state }))
-            : (markNode || E('span', { className: 'bw-dot' })),
+        // Running rows move their status lamp to the trailing edge (user
+        // request): the leading cell stays empty so the row keeps its
+        // official 16px indent, and the right-hand lamp swaps with the
+        // archive/pin strip on hover. Every other state keeps the shipped
+        // leading dot.
+        E('span', { className: 'bw-row-icon', title: state === 'ongoing' ? undefined : (status ? status.title : undefined) },
+          state === 'ongoing'
+            ? null
+            : status && typeof ui.StateDot === 'function'
+              ? E(ui.StateDot, { state: status.state })
+              : (markNode || E('span', { className: 'bw-dot' })),
         ),
         E('span', { className: 'bw-row-label bw-title', ref: marquee.titleRef }, title),
         // Official blank rows carry no time, no pin, no actions (a standing
@@ -2660,6 +2661,17 @@ window.__ModuleLoader__.load({
         !node.blank ? E('span', { className: 'bw-row-time' }, timeLabel(node.updatedAt, now, t)) : null,
         trailingNode,
         !node.blank && node.pinned ? E('span', { className: 'bw-pin-indicator', role: 'img', 'aria-label': pinnedTitle || undefined, title: pinnedTitle || undefined }, icon('IconPinFillRegular', 13)) : null,
+        // Trailing running lamp: sits exactly where the hover strip lands.
+        // Default (no hover) it is the only right-hand glyph; on row hover the
+        // strip replaces it, and CSS hides this one (see .bw-row-run rules).
+        state === 'ongoing' && typeof ui.StateDot === 'function'
+          ? E('span', { className: 'bw-row-run', title: status.title },
+              breathing
+                // Running breathes blue ON the session row only (never
+                // relays); the settings toggle covers this breathing too.
+                ? E(PulseGlow, { state: 'ongoing' }, E(ui.StateDot, { state: 'ongoing' }))
+                : E(ui.StateDot, { state: 'ongoing' }))
+          : null,
         strip,
       )
       if (hoverCard) {

@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..01b6f76 100644
+index 9d21dbd..478dae1 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -309,7 +309,53 @@ index 9d21dbd..01b6f76 100644
            dropSlot === 'before' && 'bw-slot-above',
            dropSlot === 'after' && 'bw-slot-below',
            dropInto && 'bw-drop-into', dropInto && 'bw-drop-into-strong'),
-@@ -2816,11 +2813,6 @@ window.__ModuleLoader__.load({
+@@ -2646,16 +2643,17 @@ window.__ModuleLoader__.load({
+             onClick: (e) => { e.stopPropagation(); if (typeof onSelectToggle === 'function') onSelectToggle(node.id) },
+           }, selected ? icon('IconCheckOutlineRegular', 12) : null)
+           : null,
+-        E('span', { className: 'bw-row-icon', title: status ? status.title : undefined },
+-          status && typeof ui.StateDot === 'function'
+-            ? (state === 'ongoing' && breathing
+-              // Running breathes blue ON the session row only (never relays);
+-              // the settings toggle covers this breathing too. The dot takes
+-              // its official size (14px spinner / 10px lamp), inside the
+-              // fixed 16px leading cell.
+-              ? E(PulseGlow, { state: 'ongoing' }, E(ui.StateDot, { state: status.state }))
+-              : E(ui.StateDot, { state: status.state }))
+-            : (markNode || E('span', { className: 'bw-dot' })),
++        // Running rows move their status lamp to the trailing edge (user
++        // request): the leading cell stays empty so the row keeps its
++        // official 16px indent, and the right-hand lamp swaps with the
++        // archive/pin strip on hover. Every other state keeps the shipped
++        // leading dot.
++        E('span', { className: 'bw-row-icon', title: state === 'ongoing' ? undefined : (status ? status.title : undefined) },
++          state === 'ongoing'
++            ? null
++            : status && typeof ui.StateDot === 'function'
++              ? E(ui.StateDot, { state: status.state })
++              : (markNode || E('span', { className: 'bw-dot' })),
+         ),
+         E('span', { className: 'bw-row-label bw-title', ref: marquee.titleRef }, title),
+         // Official blank rows carry no time, no pin, no actions (a standing
+@@ -2663,6 +2661,17 @@ window.__ModuleLoader__.load({
+         !node.blank ? E('span', { className: 'bw-row-time' }, timeLabel(node.updatedAt, now, t)) : null,
+         trailingNode,
+         !node.blank && node.pinned ? E('span', { className: 'bw-pin-indicator', role: 'img', 'aria-label': pinnedTitle || undefined, title: pinnedTitle || undefined }, icon('IconPinFillRegular', 13)) : null,
++        // Trailing running lamp: sits exactly where the hover strip lands.
++        // Default (no hover) it is the only right-hand glyph; on row hover the
++        // strip replaces it, and CSS hides this one (see .bw-row-run rules).
++        state === 'ongoing' && typeof ui.StateDot === 'function'
++          ? E('span', { className: 'bw-row-run', title: status.title },
++              breathing
++                // Running breathes blue ON the session row only (never
++                // relays); the settings toggle covers this breathing too.
++                ? E(PulseGlow, { state: 'ongoing' }, E(ui.StateDot, { state: 'ongoing' }))
++                : E(ui.StateDot, { state: 'ongoing' }))
++          : null,
+         strip,
+       )
+       if (hoverCard) {
+@@ -2816,11 +2825,6 @@ window.__ModuleLoader__.load({
      /* --------------------- customization dialog ----------------------- */
  
      const SWATCHES = ['', '#5b8def', '#3fb950', '#d29922', '#f85149', '#a371f7', '#39c5cf', '#ec6cb9', '#ff9f45', '#6e7681']
@@ -321,7 +367,7 @@ index 9d21dbd..01b6f76 100644
      const ICON_CHOICES = [
        'solid', 'outline', 'none',
        'IconProjectAddOutline16', 'IconBranchOutline16', 'IconArchiveOutline20', 'IconCodeOutline16',
-@@ -3014,14 +3006,11 @@ window.__ModuleLoader__.load({
+@@ -3014,14 +3018,11 @@ window.__ModuleLoader__.load({
  
      /**
       * Appearance controls shared by the per-row dialog and the settings card's
@@ -340,7 +386,7 @@ index 9d21dbd..01b6f76 100644
        const appearance = readAppearance(value)
        // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
        // controls must show/preview the colour that token paints right now.
-@@ -3030,12 +3019,8 @@ window.__ModuleLoader__.load({
+@@ -3030,12 +3031,8 @@ window.__ModuleLoader__.load({
        // in the draft, so committing without touching the colour keeps the token
        // (and with it the theme-following behaviour).
        const color = resolveColorValue(appearance.color || '')
@@ -353,7 +399,7 @@ index 9d21dbd..01b6f76 100644
        const iconMode = value && value.icon ? value.icon : 'solid'
        // The glyph this choice actually resolves to on THIS host: a value saved
        // before the host renamed its icon set still highlights a real cell.
-@@ -3066,26 +3051,7 @@ window.__ModuleLoader__.load({
+@@ -3066,26 +3063,7 @@ window.__ModuleLoader__.load({
          patch({ color: rgbToHex(next[0], next[1], next[2]) })
        }
        const previewShadows = []
@@ -380,7 +426,7 @@ index 9d21dbd..01b6f76 100644
        return E('div', { className: 'bw-appearance' },
          E('div', { className: 'bw-field' },
            t('custom.color'),
-@@ -3120,22 +3086,6 @@ window.__ModuleLoader__.load({
+@@ -3120,22 +3098,6 @@ window.__ModuleLoader__.load({
              )),
            ),
          ),
@@ -403,7 +449,7 @@ index 9d21dbd..01b6f76 100644
          E('div', { className: 'bw-field' },
            t('custom.weight'),
            E('div', { className: 'bw-seg' },
-@@ -3154,53 +3104,6 @@ window.__ModuleLoader__.load({
+@@ -3154,53 +3116,6 @@ window.__ModuleLoader__.load({
              E('button', { type: 'button', className: cls('bw-seg-btn', shadow && 'bw-seg-btn-active'), onClick: () => patch({ shadow: true }) }, t('settings.on')),
            ),
          ),
@@ -457,7 +503,7 @@ index 9d21dbd..01b6f76 100644
          allowIcon ? E('div', { className: 'bw-field' },
            t('custom.icon'),
            E('div', { className: 'bw-icon-tabs', role: 'tablist', 'aria-label': t('custom.icon') },
-@@ -3263,13 +3166,12 @@ window.__ModuleLoader__.load({
+@@ -3263,13 +3178,12 @@ window.__ModuleLoader__.load({
          E('div', { className: 'bw-field' },
            t('custom.preview'),
            E('div', {
@@ -473,7 +519,7 @@ index 9d21dbd..01b6f76 100644
              },
            },
              allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
-@@ -3285,14 +3187,18 @@ window.__ModuleLoader__.load({
+@@ -3285,14 +3199,18 @@ window.__ModuleLoader__.load({
       * solid icon) clears the row's entry instead of pinning a redundant copy;
       * Reset removes the entry outright.
       */
@@ -493,7 +539,7 @@ index 9d21dbd..01b6f76 100644
        // The seed reads the CURRENT initial through a ref, and the effect keys
        // on the edited row (seedKey) instead of the initial object: the owner
        // rebuilds that object on every render, and a running Session re-renders
-@@ -3301,28 +3207,74 @@ window.__ModuleLoader__.load({
+@@ -3301,28 +3219,74 @@ window.__ModuleLoader__.load({
        // default" report). Only opening the dialog or switching rows re-seeds.
        const initialRef = React.useRef(initial)
        initialRef.current = initial
@@ -573,7 +619,7 @@ index 9d21dbd..01b6f76 100644
        return E(ui.Modal, {
          open: true,
          onClose,
-@@ -3337,6 +3289,161 @@ window.__ModuleLoader__.load({
+@@ -3337,6 +3301,161 @@ window.__ModuleLoader__.load({
          ),
        },
          E('div', { className: 'bw-modal-body' },
@@ -735,7 +781,7 @@ index 9d21dbd..01b6f76 100644
            E(AppearanceControls, {
              value: draft,
              // patch.icon must WIN: the trailing fallback only fills the
-@@ -3344,6 +3451,7 @@ window.__ModuleLoader__.load({
+@@ -3344,6 +3463,7 @@ window.__ModuleLoader__.load({
              // (issue #9: the old spelling made the icon grid a no-op).
              onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
              allowIcon,
@@ -743,7 +789,7 @@ index 9d21dbd..01b6f76 100644
              t,
            }),
          ),
-@@ -3385,8 +3493,7 @@ window.__ModuleLoader__.load({
+@@ -3385,8 +3505,7 @@ window.__ModuleLoader__.load({
          ? workspaceGroupModeOf(useStore(s => s.workspaceGroupMode), useStore(s => s.workspaceTitleSlash))
          : 'disk'
        // Default appearance: the base every row inherits unless it carries its
@@ -753,7 +799,7 @@ index 9d21dbd..01b6f76 100644
        const appearance = readAppearance(prefs.appearance)
        const setPref = (key, value) => {
          if (actions && typeof actions.setPref === 'function') actions.setPref(key, value)
-@@ -3580,6 +3687,7 @@ window.__ModuleLoader__.load({
+@@ -3580,6 +3699,7 @@ window.__ModuleLoader__.load({
              value: appearance,
              onChange: (patch) => setAppearance({ ...appearance, ...patch }),
              allowIcon: false,
@@ -761,7 +807,7 @@ index 9d21dbd..01b6f76 100644
              t,
            }),
            E('div', { style: { marginTop: 10 } },
-@@ -3954,13 +4062,24 @@ window.__ModuleLoader__.load({
+@@ -3954,13 +4074,24 @@ window.__ModuleLoader__.load({
        const activeContextMenu = useActiveContextMenu(contextMenuFaceOf)
  
        if (typeof useWorkspaces !== 'function' || typeof useSessions !== 'function') {
@@ -788,7 +834,7 @@ index 9d21dbd..01b6f76 100644
  
        const storedItems = useWorkspaces(s => s.items)
        // Official rc.2 first-use naming (see withDisplayTitles): every surface
-@@ -4042,6 +4161,9 @@ window.__ModuleLoader__.load({
+@@ -4042,6 +4173,9 @@ window.__ModuleLoader__.load({
        // Auto color + icon for new items (v0.24.0). Default OFF: absent key =
        // off, so every existing snapshot keeps its behavior untouched.
        const autoStyle = prefsMap.autoStyle === true
@@ -798,7 +844,7 @@ index 9d21dbd..01b6f76 100644
        // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
        // stored `auto:N` token reads the live theme, but a read alone never
        // repaints — without this subscription the rows kept the light pool after
-@@ -4285,47 +4407,8 @@ window.__ModuleLoader__.load({
+@@ -4285,47 +4419,8 @@ window.__ModuleLoader__.load({
          }
        }, [list ? list.byId : null])
  
@@ -847,7 +893,7 @@ index 9d21dbd..01b6f76 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4613,123 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4625,123 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -980,7 +1026,7 @@ index 9d21dbd..01b6f76 100644
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +4992,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +5004,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -989,7 +1035,7 @@ index 9d21dbd..01b6f76 100644
              }
            }
          }
-@@ -6884,7 +7063,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7075,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -998,7 +1044,7 @@ index 9d21dbd..01b6f76 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7112,46 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7124,46 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1048,7 +1094,7 @@ index 9d21dbd..01b6f76 100644
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7185,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7197,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1072,7 +1118,7 @@ index 9d21dbd..01b6f76 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7204,15 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7216,15 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1089,7 +1135,7 @@ index 9d21dbd..01b6f76 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7222,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7234,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1126,7 +1172,7 @@ index 9d21dbd..01b6f76 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8201,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8213,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1149,7 +1195,7 @@ index 9d21dbd..01b6f76 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8256,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8268,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1179,7 +1225,7 @@ index 9d21dbd..01b6f76 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8370,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8382,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1188,7 +1234,7 @@ index 9d21dbd..01b6f76 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8386,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8398,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1206,7 +1252,7 @@ index 9d21dbd..01b6f76 100644
          }
        }
  
-@@ -8260,10 +8505,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8517,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1219,7 +1265,7 @@ index 9d21dbd..01b6f76 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8517,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8529,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1228,7 +1274,7 @@ index 9d21dbd..01b6f76 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8528,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8540,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1237,7 +1283,7 @@ index 9d21dbd..01b6f76 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8537,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8549,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1251,7 +1297,7 @@ index 9d21dbd..01b6f76 100644
          }
        }
  
-@@ -8305,7 +8550,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8562,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1260,7 +1306,7 @@ index 9d21dbd..01b6f76 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8733,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8745,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1269,7 +1315,7 @@ index 9d21dbd..01b6f76 100644
            return undefined
          }
        }
-@@ -8565,12 +8810,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8822,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1284,7 +1330,7 @@ index 9d21dbd..01b6f76 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8825,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8837,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1293,7 +1339,7 @@ index 9d21dbd..01b6f76 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8896,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8908,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -1761,7 +1807,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..ab31f54 100644
+index 21b7b2c..d9ec056 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1834,7 +1880,7 @@ index 21b7b2c..ab31f54 100644
        // Hero picker rows (v0.22.0): hierarchy rides the row itself — an
        // indentation gutter, a folder chevron or workspace glyph, and the
        // trailing check. The row mirrors the primitives menu cell (same hover
-@@ -168,10 +197,7 @@ window.__ModuleLoader__.load({
+@@ -168,19 +197,23 @@ window.__ModuleLoader__.load({
        '.bw-row-count{flex:none;display:none;font-size:12px;color:var(--dsw-alias-label-quaternary,#8a8a8a)}',
        '.bw-tree[data-bw-count] .bw-row-count{display:inline}',
        '.bw-row-time{flex:none;font-size:10px;line-height:16px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
@@ -1846,7 +1892,14 @@ index 21b7b2c..ab31f54 100644
        '.bw-row-trailing{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
        '.bw-row-actions{flex:none;display:none;align-items:center;gap:15px}',
        '.bw-row:hover .bw-row-actions,.bw-row.menu-open .bw-row-actions{display:flex}',
-@@ -181,6 +207,8 @@ window.__ModuleLoader__.load({
+       '.bw-row:hover .bw-row-time,.bw-row:hover .bw-row-count,.bw-row:hover .bw-row-trailing,.bw-row:hover .bw-pin-indicator,.bw-row.menu-open .bw-row-time,.bw-row.menu-open .bw-row-count,.bw-row.menu-open .bw-row-trailing,.bw-row.menu-open .bw-pin-indicator{display:none}',
+       '.bw-row-archived .bw-row-label{color:var(--dsw-alias-label-caption,#8a8a8a)}',
+       '.bw-pin-indicator{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:20px;color:var(--dsw-alias-label-caption,#adb2b8);margin:0 0 0 6px}',
++      // Trailing running lamp (user request): same slot as the hover strip.
++      // While the row is hovered AND an action strip exists, the strip owns
++      // the slot and the lamp yields; otherwise the lamp is the right glyph.
++      '.bw-row-run{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:20px;margin:0 0 0 6px;color:var(--bw-icon-color,var(--dsw-alias-label-tertiary,#9a9a9a))}',
++      '.bw-row:hover:has(.bw-row-actions) .bw-row-run,.bw-row.menu-open:has(.bw-row-actions) .bw-row-run{display:none}',
        '.bw-overflow-row{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#9a9a9a);font-size:12px;cursor:pointer;padding:4px 6px;font-family:inherit}',
        '.bw-overflow-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
        '.bw-dot{flex:none;width:6px;height:6px;border-radius:50%;background:transparent}',
@@ -1855,7 +1908,7 @@ index 21b7b2c..ab31f54 100644
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-@@ -204,9 +232,17 @@ window.__ModuleLoader__.load({
+@@ -204,9 +237,17 @@ window.__ModuleLoader__.load({
        '.bw-toast-close{flex:none;width:20px;height:20px;border:none;background:transparent;color:inherit;border-radius:var(--dsw-radius-xs,4px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.75}',
        '.bw-toast-close:hover{opacity:1;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.15))}',
        '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
@@ -1874,7 +1927,7 @@ index 21b7b2c..ab31f54 100644
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
        '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
        '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
-@@ -287,11 +323,8 @@ window.__ModuleLoader__.load({
+@@ -287,11 +328,8 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',
