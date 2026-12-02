@@ -1802,7 +1802,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..01d1820 100644
+index 21b7b2c..58b6eaa 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1857,20 +1857,24 @@ index 21b7b2c..01d1820 100644
        '.bw-row{display:flex;align-items:center;gap:6px;height:var(--bw-row-h,34px);padding:0 8px;padding-inline-start:calc(8px + var(--bw-indent,0px));border-radius:var(--dsw-radius-md,8px);cursor:pointer;user-select:none;font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);position:relative;transition:height .15s ease-out,padding .15s ease-out}',
        '.bw-drop-before::before{content:"";position:absolute;z-index:1;left:0;right:4px;top:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
        '.bw-drop-after::after{content:"";position:absolute;z-index:1;left:0;right:4px;bottom:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
-@@ -130,7 +159,11 @@ window.__ModuleLoader__.load({
+@@ -130,7 +159,15 @@ window.__ModuleLoader__.load({
        '.bw-row-current{background:color-mix(in srgb,#000 18%,transparent)}',
        'body:not([data-ds-dark-theme]) .bw-row-current{background:color-mix(in srgb,#fff 20%,transparent)}',
        '',
 -      '.bw-row-icon{flex:none;width:16px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
 +      '.bw-row-icon{flex:none;width:16px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--bw-icon-color,var(--dsw-alias-label-tertiary,#9a9a9a))}',
 +      '.bw-row-icon-empty{width:8px}',
++      // Uniform session indent (user request): every session row drops its
++      // leading cell so the title starts exactly 4px right of the rail —
++      // running or idle, no row shifts forward on its own.
++      '.bw-session-row>.bw-row-icon{display:none}',
 +      // The lamp must sit dead-centre: line-height:0 kills the inline baseline
 +      // that otherwise lifts the 14px spinner inside the 20px cell.
 +      '.bw-row-run .bw-pulse{display:inline-flex;align-items:center;justify-content:center;line-height:0}',
        '.bw-chevron{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-caption,#adb2b8)}',
        '.bw-chevron-open .bw-arrow{transform:rotate(90deg)}',
        '.bw-container-row .bw-chevron{display:none}',
-@@ -138,7 +171,7 @@ window.__ModuleLoader__.load({
+@@ -138,7 +175,7 @@ window.__ModuleLoader__.load({
        '.bw-container-row:hover .bw-folder-cell,.bw-container-row.menu-open .bw-folder-cell{display:none}',
        '.bw-arrow{flex:none;display:inline-flex;transition:transform 150ms var(--ds-ease-in-out,ease-in-out)}',
        '@media (prefers-reduced-motion:reduce){.bw-arrow{transition:none}}',
@@ -1879,7 +1883,16 @@ index 21b7b2c..01d1820 100644
        // Hero picker rows (v0.22.0): hierarchy rides the row itself — an
        // indentation gutter, a folder chevron or workspace glyph, and the
        // trailing check. The row mirrors the primitives menu cell (same hover
-@@ -168,19 +201,23 @@ window.__ModuleLoader__.load({
+@@ -157,7 +194,7 @@ window.__ModuleLoader__.load({
+       // padding covers the widest rim (2px at the top of the slider). margin
+       // cancels it, so text still starts and truncates where it did.
+       '.bw-row-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;margin:-3px}',
+-      '.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 4px}',
++      '.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 0}',
+       /* Marquee: Chromium keeps painting the ellipsis at the right edge of a
+          scrolling ellipsis element (engine behavior; official rows share it).
+          Switch to clip while scrolling — the fade masks carry both edges and
+@@ -168,19 +205,23 @@ window.__ModuleLoader__.load({
        '.bw-row-count{flex:none;display:none;font-size:12px;color:var(--dsw-alias-label-quaternary,#8a8a8a)}',
        '.bw-tree[data-bw-count] .bw-row-count{display:inline}',
        '.bw-row-time{flex:none;font-size:10px;line-height:16px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
@@ -1907,7 +1920,7 @@ index 21b7b2c..01d1820 100644
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-@@ -204,9 +241,17 @@ window.__ModuleLoader__.load({
+@@ -204,9 +245,17 @@ window.__ModuleLoader__.load({
        '.bw-toast-close{flex:none;width:20px;height:20px;border:none;background:transparent;color:inherit;border-radius:var(--dsw-radius-xs,4px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.75}',
        '.bw-toast-close:hover{opacity:1;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.15))}',
        '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
@@ -1926,7 +1939,7 @@ index 21b7b2c..01d1820 100644
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
        '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
        '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
-@@ -287,11 +332,8 @@ window.__ModuleLoader__.load({
+@@ -287,11 +336,8 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',

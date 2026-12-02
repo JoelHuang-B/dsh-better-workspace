@@ -161,6 +161,10 @@ window.__ModuleLoader__.load({
       '',
       '.bw-row-icon{flex:none;width:16px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--bw-icon-color,var(--dsw-alias-label-tertiary,#9a9a9a))}',
       '.bw-row-icon-empty{width:8px}',
+      // Uniform session indent (user request): every session row drops its
+      // leading cell so the title starts exactly 4px right of the rail —
+      // running or idle, no row shifts forward on its own.
+      '.bw-session-row>.bw-row-icon{display:none}',
       // The lamp must sit dead-centre: line-height:0 kills the inline baseline
       // that otherwise lifts the 14px spinner inside the 20px cell.
       '.bw-row-run .bw-pulse{display:inline-flex;align-items:center;justify-content:center;line-height:0}',
@@ -190,7 +194,7 @@ window.__ModuleLoader__.load({
       // padding covers the widest rim (2px at the top of the slider). margin
       // cancels it, so text still starts and truncates where it did.
       '.bw-row-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;margin:-3px}',
-      '.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 4px}',
+      '.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 0}',
       /* Marquee: Chromium keeps painting the ellipsis at the right edge of a
          scrolling ellipsis element (engine behavior; official rows share it).
          Switch to clip while scrolling — the fade masks carry both edges and
