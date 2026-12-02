@@ -160,6 +160,10 @@ window.__ModuleLoader__.load({
       'body:not([data-ds-dark-theme]) .bw-row-current{background:color-mix(in srgb,#fff 20%,transparent)}',
       '',
       '.bw-row-icon{flex:none;width:16px;height:20px;display:inline-flex;align-items:center;justify-content:center;color:var(--bw-icon-color,var(--dsw-alias-label-tertiary,#9a9a9a))}',
+      '.bw-row-icon-empty{width:8px}',
+      // The lamp must sit dead-centre: line-height:0 kills the inline baseline
+      // that otherwise lifts the 14px spinner inside the 20px cell.
+      '.bw-row-run .bw-pulse{display:inline-flex;align-items:center;justify-content:center;line-height:0}',
       '.bw-chevron{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-caption,#adb2b8)}',
       '.bw-chevron-open .bw-arrow{transform:rotate(90deg)}',
       '.bw-container-row .bw-chevron{display:none}',
@@ -207,7 +211,7 @@ window.__ModuleLoader__.load({
       // Trailing running lamp (user request): same slot as the hover strip.
       // While the row is hovered AND an action strip exists, the strip owns
       // the slot and the lamp yields; otherwise the lamp is the right glyph.
-      '.bw-row-run{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:20px;margin:0 0 0 6px;color:var(--bw-icon-color,var(--dsw-alias-label-tertiary,#9a9a9a))}',
+      '.bw-row-run{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:20px;margin:0 0 0 6px;line-height:0;align-self:center;color:var(--bw-icon-color,var(--dsw-alias-label-tertiary,#9a9a9a))}',
       '.bw-row:hover:has(.bw-row-actions) .bw-row-run,.bw-row.menu-open:has(.bw-row-actions) .bw-row-run{display:none}',
       '.bw-overflow-row{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#9a9a9a);font-size:12px;cursor:pointer;padding:4px 6px;font-family:inherit}',
       '.bw-overflow-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
