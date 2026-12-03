@@ -2210,8 +2210,16 @@ window.__ModuleLoader__.load({
 
     // Appearance is colour + text colour + weight. Glow, the text outline and
     // the text shadow were retired — all three read as noise on a clean theme.
-    const DEFAULT_APPEARANCE = { color: '', textColor: '', weight: 0 }
-    const APPEARANCE_FIELDS = ['color', 'textColor', 'weight']
+    const DEFAULT_APPEARANCE = { color: '', textColor: '', textHue: null, textLightness: 80, textSaturation: 20, weight: 0 }
+    const APPEARANCE_FIELDS = ['color', 'textColor', 'textHue', 'textLightness', 'textSaturation', 'weight']
+    const pctOr = (value, fallback) => {
+      const n = Number(value)
+      return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback
+    }
+    const hueOrNull = (value) => {
+      const n = Number(value)
+      return value === null || value === undefined || !Number.isFinite(n) ? null : ((Math.round(n) % 360) + 360) % 360
+    }
     // Persisted values arrive from older versions: unknown keys are ignored,
     // missing keys fall back to the default.
     const readAppearance = (raw) => {
@@ -2219,8 +2227,20 @@ window.__ModuleLoader__.load({
       return {
         color: typeof src.color === 'string' ? src.color : '',
         textColor: /^#[0-9a-f]{6}$/i.test(String(src.textColor || '')) ? src.textColor : '',
+        textHue: hueOrNull(src.textHue),
+        textLightness: pctOr(src.textLightness, 80),
+        textSaturation: pctOr(src.textSaturation, 20),
         weight: Number(src.weight) || 0,
       }
+    }
+    // Text colour derives from hue + lightness + saturation; the legacy hex
+    // field still wins when no hue was ever picked.
+    const textColorOf = (appearance) => {
+      const a = appearance || {}
+      if (a.textHue !== null && a.textHue !== undefined) {
+        return 'hsl(' + a.textHue + ' ' + pctOr(a.textSaturation, 20) + '% ' + pctOr(a.textLightness, 80) + '%)'
+      }
+      return typeof a.textColor === 'string' ? a.textColor : ''
     }
     // A row's own entry overrides the default appearance FIELD BY FIELD.
     const mergeAppearance = (base, entry) => {
@@ -3019,6 +3039,7 @@ window.__ModuleLoader__.load({
      */
     function AppearanceControls({ value, onChange, allowIcon, hidePreview, t }) {
       const appearance = readAppearance(value)
+      const [textOpen, setTextOpen] = React.useState(false)
       // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
       // controls must show/preview the colour that token paints right now.
       useAutoThemeDark()
@@ -3026,7 +3047,10 @@ window.__ModuleLoader__.load({
       // in the draft, so committing without touching the colour keeps the token
       // (and with it the theme-following behaviour).
       const color = resolveColorValue(appearance.color || '')
-      const textColor = appearance.textColor
+      const textHue = appearance.textHue
+      const textLightness = appearance.textLightness
+      const textSaturation = appearance.textSaturation
+      const textColor = textColorOf(appearance)
       const weight = appearance.weight
       const iconMode = value && value.icon ? value.icon : 'solid'
       // The glyph this choice actually resolves to on THIS host: a value saved
@@ -3077,31 +3101,61 @@ window.__ModuleLoader__.load({
         ),
         E('div', { className: 'bw-field' },
           t('custom.textColor'),
-          E('div', { className: 'bw-dialog-input-row' },
+          E('div', { className: 'bw-range-row' },
+            E('input', {
+              type: 'range',
+              className: 'bw-slider bw-hue-slider',
+              min: 0,
+              max: 359,
+              value: textHue === null ? 0 : textHue,
+              'aria-label': t('custom.textHue'),
+              onChange: (e) => patch({
+                textHue: Number(e.target.value),
+                textLightness,
+                textSaturation,
+                textColor: '',
+              }),
+            }),
+            E('span', { className: 'bw-range-value' },
+              textHue === null ? t('custom.none') : t('custom.textHue') + ' ' + textHue + '°'),
             E('button', {
               type: 'button',
-              className: cls('bw-swatch', !textColor && 'bw-swatch-active'),
-              style: { background: 'var(--dsw-alias-label-primary, #e6e6e6)' },
-              'aria-label': t('custom.textColor.default'),
-              title: t('custom.textColor.default'),
-              onClick: () => patch({ textColor: '' }),
-            }),
-            SWATCHES.filter((swatch) => swatch !== '').map((swatch) => E('button', {
-              key: swatch,
-              type: 'button',
-              className: cls('bw-swatch', textColor === swatch && 'bw-swatch-active'),
-              style: { background: swatch },
-              'aria-label': swatch,
-              onClick: () => patch({ textColor: swatch }),
-            })),
-            E('input', {
-              type: 'color',
-              className: 'bw-color-input',
-              value: textColor || '#ffffff',
-              'aria-label': t('custom.textColor'),
-              onChange: (e) => patch({ textColor: e.target.value }),
-            }),
+              className: cls('bw-seg-btn', textHue === null && 'bw-seg-btn-active'),
+              onClick: () => patch({ textHue: null, textColor: '' }),
+            }, t('custom.none')),
           ),
+          E('button', {
+            type: 'button',
+            className: 'bw-more-toggle',
+            'aria-expanded': textOpen,
+            onClick: () => setTextOpen((open) => !open),
+          }, textOpen ? t('custom.less') : t('custom.more')),
+          textOpen ? E('div', { className: 'bw-tone-more' },
+            E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.textLightness')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 100,
+                value: textLightness,
+                onChange: (e) => patch({ textLightness: Number(e.target.value), textHue: textHue === null ? 0 : textHue }),
+              }),
+              E('span', { className: 'bw-range-value' }, textLightness + '%'),
+            ),
+            E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.textSaturation')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 100,
+                value: textSaturation,
+                onChange: (e) => patch({ textSaturation: Number(e.target.value), textHue: textHue === null ? 0 : textHue }),
+              }),
+              E('span', { className: 'bw-range-value' }, textSaturation + '%'),
+            ),
+          ) : null,
         ),
         E('div', { className: 'bw-field' },
           t('custom.weight'),
@@ -3165,6 +3219,7 @@ window.__ModuleLoader__.load({
       const fallback = readAppearance(defaults)
       const [draft, setDraft] = React.useState(DEFAULT_APPEARANCE)
       const [tone, setTone] = React.useState(() => readGroupTone(null, globalTone))
+      const [toneOpen, setToneOpen] = React.useState(false)
       // The seed reads the CURRENT initial through a ref, and the effect keys
       // on the edited row (seedKey) instead of the initial object: the owner
       // rebuilds that object on every render, and a running Session re-renders
@@ -3183,6 +3238,7 @@ window.__ModuleLoader__.load({
         const base = readAppearance(seed)
         setDraft({ ...base, icon: (seed && seed.icon) || 'solid' })
         setTone(readGroupTone(toneRef.current, globalRef.current))
+        setToneOpen(false)
       }, [open, seedKey])
       if (!open) return null
       const seedTone = readGroupTone(toneRef.current, globalRef.current)
@@ -3203,7 +3259,10 @@ window.__ModuleLoader__.load({
       const commit = () => {
         const entry = {
           color: draft.color,
-          textColor: draft.textColor || undefined,
+          textColor: draft.textHue === null ? (draft.textColor || undefined) : undefined,
+          textHue: draft.textHue === null ? undefined : draft.textHue,
+          textLightness: draft.textHue === null ? undefined : draft.textLightness,
+          textSaturation: draft.textHue === null ? undefined : draft.textSaturation,
           weight: draft.weight > 0 ? draft.weight : undefined,
           ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
         }
@@ -3269,7 +3328,7 @@ window.__ModuleLoader__.load({
               E('span', {
                 className: 'bw-preview-label',
                 style: {
-                  color: draft.textColor || undefined,
+                  color: textColorOf(draft) || undefined,
                   fontWeight: draft.weight > 0 ? draft.weight : undefined,
                 },
               }, t('custom.preview.sample')),
@@ -3326,6 +3385,13 @@ window.__ModuleLoader__.load({
               }, E('span', { className: 'bw-switch-thumb' })),
             ),
             E('div', { className: 'bw-hint' }, t('custom.groupFollow.hint')),
+            E('button', {
+              type: 'button',
+              className: 'bw-more-toggle',
+              'aria-expanded': toneOpen,
+              onClick: () => setToneOpen((open) => !open),
+            }, toneOpen ? t('custom.less') : t('custom.more')),
+            toneOpen ? E('div', { className: 'bw-tone-more' },
             E('div', { className: 'bw-range-row' },
               E('span', { className: 'bw-range-label' }, t('custom.groupLightness')),
               E('input', {
@@ -3400,6 +3466,7 @@ window.__ModuleLoader__.load({
               }),
               E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
             ),
+            ) : null,
           ) : null,
           E(AppearanceControls, {
             value: draft,
@@ -4580,7 +4647,7 @@ window.__ModuleLoader__.load({
         // same value, but only the subscription guarantees the repaint.
         const color = colorOf(key)
         const weight = Number(appearance.weight) || 0
-        const textColor = appearance.textColor
+        const textColor = textColorOf(appearance)
         const style = {}
         if (color) {
           // Colour always paints the glyph and the session rail; the label keeps
