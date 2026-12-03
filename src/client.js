@@ -4710,7 +4710,8 @@ window.__ModuleLoader__.load({
       // purer swatch without making it brighter than the block beneath it.
       const WS_ACTIVE_LIFT = 24
       const WS_ACTIVE_ALPHA = 22
-      const HEAD_ACTIVE_SAT = 25
+      const HEAD_ACTIVE_SAT = 35
+      const HEAD_ACTIVE_LIFT = WS_ACTIVE_LIFT + 4
       // The header sits above the box fill: same hue, a lighter rung of the
       // ladder (+10) and its own opacity ladder.
       const groupHeadStyleOf = (key) => {
@@ -4724,8 +4725,8 @@ window.__ModuleLoader__.load({
         const headAt = (lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
           + Math.max(0, Math.min(100, base + lift)) + '% / '
           + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
-        const active = groupFillOf(key, WS_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
-        const activeHover = groupFillOf(key, WS_ACTIVE_LIFT + 3, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
+        const active = groupFillOf(key, HEAD_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
+        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 3, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
         return {
           '--bw-group-head-base': headAt(0),
           '--bw-group-head-hover': headAt(3),
