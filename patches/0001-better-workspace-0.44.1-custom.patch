@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..5f40573 100644
+index 9d21dbd..01fe620 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -1124,7 +1124,7 @@ index 9d21dbd..5f40573 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7222,15 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7222,16 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1132,16 +1132,17 @@ index 9d21dbd..5f40573 100644
 +        const groupActive = pathHoldsCurrent(currentWsPath, node.path) || nodeHoldsCurrent(node)
 +        const boxStyle = groupBoxStyleOf('folder:' + idPath)
 +        const headStyle = boxStyle ? groupHeadStyleOf('folder:' + idPath) : null
-+        // Collapsed groups show the header alone: its extra ladder rung would
-+        // read as a second, lighter card floating inside the group fill. Let
-+        // the box colour show through instead, so the closed group is one
-+        // solid surface. Hover/active rungs stay for feedback.
-+        if (headStyle && !expanded) headStyle['--bw-group-head-base'] = 'transparent'
++        // The header must read as the same surface as the group fill in BOTH
++        // states: a collapsed group used to be one solid card while the same
++        // group expanded showed a lighter header strip, which looked like a
++        // different colour. Base stays transparent so the box colour shows
++        // through; only hover/selection add a rung.
++        if (headStyle) headStyle['--bw-group-head-base'] = 'transparent'
 +        const header = E(FolderRow, {
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7240,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7241,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1178,7 +1179,7 @@ index 9d21dbd..5f40573 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8219,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8220,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1201,7 +1202,7 @@ index 9d21dbd..5f40573 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8274,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8275,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1231,7 +1232,7 @@ index 9d21dbd..5f40573 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8388,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8389,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1240,7 +1241,7 @@ index 9d21dbd..5f40573 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8404,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8405,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1258,7 +1259,7 @@ index 9d21dbd..5f40573 100644
          }
        }
  
-@@ -8260,10 +8523,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8524,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1271,7 +1272,7 @@ index 9d21dbd..5f40573 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8535,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8536,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1280,7 +1281,7 @@ index 9d21dbd..5f40573 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8546,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8547,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1289,7 +1290,7 @@ index 9d21dbd..5f40573 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8555,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8556,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1303,7 +1304,7 @@ index 9d21dbd..5f40573 100644
          }
        }
  
-@@ -8305,7 +8568,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8569,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1312,7 +1313,7 @@ index 9d21dbd..5f40573 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8751,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8752,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1321,7 +1322,7 @@ index 9d21dbd..5f40573 100644
            return undefined
          }
        }
-@@ -8565,12 +8828,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8829,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1336,7 +1337,7 @@ index 9d21dbd..5f40573 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8843,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8844,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1345,7 +1346,7 @@ index 9d21dbd..5f40573 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8914,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8915,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
