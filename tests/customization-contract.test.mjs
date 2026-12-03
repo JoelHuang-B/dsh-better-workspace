@@ -33,6 +33,7 @@ const cases = [
   ['the preview shows the session rail', js.includes('bw-preview-rail') && css.includes('.bw-preview-rail') && js.includes('--bw-preview-rail-color')],
   ['the font shadow option is gone', !js.includes("t('custom.shadow')") && !js.includes('shadow: src.shadow')],
   ['the emoji picker is gone', !js.includes("t('custom.icon.emoji')") && !js.includes('bw-emoji-panel')],
+  ['the follow-global toggle lives inside the disclosure', js.indexOf("bw-tone-more") < js.indexOf("custom.groupFollow") && !js.includes("custom.groupFollow.hint")],
   ['replay patch covers the five shipped files', (patch.match(/^--- a\//gm) || []).length === 5],
 ];
 
