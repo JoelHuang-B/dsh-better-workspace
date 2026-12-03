@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..9802ab1 100644
+index 9d21dbd..4b8fe53 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -649,7 +649,7 @@ index 9d21dbd..9802ab1 100644
                ICON_PICKER_CHOICES.map((mode) => E('button', {
                  key: mode,
                  type: 'button',
-@@ -3260,19 +3184,18 @@ window.__ModuleLoader__.load({
+@@ -3260,20 +3184,19 @@ window.__ModuleLoader__.load({
                }, mode === 'none' ? E('span', { className: 'bw-icon-none' }) : iconOf(mode, false))),
              ),
          ) : null,
@@ -669,10 +669,11 @@ index 9d21dbd..9802ab1 100644
              },
            },
              allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
-+            E('span', { className: 'bw-preview-rail' }),
              E('span', { className: 'bw-preview-label' }, t('custom.preview.sample')),
++            E('span', { className: 'bw-preview-rail' }),
            ),
          ),
+       )
 @@ -3285,14 +3208,19 @@ window.__ModuleLoader__.load({
       * solid icon) clears the row's entry instead of pinning a redundant copy;
       * Reset removes the entry outright.
@@ -795,7 +796,6 @@ index 9d21dbd..9802ab1 100644
 +              },
 +            },
 +              E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
-+              E('span', { className: 'bw-preview-rail' }),
 +              E('span', {
 +                className: 'bw-preview-label',
 +                style: {
@@ -803,6 +803,7 @@ index 9d21dbd..9802ab1 100644
 +                  fontWeight: draft.weight > 0 ? draft.weight : undefined,
 +                },
 +              }, t('custom.preview.sample')),
++              E('span', { className: 'bw-preview-rail' }),
 +            ),
 +          ),
 +          allowGroupTone ? E('div', { className: 'bw-group-tone' },
@@ -2108,7 +2109,7 @@ index 4f2e80b..32581e8 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..c81bfef 100644
+index 21b7b2c..5947507 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -2255,7 +2256,7 @@ index 21b7b2c..c81bfef 100644
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
        '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
        '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
-@@ -287,12 +346,13 @@ window.__ModuleLoader__.load({
+@@ -287,12 +346,11 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',
@@ -2266,9 +2267,7 @@ index 21b7b2c..c81bfef 100644
 -      '.bw-preview-icon{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--dsw-alias-label-primary,#e6e6e6)}',
 +      '.bw-preview-icon{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--bw-preview-icon-color,var(--dsw-alias-label-primary,#e6e6e6))}',
        '.bw-preview-icon svg{width:18px;height:18px}',
-+      '.bw-preview{position:relative;overflow:hidden}',
-+      '.bw-preview-rail{position:absolute;left:30px;right:10px;top:50%;height:4px;transform:translateY(-50%);border-radius:2px;background:var(--bw-preview-rail-color,var(--dsw-alias-label-tertiary,#9a9a9a));opacity:.55;z-index:0;pointer-events:none}',
-+      '.bw-preview-icon,.bw-preview-label{position:relative;z-index:1}',
++      '.bw-preview-rail{flex:1 1 24px;min-width:16px;align-self:flex-end;height:2px;margin:0 2px 6px 2px;border-radius:1px;background:var(--bw-preview-rail-color,var(--dsw-alias-label-tertiary,#9a9a9a));opacity:.75;pointer-events:none}',
 +      '.bw-group-preview .bw-preview-rail{display:none}',
        '.bw-preview-label{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;padding:3px;margin:-3px}',
        '.bw-pulse{animation:bw-breathe 1.8s ease-in-out infinite}',

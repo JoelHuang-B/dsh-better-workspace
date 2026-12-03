@@ -3195,8 +3195,8 @@ window.__ModuleLoader__.load({
             },
           },
             allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
-            E('span', { className: 'bw-preview-rail' }),
             E('span', { className: 'bw-preview-label' }, t('custom.preview.sample')),
+            E('span', { className: 'bw-preview-rail' }),
           ),
         ),
       )
@@ -3327,7 +3327,6 @@ window.__ModuleLoader__.load({
               },
             },
               E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
-              E('span', { className: 'bw-preview-rail' }),
               E('span', {
                 className: 'bw-preview-label',
                 style: {
@@ -3335,6 +3334,7 @@ window.__ModuleLoader__.load({
                   fontWeight: draft.weight > 0 ? draft.weight : undefined,
                 },
               }, t('custom.preview.sample')),
+              E('span', { className: 'bw-preview-rail' }),
             ),
           ),
           allowGroupTone ? E('div', { className: 'bw-group-tone' },
