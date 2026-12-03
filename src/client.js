@@ -2208,10 +2208,10 @@ window.__ModuleLoader__.load({
 
     /* ------------------- appearance: defaults ------------------- */
 
-    // v0.45.0 lite appearance: color, weight and shadow only. Glow and the
-    // text outline were retired — both read as noise on a clean theme.
-    const DEFAULT_APPEARANCE = { color: '', weight: 0, shadow: false }
-    const APPEARANCE_FIELDS = ['color', 'weight', 'shadow']
+    // Appearance is colour + weight only. Glow, the text outline and the
+    // text shadow were retired — all three read as noise on a clean theme.
+    const DEFAULT_APPEARANCE = { color: '', weight: 0 }
+    const APPEARANCE_FIELDS = ['color', 'weight']
     // Persisted values arrive from older versions: unknown keys are ignored,
     // missing keys fall back to the default.
     const readAppearance = (raw) => {
@@ -2219,7 +2219,6 @@ window.__ModuleLoader__.load({
       return {
         color: typeof src.color === 'string' ? src.color : '',
         weight: Number(src.weight) || 0,
-        shadow: src.shadow === true,
       }
     }
     // A row's own entry overrides the default appearance FIELD BY FIELD.
@@ -3017,7 +3016,7 @@ window.__ModuleLoader__.load({
      * actually renders one — the folder glyph. v0.45.0 retired glow and the
      * text outline; the dialog also carries the global icon/rail-only switch.
      */
-    function AppearanceControls({ value, onChange, allowIcon, colorIconRailOnly, t }) {
+    function AppearanceControls({ value, onChange, allowIcon, colorIconRailOnly, hidePreview, t }) {
       const appearance = readAppearance(value)
       // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
       // controls must show/preview the colour that token paints right now.
@@ -3027,28 +3026,11 @@ window.__ModuleLoader__.load({
       // (and with it the theme-following behaviour).
       const color = resolveColorValue(appearance.color || '')
       const weight = appearance.weight
-      const shadow = appearance.shadow
       const iconMode = value && value.icon ? value.icon : 'solid'
       // The glyph this choice actually resolves to on THIS host: a value saved
       // before the host renamed its icon set still highlights a real cell.
       const activeGlyph = resolveIconName(iconMode)
-      // Issue #24: the picker grew an Emoji tab; keep its tab and free-input
-      // draft in sync with the committed value without resetting the draft on
-      // an invalid mid-IME composition.
-      const [iconTab, setIconTab] = React.useState(isEmojiIcon(iconMode) ? 'emoji' : 'icons')
-      const [emojiDraft, setEmojiDraft] = React.useState(emojiIconValue(iconMode))
-      React.useEffect(() => {
-        const next = emojiIconValue(iconMode)
-        setEmojiDraft(next)
-        if (next !== '') setIconTab('emoji')
-      }, [iconMode])
       const patch = (next) => { if (typeof onChange === 'function') onChange(next) }
-      const chooseEmoji = (raw) => {
-        const parsed = parseEmojiIcon(raw)
-        if (parsed === '') return
-        setEmojiDraft(parsed)
-        patch({ icon: ICON_EMOJI_PREFIX + parsed })
-      }
       const channels = colorToRgb(color)
       const setChannel = (index, raw) => {
         const n = Math.max(0, Math.min(255, parseInt(raw, 10) || 0))
@@ -3057,8 +3039,6 @@ window.__ModuleLoader__.load({
         next[index] = n
         patch({ color: rgbToHex(next[0], next[1], next[2]) })
       }
-      const previewShadows = []
-      if (shadow) previewShadows.push('1px 1px 2px rgba(0,0,0,.85)')
       return E('div', { className: 'bw-appearance' },
         E('div', { className: 'bw-field' },
           t('custom.color'),
@@ -3104,59 +3084,9 @@ window.__ModuleLoader__.load({
             }, wt === 400 ? t('custom.weight.regular') : wt === 500 ? t('custom.weight.medium') : wt === 600 ? t('custom.weight.semibold') : t('custom.weight.bold'))),
           ),
         ),
-        E('div', { className: 'bw-field' },
-          t('custom.shadow'),
-          E('div', { className: 'bw-seg' },
-            E('button', { type: 'button', className: cls('bw-seg-btn', !shadow && 'bw-seg-btn-active'), onClick: () => patch({ shadow: false }) }, t('custom.none')),
-            E('button', { type: 'button', className: cls('bw-seg-btn', shadow && 'bw-seg-btn-active'), onClick: () => patch({ shadow: true }) }, t('settings.on')),
-          ),
-        ),
         allowIcon ? E('div', { className: 'bw-field' },
           t('custom.icon'),
-          E('div', { className: 'bw-icon-tabs', role: 'tablist', 'aria-label': t('custom.icon') },
-            E('button', {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': iconTab === 'icons',
-              className: cls('bw-icon-tab', iconTab === 'icons' && 'bw-icon-tab-active'),
-              onClick: () => setIconTab('icons'),
-            }, t('custom.icon.defaults')),
-            E('button', {
-              type: 'button',
-              role: 'tab',
-              'aria-selected': iconTab === 'emoji',
-              className: cls('bw-icon-tab', iconTab === 'emoji' && 'bw-icon-tab-active'),
-              onClick: () => setIconTab('emoji'),
-            }, t('custom.icon.emoji')),
-          ),
-          iconTab === 'emoji'
-            ? E('div', { className: 'bw-emoji-panel' },
-              E('div', { className: 'bw-icon-grid bw-emoji-grid' },
-                EMOJI_CHOICES.map((mode) => E('button', {
-                  key: mode,
-                  type: 'button',
-                  className: cls('bw-icon-cell', 'bw-emoji-cell', iconMode === mode && 'bw-icon-cell-active'),
-                  title: mode.slice(ICON_EMOJI_PREFIX.length),
-                  'aria-label': mode.slice(ICON_EMOJI_PREFIX.length),
-                  onClick: () => chooseEmoji(mode.slice(ICON_EMOJI_PREFIX.length)),
-                }, E('span', { className: 'bw-icon-emoji', 'aria-hidden': 'true' }, mode.slice(ICON_EMOJI_PREFIX.length)))),
-              ),
-              E('div', { className: 'bw-emoji-custom' },
-                E('input', {
-                  type: 'text',
-                  className: 'bw-emoji-input',
-                  value: emojiDraft,
-                  maxLength: 24,
-                  placeholder: '😀',
-                  'aria-label': t('custom.icon.emoji'),
-                  spellCheck: false,
-                  autoComplete: 'off',
-                  onChange: (e) => { const raw = e.target.value; setEmojiDraft(raw); chooseEmoji(raw) },
-                }),
-              ),
-              E('div', { className: 'bw-hint' }, t('custom.icon.emojiHint')),
-            )
-            : E('div', { className: 'bw-icon-grid' },
+          E('div', { className: 'bw-icon-grid' },
               ICON_PICKER_CHOICES.map((mode) => E('button', {
                 key: mode,
                 type: 'button',
@@ -3170,14 +3100,13 @@ window.__ModuleLoader__.load({
               }, mode === 'none' ? E('span', { className: 'bw-icon-none' }) : iconOf(mode, false))),
             ),
         ) : null,
-        E('div', { className: 'bw-field' },
+        hidePreview ? null : E('div', { className: 'bw-field' },
           t('custom.preview'),
           E('div', {
             className: 'bw-preview',
             style: {
               ...(colorIconRailOnly ? null : { color: color || undefined }),
               fontWeight: weight > 0 ? weight : undefined,
-              textShadow: previewShadows.length > 0 ? previewShadows.join(',') : undefined,
               ...(colorIconRailOnly && color ? { '--bw-preview-icon-color': color } : null),
             },
           },
@@ -3245,7 +3174,6 @@ window.__ModuleLoader__.load({
         const entry = {
           color: draft.color,
           weight: draft.weight > 0 ? draft.weight : undefined,
-          shadow: draft.shadow || undefined,
           ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
         }
         if (allowGroupTone && tone.bg !== '') {
@@ -3296,6 +3224,26 @@ window.__ModuleLoader__.load({
         ),
       },
         E('div', { className: 'bw-modal-body' },
+          E('div', { className: 'bw-field bw-field-preview' },
+            E('div', {
+              className: cls('bw-group-preview', !allowGroupTone && 'bw-preview'),
+              style: allowGroupTone
+                ? {
+                  background: previewColor || undefined,
+                  borderRadius: tone.radius + 'px',
+                }
+                : undefined,
+            },
+              E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
+              E('span', {
+                className: 'bw-preview-label',
+                style: {
+                  color: draft.color ? resolveColorValue(draft.color) : undefined,
+                  fontWeight: draft.weight > 0 ? draft.weight : undefined,
+                },
+              }, t('custom.preview.sample')),
+            ),
+          ),
           E('div', { className: 'bw-setting-row' },
             E('div', { className: 'bw-setting-label' }, t('custom.colorIconRailOnly')),
             E('button', {
@@ -3437,19 +3385,6 @@ window.__ModuleLoader__.load({
               }),
               E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
             ),
-            E('div', { className: 'bw-field' },
-              t('custom.preview'),
-              E('div', {
-                className: 'bw-group-preview',
-                style: {
-                  background: previewColor || undefined,
-                  borderRadius: tone.radius + 'px',
-                },
-              },
-                E('span', { className: 'bw-preview-icon' }, iconOf('solid', true)),
-                E('span', null, t('custom.preview.sample')),
-              ),
-            ),
           ) : null,
           E(AppearanceControls, {
             value: draft,
@@ -3459,6 +3394,7 @@ window.__ModuleLoader__.load({
             onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
             allowIcon,
             colorIconRailOnly: colorIconRailOnly === true,
+            hidePreview: true,
             t,
           }),
         ),
