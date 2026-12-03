@@ -4704,6 +4704,13 @@ window.__ModuleLoader__.load({
           borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
         }
       }
+      // One shared rung for "selected": the workspace block and the group
+      // header must read as the same brightness, so both derive from the same
+      // lift/alpha. The header boosts saturation only, which keeps it the
+      // purer swatch without making it brighter than the block beneath it.
+      const WS_ACTIVE_LIFT = 24
+      const WS_ACTIVE_ALPHA = 22
+      const HEAD_ACTIVE_SAT = 25
       // The header sits above the box fill: same hue, a lighter rung of the
       // ladder (+10) and its own opacity ladder.
       const groupHeadStyleOf = (key) => {
@@ -4717,11 +4724,13 @@ window.__ModuleLoader__.load({
         const headAt = (lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
           + Math.max(0, Math.min(100, base + lift)) + '% / '
           + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
+        const active = groupFillOf(key, WS_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
+        const activeHover = groupFillOf(key, WS_ACTIVE_LIFT + 3, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
         return {
           '--bw-group-head-base': headAt(0),
           '--bw-group-head-hover': headAt(3),
-          '--bw-group-head-active': headAt(6),
-          '--bw-group-head-active-hover': headAt(9),
+          '--bw-group-head-active': active || headAt(6),
+          '--bw-group-head-active-hover': activeHover || headAt(9),
         }
       }
       // Hover fill for a workspace block follows the ENCLOSING group's tone.
@@ -4729,11 +4738,12 @@ window.__ModuleLoader__.load({
       // wash over the red box; the block lives on that surface, so it must
       // lighten the surface's own hue. Falls back to the workspace accent
       // when the block is not inside a styled group.
-      const groupFillOf = (key, lift, alpha) => {
+      const groupFillOf = (key, lift, alpha, satBoost) => {
         if (!groupBoxStyleOf(key)) return null
         const t = groupToneOf(styleEntry(key))
         const hue = t.hue === null ? 0 : t.hue
-        return 'hsl(' + hue + ' ' + t.saturation + '% '
+        const sat = Math.max(0, Math.min(100, t.saturation + (Number(satBoost) || 0)))
+        return 'hsl(' + hue + ' ' + sat + '% '
           + Math.min(100, t.lightness + lift) + '% / ' + alpha + '%)'
       }
       const groupHoverTintOf = (key) => groupFillOf(key, 20, 14)
@@ -7141,10 +7151,10 @@ window.__ModuleLoader__.load({
         // it sits on. A plain white wash over a dark tinted box reads as dirty
         // grey, so derive the active fill from the enclosing group tone too.
         const wsActiveTint = wsActive
-          ? (groupKey && groupFillOf(groupKey, 34, 28))
+          ? (groupKey && groupFillOf(groupKey, WS_ACTIVE_LIFT, WS_ACTIVE_ALPHA))
             || (wsColor
-              ? 'color-mix(in srgb, ' + wsColor + ' 22%, transparent)'
-              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)')
+              ? 'color-mix(in srgb, ' + wsColor + ' 18%, transparent)'
+              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 12%, transparent)')
           : null
         // One flat rung for the whole block: the name row must not carry a
         // brighter tier of its own, otherwise the title looks lit while the
