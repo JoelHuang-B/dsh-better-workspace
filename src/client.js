@@ -4766,7 +4766,7 @@ window.__ModuleLoader__.load({
           + Math.max(0, Math.min(100, base + lift)) + '% / '
           + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
         const active = groupFillOf(key, HEAD_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
-        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 6, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
+        const activeHover = 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)'
         return {
           '--bw-group-head-base': headAt(0),
           '--bw-group-head-hover': 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)',
