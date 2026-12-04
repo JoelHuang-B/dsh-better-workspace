@@ -65,11 +65,11 @@ window.__ModuleLoader__.load({
       '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
       // The name row is its own card: give it a visible wash on hover so the
       // row itself responds, not just the block fill behind it.
-      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 7%,transparent)}',
+      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 10%,transparent)}',
       '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}',
       '.bw-session-row{isolation:isolate}',
       '.bw-session-row:not(.bw-row-current):hover,.bw-session-row:not(.bw-row-current).menu-open{background:transparent}',
-      '.bw-session-row:not(.bw-row-current):hover::before,.bw-session-row:not(.bw-row-current).menu-open::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 3%,transparent);z-index:-1;pointer-events:none}',
+      '.bw-session-row:not(.bw-row-current):hover::before,.bw-session-row:not(.bw-row-current).menu-open::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 10%,transparent);z-index:-1;pointer-events:none}',
       '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current{background:transparent!important}',
       '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 8%,transparent)}',
       '.bw-group-box > .bw-row:first-child{border-radius:8px 8px 0 0}',
