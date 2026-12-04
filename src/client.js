@@ -3298,6 +3298,10 @@ window.__ModuleLoader__.load({
       const shownSaturation = tone.custom ? tone.saturation : globalTone.saturation
       const shownOpacity = tone.custom ? tone.opacity : globalTone.opacity
       const hueShown = tone.hue === null ? 0 : tone.hue
+      // A session has no icon and no rail of its own: its preview is the title
+      // only. The label previews the kind's default weight until one is picked.
+      const isSessionPreview = kind === 'session'
+      const previewWeight = kind === 'folder' ? 700 : kind === 'workspace' ? 600 : kind === 'session' ? 400 : undefined
       const previewColor = tone.bg === '' || tone.hue === null
         ? null
         : 'hsl(' + hueShown + ' ' + shownSaturation + '% ' + shownLightness + '% / ' + (shownOpacity / 100) + ')'
@@ -3326,15 +3330,15 @@ window.__ModuleLoader__.load({
                 ...(resolveColorValue(draft.color || '') ? { '--bw-preview-rail-color': resolveColorValue(draft.color || '') } : null),
               },
             },
-              E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
+              isSessionPreview ? null : E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
               E('span', {
                 className: 'bw-preview-label',
                 style: {
                   color: textColorOf(draft) || undefined,
-                  fontWeight: draft.weight > 0 ? draft.weight : undefined,
+                  fontWeight: draft.weight > 0 ? draft.weight : previewWeight,
                 },
               }, t('custom.preview.sample')),
-              E('span', { className: 'bw-preview-rail' }),
+              isSessionPreview ? null : E('span', { className: 'bw-preview-rail' }),
             ),
           ),
           allowGroupTone ? E('div', { className: 'bw-group-tone' },
