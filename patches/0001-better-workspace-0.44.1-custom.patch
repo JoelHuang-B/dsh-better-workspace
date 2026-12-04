@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..2ab74ea 100644
+index 9d21dbd..85e78e5 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -1196,10 +1196,10 @@ index 9d21dbd..2ab74ea 100644
 +          + Math.max(0, Math.min(100, base + lift)) + '% / '
 +          + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
 +        const active = groupFillOf(key, HEAD_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
-+        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 3, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
++        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 6, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
 +        return {
 +          '--bw-group-head-base': headAt(0),
-+          '--bw-group-head-hover': headAt(3),
++          '--bw-group-head-hover': headAt(8),
 +          '--bw-group-head-active': active || headAt(6),
 +          '--bw-group-head-active-hover': activeHover || headAt(9),
 +        }
@@ -2143,7 +2143,7 @@ index 4f2e80b..32581e8 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..027c2a9 100644
+index 21b7b2c..98a72f0 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -2162,7 +2162,7 @@ index 21b7b2c..027c2a9 100644
    chunk: 'client.styles.js',
    factory: () => {
      const CSS_TEXT = [
-@@ -50,6 +50,35 @@ window.__ModuleLoader__.load({
+@@ -50,6 +50,37 @@ window.__ModuleLoader__.load({
        '.bw-rows-exits{position:fixed;inset:0;contain:strict;overflow:clip;pointer-events:none}',
        '.bw-tree[data-bw-density="compact"]{--bw-row-h:28px;--bw-session-h:26px}',
        '.bw-tree[data-bw-density="roomy"]{--bw-row-h:40px;--bw-session-h:38px}',
@@ -2179,7 +2179,9 @@ index 21b7b2c..027c2a9 100644
 +      '.bw-group-box>.bw-ws-block::before{inset:0;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}',
 +      '.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}',
 +      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
-+      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:transparent}',
++      // The name row is its own card: give it a visible wash on hover so the
++      // row itself responds, not just the block fill behind it.
++      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 7%,transparent)}',
 +      '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}',
 +      '.bw-session-row{isolation:isolate}',
 +      '.bw-session-row:not(.bw-row-current):hover,.bw-session-row:not(.bw-row-current).menu-open{background:transparent}',
@@ -2198,7 +2200,7 @@ index 21b7b2c..027c2a9 100644
        '.bw-row{display:flex;align-items:center;gap:6px;height:var(--bw-row-h,34px);padding:0 8px;padding-inline-start:calc(8px + var(--bw-indent,0px));border-radius:var(--dsw-radius-md,8px);cursor:pointer;user-select:none;font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);position:relative;transition:height .15s ease-out,padding .15s ease-out}',
        '.bw-drop-before::before{content:"";position:absolute;z-index:1;left:0;right:4px;top:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
        '.bw-drop-after::after{content:"";position:absolute;z-index:1;left:0;right:4px;bottom:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
-@@ -130,15 +159,26 @@ window.__ModuleLoader__.load({
+@@ -130,15 +161,26 @@ window.__ModuleLoader__.load({
        '.bw-row-current{background:color-mix(in srgb,#000 18%,transparent)}',
        'body:not([data-ds-dark-theme]) .bw-row-current{background:color-mix(in srgb,#fff 20%,transparent)}',
        '',
@@ -2227,7 +2229,7 @@ index 21b7b2c..027c2a9 100644
        // Hero picker rows (v0.22.0): hierarchy rides the row itself — an
        // indentation gutter, a folder chevron or workspace glyph, and the
        // trailing check. The row mirrors the primitives menu cell (same hover
-@@ -157,7 +197,11 @@ window.__ModuleLoader__.load({
+@@ -157,7 +199,11 @@ window.__ModuleLoader__.load({
        // padding covers the widest rim (2px at the top of the slider). margin
        // cancels it, so text still starts and truncates where it did.
        '.bw-row-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;margin:-3px}',
@@ -2240,7 +2242,7 @@ index 21b7b2c..027c2a9 100644
        /* Marquee: Chromium keeps painting the ellipsis at the right edge of a
           scrolling ellipsis element (engine behavior; official rows share it).
           Switch to clip while scrolling — the fade masks carry both edges and
-@@ -168,19 +212,23 @@ window.__ModuleLoader__.load({
+@@ -168,19 +214,23 @@ window.__ModuleLoader__.load({
        '.bw-row-count{flex:none;display:none;font-size:12px;color:var(--dsw-alias-label-quaternary,#8a8a8a)}',
        '.bw-tree[data-bw-count] .bw-row-count{display:inline}',
        '.bw-row-time{flex:none;font-size:10px;line-height:16px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
@@ -2268,7 +2270,7 @@ index 21b7b2c..027c2a9 100644
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-@@ -204,9 +252,21 @@ window.__ModuleLoader__.load({
+@@ -204,9 +254,21 @@ window.__ModuleLoader__.load({
        '.bw-toast-close{flex:none;width:20px;height:20px;border:none;background:transparent;color:inherit;border-radius:var(--dsw-radius-xs,4px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.75}',
        '.bw-toast-close:hover{opacity:1;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.15))}',
        '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
@@ -2291,7 +2293,7 @@ index 21b7b2c..027c2a9 100644
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
        '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
        '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
-@@ -287,12 +347,11 @@ window.__ModuleLoader__.load({
+@@ -287,12 +349,11 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',
