@@ -34,6 +34,7 @@ const cases = [
   ['the font shadow option is gone', !js.includes("t('custom.shadow')") && !js.includes('shadow: src.shadow')],
   ['the emoji picker is gone', !js.includes("t('custom.icon.emoji')") && !js.includes('bw-emoji-panel')],
   ['the follow-global toggle lives inside the disclosure', js.indexOf("bw-tone-more") < js.indexOf("custom.groupFollow") && !js.includes("custom.groupFollow.hint")],
+  ['both hue rows label the value with degrees', (js.match(/t\('custom\.groupHue'\) \+ ' ' \+ hueShown/g) || []).length === 1 && js.includes("t('custom.textHue') + ' ' + (textHue === null ? 0 : textHue) + '°'") && css.includes('.bw-hue-value{width:64px;min-width:64px}')],
   ['replay patch covers the five shipped files', (patch.match(/^--- a\//gm) || []).length === 5],
 ];
 
