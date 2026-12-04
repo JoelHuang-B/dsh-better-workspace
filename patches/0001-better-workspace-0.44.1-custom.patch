@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..98f225d 100644
+index 9d21dbd..9d198ec 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -997,7 +997,33 @@ index 9d21dbd..98f225d 100644
        // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
        // stored `auto:N` token reads the live theme, but a read alone never
        // repaints — without this subscription the rows kept the light pool after
-@@ -4285,47 +4432,8 @@ window.__ModuleLoader__.load({
+@@ -4162,6 +4309,25 @@ window.__ModuleLoader__.load({
+         if (pending.length > 0) shared.setStylingMany(pending)
+       }, [autoStyle, list ? list.byId : null, items, phase, workspaceStreamState, stylingMap])
+ 
++      // Font-weight defaults (v0.55): rows now fall back to a per-kind weight,
++      // so the weights stored by earlier versions are cleared once; otherwise
++      // the old per-row values would keep overriding the new defaults.
++      React.useEffect(() => {
++        if (!stylingMap || Object.keys(stylingMap).length === 0) return
++        const FLAG = 'dsh.betterWorkspace.fontDefaults.v1'
++        try { if (window.localStorage.getItem(FLAG) === '1') return } catch { return }
++        const pending = []
++        for (const key of Object.keys(stylingMap)) {
++          const entry = stylingMap[key]
++          if (!entry || entry.weight === undefined) continue
++          const next = { ...entry }
++          delete next.weight
++          pending.push([key, Object.keys(next).length > 0 ? next : null])
++        }
++        try { window.localStorage.setItem(FLAG, '1') } catch { /* ignore */ }
++        if (pending.length > 0) shared.setStylingMany(pending)
++      }, [stylingMap, shared])
++
+       /* --------------- shipped-browser channel (0.1.7-rc.2) --------------- */
+       // Read per render, never memoized: the shipped entry registers beside the
+       // slot declaration and the ledger must be re-read until it lands.
+@@ -4285,47 +4451,8 @@ window.__ModuleLoader__.load({
          }
        }, [list ? list.byId : null])
  
@@ -1046,7 +1072,7 @@ index 9d21dbd..98f225d 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4638,129 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4657,133 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -1061,12 +1087,17 @@ index 9d21dbd..98f225d 100644
          // same value, but only the subscription guarantees the repaint.
 -        const color = resolveColorValue(appearance.color || '', autoDarkTheme)
 -        const glow = Number(appearance.glow) || 0
-+        const color = colorOf(key)
-         const weight = Number(appearance.weight) || 0
+-        const weight = Number(appearance.weight) || 0
 -        const shadow = appearance.shadow === true
 -        const shadows = []
 -        if (glow > 0 && color) shadows.push('0 0 ' + glow + 'px ' + color)
 -        if (shadow) shadows.push('1px 1px 2px rgba(0,0,0,.85)')
++        const color = colorOf(key)
++        // Kind defaults (v0.55): groups bold, workspaces semibold, sessions
++        // regular. A stored weight or the settings default still wins.
++        const kind = String(key || '').split(':')[0]
++        const kindWeight = kind === 'folder' ? 700 : kind === 'workspace' ? 600 : kind === 'session' || kind === 'sgroup' ? 400 : 0
++        const weight = Number(appearance.weight) || kindWeight
 +        const textColor = textColorOf(appearance)
          const style = {}
 -        if (color) style.color = color
@@ -1186,7 +1217,7 @@ index 9d21dbd..98f225d 100644
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +5023,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +5046,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -1195,7 +1226,7 @@ index 9d21dbd..98f225d 100644
              }
            }
          }
-@@ -6884,7 +7094,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7117,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -1204,7 +1235,7 @@ index 9d21dbd..98f225d 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7143,46 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7166,46 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1254,7 +1285,7 @@ index 9d21dbd..98f225d 100644
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7216,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7239,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1278,7 +1309,7 @@ index 9d21dbd..98f225d 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7235,16 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7258,16 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1296,7 +1327,7 @@ index 9d21dbd..98f225d 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7254,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7277,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1333,7 +1364,7 @@ index 9d21dbd..98f225d 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,6 +8233,15 @@ window.__ModuleLoader__.load({
+@@ -7969,6 +8256,15 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1349,7 +1380,7 @@ index 9d21dbd..98f225d 100644
            onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
            onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
            onClose: () => setCustomize(null),
-@@ -8011,25 +8284,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8307,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1379,7 +1410,7 @@ index 9d21dbd..98f225d 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8398,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8421,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1388,7 +1419,7 @@ index 9d21dbd..98f225d 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8414,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8437,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1406,7 +1437,7 @@ index 9d21dbd..98f225d 100644
          }
        }
  
-@@ -8260,10 +8533,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8556,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1419,7 +1450,7 @@ index 9d21dbd..98f225d 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8545,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8568,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1428,7 +1459,7 @@ index 9d21dbd..98f225d 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8556,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8579,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1437,7 +1468,7 @@ index 9d21dbd..98f225d 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8565,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8588,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1451,7 +1482,7 @@ index 9d21dbd..98f225d 100644
          }
        }
  
-@@ -8305,7 +8578,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8601,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1460,7 +1491,7 @@ index 9d21dbd..98f225d 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8761,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8784,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1469,7 +1500,7 @@ index 9d21dbd..98f225d 100644
            return undefined
          }
        }
-@@ -8565,12 +8838,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8861,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1484,7 +1515,7 @@ index 9d21dbd..98f225d 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8853,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8876,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1493,7 +1524,7 @@ index 9d21dbd..98f225d 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8924,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8947,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
