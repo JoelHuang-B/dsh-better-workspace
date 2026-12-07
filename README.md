@@ -4,9 +4,12 @@
 
 简体中文 | [English](README_EN.md)
 
-![侧边栏层级树](docs/screenshots/1-workspace-tree.png)
-
-![自定义外观弹窗](docs/screenshots/3-appearance-dialog.png)
+<table>
+<tr>
+<td width="36%" valign="top"><img src="docs/screenshots/1-workspace-tree.png" alt="侧边栏层级树" width="100%"/></td>
+<td width="64%" valign="top"><img src="docs/screenshots/3-appearance-dialog.png" alt="自定义外观弹窗" width="100%"/></td>
+</tr>
+</table>
 
 ## 功能
 
