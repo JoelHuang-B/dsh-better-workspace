@@ -22,7 +22,7 @@
 
 ```bash
 pnpm pack
-dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
+dsh plugin --profile desktop add "$PWD"/dsh-better-workspace-custom-*.tgz
 ```
 
 tgz 是 profile 的依赖，装完不能删。升级先移除旧版再装新版，然后刷新页面。
@@ -42,7 +42,7 @@ tgz 是 profile 的依赖，装完不能删。升级先移除旧版再装新版�
 ```bash
 node --check src/*.js
 node --test tests/*.mjs
-python tools/preflight.py --pristine <pristine-0.44.1-dir>
+python tools/preflight.py --pristine ../pristine-0.44.1/package
 ```
 
 补丁与重建流程见 [MAINTENANCE.md](MAINTENANCE.md)。
