@@ -3066,17 +3066,10 @@ window.__ModuleLoader__.load({
         patch({ color: rgbToHex(next[0], next[1], next[2]) })
       }
       return E('div', { className: 'bw-appearance' },
-        E('div', { className: 'bw-field' },
+        E('div', { className: 'bw-field bw-field-card' },
           t('custom.color'),
           E('div', { className: 'bw-dialog-input-row' },
-            SWATCHES.map((swatch) => E('button', {
-              key: swatch || 'none',
-              type: 'button',
-              className: cls('bw-swatch', color === swatch && 'bw-swatch-active'),
-              style: swatch === '' ? undefined : { background: swatch },
-              'aria-label': swatch === '' ? t('custom.reset') : swatch,
-              onClick: () => patch({ color: swatch }),
-            })),
+            
             E('input', {
               type: 'color',
               className: 'bw-color-input',
@@ -3099,7 +3092,7 @@ window.__ModuleLoader__.load({
             )),
           ),
         ),
-        E('div', { className: 'bw-field' },
+        E('div', { className: 'bw-field bw-field-card' },
           t('custom.textColor'),
           E('div', { className: 'bw-range-row' },
             E('input', {
@@ -3157,7 +3150,7 @@ window.__ModuleLoader__.load({
             ),
           ) : null,
         ),
-        E('div', { className: 'bw-field' },
+        E('div', { className: 'bw-field bw-field-card' },
           t('custom.weight'),
           E('div', { className: 'bw-seg' },
             [400, 500, 600, 700].map((wt) => E('button', {
@@ -3168,7 +3161,7 @@ window.__ModuleLoader__.load({
             }, wt === 400 ? t('custom.weight.regular') : wt === 500 ? t('custom.weight.medium') : wt === 600 ? t('custom.weight.semibold') : t('custom.weight.bold'))),
           ),
         ),
-        allowIcon ? E('div', { className: 'bw-field' },
+        allowIcon ? E('div', { className: 'bw-field bw-field-card' },
           t('custom.icon'),
           E('div', { className: 'bw-icon-grid' },
               ICON_PICKER_CHOICES.map((mode) => E('button', {
@@ -3184,7 +3177,7 @@ window.__ModuleLoader__.load({
               }, mode === 'none' ? E('span', { className: 'bw-icon-none' }) : iconOf(mode, false))),
             ),
         ) : null,
-        hidePreview ? null : E('div', { className: 'bw-field' },
+        hidePreview ? null : E('div', { className: 'bw-field bw-field-card' },
           t('custom.preview'),
           E('div', {
             className: 'bw-preview',
@@ -3319,7 +3312,7 @@ window.__ModuleLoader__.load({
         ),
       },
         E('div', { className: 'bw-modal-body' },
-          E('div', { className: 'bw-field bw-field-preview' },
+          E('div', { className: 'bw-field bw-field-preview bw-field-card' },
             E('div', {
               className: allowGroupTone ? 'bw-group-preview' : 'bw-preview',
               style: {
@@ -3341,7 +3334,7 @@ window.__ModuleLoader__.load({
               isSessionPreview ? null : E('span', { className: 'bw-preview-rail' }),
             ),
           ),
-          allowGroupTone ? E('div', { className: 'bw-group-tone' },
+          allowGroupTone ? E('div', { className: 'bw-group-tone bw-field-card' },
             E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
             E('div', { className: 'bw-range-row' },
               E('input', {
@@ -3440,7 +3433,10 @@ window.__ModuleLoader__.load({
               }),
               E('span', { className: 'bw-range-value' }, shownOpacity + '%'),
             ),
-            E('div', { className: 'bw-range-row' },
+            
+            ) : null,
+            E('div', { className: 'bw-tone-extra' },
+              E('div', { className: 'bw-range-row' },
               E('span', { className: 'bw-range-label' }, t('custom.groupBg.radius')),
               E('input', {
                 type: 'range',
@@ -3472,7 +3468,27 @@ window.__ModuleLoader__.load({
               }),
               E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
             ),
-            ) : null,
+            ),
+          ) : null,
+          kind === 'workspace' ? E('div', { className: 'bw-tone-extra' },
+              E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.groupActiveDepth')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 60,
+                step: 1,
+                value: globalTone.activeAlpha,
+                'aria-label': t('custom.groupActiveDepth'),
+                onChange: (e) => {
+                  if (typeof onGlobalToneChange === 'function') {
+                    onGlobalToneChange({ ...globalRef.current, activeAlpha: Number(e.target.value), toneRevision: 1 })
+                  }
+                },
+              }),
+              E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
+            ),
           ) : null,
           E(AppearanceControls, {
             value: draft,
@@ -4741,6 +4757,7 @@ window.__ModuleLoader__.load({
         return {
           '--bw-group-bg': hsl(t.opacity, 0),
           '--bw-group-bg-active': hsl(t.opacity, lift),
+          '--bw-group-ring': Math.round(t.activeAlpha * 2) + '%',
           borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
         }
       }
@@ -4765,11 +4782,22 @@ window.__ModuleLoader__.load({
         const headAt = (lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
           + Math.max(0, Math.min(100, base + lift)) + '% / '
           + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
-        const active = groupFillOf(key, HEAD_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
-        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 8, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
+        // Derive the selected rungs from the same global depth: at 0% the
+        // header must not glow at all.
+        const depth = t.activeAlpha
+        const headAlpha = Math.round(depth * 1.45)
+        const headLift = Math.round(depth * 2.1)
+        const active = groupFillOf(key, headLift, headAlpha, HEAD_ACTIVE_SAT)
+        // Hover is pointer feedback, not selection: it must stay visible even
+        // when the global selected-depth is 0. Floor the hover alpha instead
+        // of inheriting a zero from the selected rung.
+        // Hover lifts the surface instead of tinting it darker: the old floor
+        // simply kept 12% opacity, but hsl(lightness+8) at 12% over a dark
+        // group reads as a shadow. Give hover its own light rung.
+        const activeHover = groupFillOf(key, Math.max(headLift + 8, 24), Math.max(headAlpha, 16), HEAD_ACTIVE_SAT)
         return {
           '--bw-group-head-base': headAt(0),
-          '--bw-group-head-hover': headAt(12),
+          '--bw-group-head-hover': headAt(9),
           '--bw-group-head-active': active || headAt(6),
           '--bw-group-head-active-hover': activeHover || headAt(9),
         }
@@ -4787,7 +4815,7 @@ window.__ModuleLoader__.load({
         return 'hsl(' + hue + ' ' + sat + '% '
           + Math.min(100, t.lightness + lift) + '% / ' + alpha + '%)'
       }
-      const groupHoverTintOf = (key) => groupFillOf(key, 20, 14)
+      const groupHoverTintOf = (key) => groupFillOf(key, 17, 12)
       const keyOf = (kind, payload) => {
         // Render keys folders by idPath (renderPlainFolder), which prefixes
         // the ws id to disambiguate same-named groups across disk levels;
@@ -7191,11 +7219,15 @@ window.__ModuleLoader__.load({
         // The selected block must stay in the same colour family as the group
         // it sits on. A plain white wash over a dark tinted box reads as dirty
         // grey, so derive the active fill from the enclosing group tone too.
+        // One global dial ("背景选中行深浅") feeds every selected layer, so
+        // 0% really means "no lift anywhere". The block rides the group hue;
+        // a workspace outside a tinted group falls back to its own accent.
+        const wsDepth = readGlobalTone(prefsMap.groupTone).activeAlpha
         const wsActiveTint = wsActive
-          ? (groupKey && groupFillOf(groupKey, WS_ACTIVE_LIFT, WS_ACTIVE_ALPHA))
+          ? (groupKey && groupFillOf(groupKey, Math.round(wsDepth * 1.6), Math.round(wsDepth * 1.45)))
             || (wsColor
-              ? 'color-mix(in srgb, ' + wsColor + ' 18%, transparent)'
-              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 12%, transparent)')
+              ? 'color-mix(in srgb, ' + wsColor + ' ' + Math.round(wsDepth * 1.2) + '%, transparent)'
+              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) ' + Math.round(wsDepth * 0.8) + '%, transparent)')
           : null
         // One flat rung for the whole block: the name row must not carry a
         // brighter tier of its own, otherwise the title looks lit while the
@@ -7208,6 +7240,8 @@ window.__ModuleLoader__.load({
             // group with a small gap instead of being welded to its edges.
             ...(wsActiveTint ? { '--bw-ws-active-tint': wsActiveTint } : null),
             ...(wsHoverTint ? { '--bw-ws-hover-tint': wsHoverTint } : null),
+            // The session card and its ring are rungs of the same ladder.
+            '--bw-session-active': (wsDepth * 0.55).toFixed(1) + '%',
           },
         }, ...rows)]
       }
