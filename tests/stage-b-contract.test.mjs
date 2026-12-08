@@ -26,6 +26,7 @@ const cases = [
   ['session hover is 3%', css.includes('.bw-session-row:not(.bw-row-current):hover') && css.includes(' 3%,transparent')],
   ['group header CSS variables are wired', ['--bw-group-head-base', '--bw-group-head-hover', '--bw-group-head-active', '--bw-group-head-active-hover'].every((s) => css.includes(s))],
   ['session rail stops two thirds down the last row', css.includes('bottom:calc(var(--bw-session-h,32px) / 3)')],
+  ['running lamp rides the trailing edge and yields to the hover strip', js.includes("'bw-row-run'") && css.includes('.bw-row-run{') && css.includes(':has(.bw-row-actions) .bw-row-run')],
   ['all 21 locales expose colorIconRailOnly', (locales.match(/'custom\.colorIconRailOnly':/g) || []).length === 21],
 ];
 
