@@ -171,6 +171,9 @@ window.__ModuleLoader__.load({
       '.bw-chevron{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-caption,#adb2b8)}',
       '.bw-chevron-open .bw-arrow{transform:rotate(90deg)}',
       '.bw-container-row .bw-chevron{display:none}',
+      // Hover swaps the folder glyph for the expand arrow. Pin the arrow to the
+      // same 16x20 slot as the folder icon so the title never reflows.
+      '.bw-container-row .bw-chevron{width:16px;height:20px}',
       '.bw-container-row:hover .bw-chevron,.bw-container-row.menu-open .bw-chevron{display:inline-flex}',
       '.bw-container-row:hover .bw-folder-cell,.bw-container-row.menu-open .bw-folder-cell{display:none}',
       '.bw-arrow{flex:none;display:inline-flex;transition:transform 150ms var(--ds-ease-in-out,ease-in-out)}',

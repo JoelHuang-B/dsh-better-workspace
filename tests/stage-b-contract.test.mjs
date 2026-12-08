@@ -28,6 +28,7 @@ const cases = [
   ['session rail stops two thirds down the last row', css.includes('bottom:calc(var(--bw-session-h,32px) / 3)')],
   ['running lamp rides the trailing edge and yields to the hover strip', js.includes("'bw-row-run'") && css.includes('.bw-row-run{') && css.includes(':has(.bw-row-actions) .bw-row-run')],
   ['session titles line up with the workspace title text', css.includes('.bw-session-row>.bw-row-icon{display:none}') && css.includes('.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 10px}')],
+  ['hover arrow keeps the folder slot so titles do not shift', css.includes('.bw-container-row .bw-chevron{width:16px;height:20px}')],
   ['all 21 locales expose colorIconRailOnly', (locales.match(/'custom\.colorIconRailOnly':/g) || []).length === 21],
 ];
 
