@@ -25,6 +25,7 @@ const cases = [
   ['group header gets the bw-group-head class', js.includes("groupHead && 'bw-group-head'")],
   ['session hover is 3%', css.includes('.bw-session-row:not(.bw-row-current):hover') && css.includes(' 3%,transparent')],
   ['group header CSS variables are wired', ['--bw-group-head-base', '--bw-group-head-hover', '--bw-group-head-active', '--bw-group-head-active-hover'].every((s) => css.includes(s))],
+  ['group header shares the box surface when open or closed', js.includes("if (headStyle) headStyle['--bw-group-head-base'] = 'transparent'")],
   ['selected header shares the workspace rung', js.includes('WS_ACTIVE_LIFT') && js.includes('HEAD_ACTIVE_SAT') && js.includes('groupFillOf(key, HEAD_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)')],
   ['session rail reaches 70% of the last row', css.includes('bottom:calc(var(--bw-session-h,32px) * 0.3)')],
   ['running lamp rides the trailing edge and yields to the hover strip', js.includes("'bw-row-run'") && css.includes('.bw-row-run{') && css.includes(':has(.bw-row-actions) .bw-row-run')],
