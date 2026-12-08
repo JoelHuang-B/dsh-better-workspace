@@ -63,7 +63,9 @@ window.__ModuleLoader__.load({
       '.bw-group-box>.bw-ws-block::before{inset:0;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}',
       '.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}',
       '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
-      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:transparent}',
+      // The name row is its own card: give it a visible wash on hover so the
+      // row itself responds, not just the block fill behind it.
+      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 7%,transparent)}',
       '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}',
       '.bw-session-row{isolation:isolate}',
       '.bw-session-row:not(.bw-row-current):hover,.bw-session-row:not(.bw-row-current).menu-open{background:transparent}',
