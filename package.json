@@ -5,8 +5,9 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KannaKuron/dsh-better-workspace.git"
+    "url": "git+https://github.com/JoelHuang-B/dsh-better-workspace.git"
   },
+  "homepage": "https://github.com/JoelHuang-B/dsh-better-workspace#readme",
   "publishConfig": {
     "access": "public"
   },
