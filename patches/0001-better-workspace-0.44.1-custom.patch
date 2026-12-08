@@ -1761,7 +1761,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..fa6dcbb 100644
+index 21b7b2c..3896767 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1784,7 +1784,7 @@ index 21b7b2c..fa6dcbb 100644
        '.bw-rows-exits{position:fixed;inset:0;contain:strict;overflow:clip;pointer-events:none}',
        '.bw-tree[data-bw-density="compact"]{--bw-row-h:28px;--bw-session-h:26px}',
        '.bw-tree[data-bw-density="roomy"]{--bw-row-h:40px;--bw-session-h:38px}',
-+      '.bw-group-box{box-sizing:border-box;margin:0 0 2px;padding:0 0 2px;border-radius:8px;overflow:hidden;background-color:var(--bw-group-bg,transparent)}',
++      '.bw-group-box{box-sizing:border-box;margin:0 0 2px;padding:0;border-radius:8px;overflow:hidden;background-color:var(--bw-group-bg,transparent)}',
 +      '.bw-group-box[data-group-active="1"]{background-color:var(--bw-group-bg-active,var(--bw-group-bg,transparent))}',
 +      '.bw-group-box[data-collapsed="1"]{padding:0}',
 +      '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px;position:relative;isolation:isolate}',
