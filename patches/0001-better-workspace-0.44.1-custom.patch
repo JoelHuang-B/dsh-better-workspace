@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..a7fa3a1 100644
+index 9d21dbd..d777e25 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -441,7 +441,7 @@ index 9d21dbd..a7fa3a1 100644
        const channels = colorToRgb(color)
        const setChannel = (index, raw) => {
          const n = Math.max(0, Math.min(255, parseInt(raw, 10) || 0))
-@@ -3065,27 +3065,6 @@ window.__ModuleLoader__.load({
+@@ -3065,39 +3065,11 @@ window.__ModuleLoader__.load({
          next[index] = n
          patch({ color: rgbToHex(next[0], next[1], next[2]) })
        }
@@ -467,14 +467,30 @@ index 9d21dbd..a7fa3a1 100644
 -      }, [color, stroke])
 -      const previewStroke = strokeStyleOf(appearance)
        return E('div', { className: 'bw-appearance' },
-         E('div', { className: 'bw-field' },
+-        E('div', { className: 'bw-field' },
++        E('div', { className: 'bw-field bw-field-card' },
            t('custom.color'),
-@@ -3121,20 +3100,62 @@ window.__ModuleLoader__.load({
+           E('div', { className: 'bw-dialog-input-row' },
+-            SWATCHES.map((swatch) => E('button', {
+-              key: swatch || 'none',
+-              type: 'button',
+-              className: cls('bw-swatch', color === swatch && 'bw-swatch-active'),
+-              style: swatch === '' ? undefined : { background: swatch },
+-              'aria-label': swatch === '' ? t('custom.reset') : swatch,
+-              onClick: () => patch({ color: swatch }),
+-            })),
++            
+             E('input', {
+               type: 'color',
+               className: 'bw-color-input',
+@@ -3120,23 +3092,65 @@ window.__ModuleLoader__.load({
+             )),
            ),
          ),
-         E('div', { className: 'bw-field' },
+-        E('div', { className: 'bw-field' },
 -          t('custom.glow'),
 -          E('div', { className: 'bw-glow-row' },
++        E('div', { className: 'bw-field bw-field-card' },
 +          t('custom.textColor'),
 +          E('div', { className: 'bw-range-row' },
              E('input', {
@@ -539,9 +555,12 @@ index 9d21dbd..a7fa3a1 100644
 +            ),
 +          ) : null,
          ),
-         E('div', { className: 'bw-field' },
+-        E('div', { className: 'bw-field' },
++        E('div', { className: 'bw-field bw-field-card' },
            t('custom.weight'),
-@@ -3147,106 +3168,9 @@ window.__ModuleLoader__.load({
+           E('div', { className: 'bw-seg' },
+             [400, 500, 600, 700].map((wt) => E('button', {
+@@ -3147,106 +3161,9 @@ window.__ModuleLoader__.load({
              }, wt === 400 ? t('custom.weight.regular') : wt === 500 ? t('custom.weight.medium') : wt === 600 ? t('custom.weight.semibold') : t('custom.weight.bold'))),
            ),
          ),
@@ -599,7 +618,8 @@ index 9d21dbd..a7fa3a1 100644
 -          ),
 -          E('div', { className: 'bw-hint' }, t('custom.stroke.hint')),
 -        ),
-         allowIcon ? E('div', { className: 'bw-field' },
+-        allowIcon ? E('div', { className: 'bw-field' },
++        allowIcon ? E('div', { className: 'bw-field bw-field-card' },
            t('custom.icon'),
 -          E('div', { className: 'bw-icon-tabs', role: 'tablist', 'aria-label': t('custom.icon') },
 -            E('button', {
@@ -649,12 +669,12 @@ index 9d21dbd..a7fa3a1 100644
                ICON_PICKER_CHOICES.map((mode) => E('button', {
                  key: mode,
                  type: 'button',
-@@ -3260,20 +3184,19 @@ window.__ModuleLoader__.load({
+@@ -3260,20 +3177,19 @@ window.__ModuleLoader__.load({
                }, mode === 'none' ? E('span', { className: 'bw-icon-none' }) : iconOf(mode, false))),
              ),
          ) : null,
 -        E('div', { className: 'bw-field' },
-+        hidePreview ? null : E('div', { className: 'bw-field' },
++        hidePreview ? null : E('div', { className: 'bw-field bw-field-card' },
            t('custom.preview'),
            E('div', {
 -            ref: previewRef,
@@ -674,7 +694,7 @@ index 9d21dbd..a7fa3a1 100644
            ),
          ),
        )
-@@ -3285,14 +3208,19 @@ window.__ModuleLoader__.load({
+@@ -3285,14 +3201,19 @@ window.__ModuleLoader__.load({
       * solid icon) clears the row's entry instead of pinning a redundant copy;
       * Reset removes the entry outright.
       */
@@ -695,7 +715,7 @@ index 9d21dbd..a7fa3a1 100644
        // The seed reads the CURRENT initial through a ref, and the effect keys
        // on the edited row (seedKey) instead of the initial object: the owner
        // rebuilds that object on every render, and a running Session re-renders
-@@ -3301,28 +3229,82 @@ window.__ModuleLoader__.load({
+@@ -3301,28 +3222,82 @@ window.__ModuleLoader__.load({
        // default" report). Only opening the dialog or switching rows re-seeds.
        const initialRef = React.useRef(initial)
        initialRef.current = initial
@@ -784,11 +804,11 @@ index 9d21dbd..a7fa3a1 100644
        return E(ui.Modal, {
          open: true,
          onClose,
-@@ -3337,6 +3319,161 @@ window.__ModuleLoader__.load({
+@@ -3337,6 +3312,184 @@ window.__ModuleLoader__.load({
          ),
        },
          E('div', { className: 'bw-modal-body' },
-+          E('div', { className: 'bw-field bw-field-preview' },
++          E('div', { className: 'bw-field bw-field-preview bw-field-card' },
 +            E('div', {
 +              className: allowGroupTone ? 'bw-group-preview' : 'bw-preview',
 +              style: {
@@ -810,7 +830,7 @@ index 9d21dbd..a7fa3a1 100644
 +              isSessionPreview ? null : E('span', { className: 'bw-preview-rail' }),
 +            ),
 +          ),
-+          allowGroupTone ? E('div', { className: 'bw-group-tone' },
++          allowGroupTone ? E('div', { className: 'bw-group-tone bw-field-card' },
 +            E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
 +            E('div', { className: 'bw-range-row' },
 +              E('input', {
@@ -909,7 +929,10 @@ index 9d21dbd..a7fa3a1 100644
 +              }),
 +              E('span', { className: 'bw-range-value' }, shownOpacity + '%'),
 +            ),
-+            E('div', { className: 'bw-range-row' },
++            
++            ) : null,
++            E('div', { className: 'bw-tone-extra' },
++              E('div', { className: 'bw-range-row' },
 +              E('span', { className: 'bw-range-label' }, t('custom.groupBg.radius')),
 +              E('input', {
 +                type: 'range',
@@ -941,12 +964,32 @@ index 9d21dbd..a7fa3a1 100644
 +              }),
 +              E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
 +            ),
-+            ) : null,
++            ),
++          ) : null,
++          kind === 'workspace' ? E('div', { className: 'bw-tone-extra' },
++              E('div', { className: 'bw-range-row' },
++              E('span', { className: 'bw-range-label' }, t('custom.groupActiveDepth')),
++              E('input', {
++                type: 'range',
++                className: 'bw-slider',
++                min: 0,
++                max: 60,
++                step: 1,
++                value: globalTone.activeAlpha,
++                'aria-label': t('custom.groupActiveDepth'),
++                onChange: (e) => {
++                  if (typeof onGlobalToneChange === 'function') {
++                    onGlobalToneChange({ ...globalRef.current, activeAlpha: Number(e.target.value), toneRevision: 1 })
++                  }
++                },
++              }),
++              E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
++            ),
 +          ) : null,
            E(AppearanceControls, {
              value: draft,
              // patch.icon must WIN: the trailing fallback only fills the
-@@ -3344,6 +3481,7 @@ window.__ModuleLoader__.load({
+@@ -3344,6 +3497,7 @@ window.__ModuleLoader__.load({
              // (issue #9: the old spelling made the icon grid a no-op).
              onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
              allowIcon,
@@ -954,7 +997,7 @@ index 9d21dbd..a7fa3a1 100644
              t,
            }),
          ),
-@@ -3385,8 +3523,7 @@ window.__ModuleLoader__.load({
+@@ -3385,8 +3539,7 @@ window.__ModuleLoader__.load({
          ? workspaceGroupModeOf(useStore(s => s.workspaceGroupMode), useStore(s => s.workspaceTitleSlash))
          : 'disk'
        // Default appearance: the base every row inherits unless it carries its
@@ -964,7 +1007,7 @@ index 9d21dbd..a7fa3a1 100644
        const appearance = readAppearance(prefs.appearance)
        const setPref = (key, value) => {
          if (actions && typeof actions.setPref === 'function') actions.setPref(key, value)
-@@ -3954,13 +4091,24 @@ window.__ModuleLoader__.load({
+@@ -3954,13 +4107,24 @@ window.__ModuleLoader__.load({
        const activeContextMenu = useActiveContextMenu(contextMenuFaceOf)
  
        if (typeof useWorkspaces !== 'function' || typeof useSessions !== 'function') {
@@ -991,7 +1034,7 @@ index 9d21dbd..a7fa3a1 100644
  
        const storedItems = useWorkspaces(s => s.items)
        // Official rc.2 first-use naming (see withDisplayTitles): every surface
-@@ -4042,6 +4190,9 @@ window.__ModuleLoader__.load({
+@@ -4042,6 +4206,9 @@ window.__ModuleLoader__.load({
        // Auto color + icon for new items (v0.24.0). Default OFF: absent key =
        // off, so every existing snapshot keeps its behavior untouched.
        const autoStyle = prefsMap.autoStyle === true
@@ -1001,7 +1044,7 @@ index 9d21dbd..a7fa3a1 100644
        // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
        // stored `auto:N` token reads the live theme, but a read alone never
        // repaints — without this subscription the rows kept the light pool after
-@@ -4162,6 +4313,25 @@ window.__ModuleLoader__.load({
+@@ -4162,6 +4329,25 @@ window.__ModuleLoader__.load({
          if (pending.length > 0) shared.setStylingMany(pending)
        }, [autoStyle, list ? list.byId : null, items, phase, workspaceStreamState, stylingMap])
  
@@ -1027,7 +1070,7 @@ index 9d21dbd..a7fa3a1 100644
        /* --------------- shipped-browser channel (0.1.7-rc.2) --------------- */
        // Read per render, never memoized: the shipped entry registers beside the
        // slot declaration and the ledger must be re-read until it lands.
-@@ -4285,47 +4455,8 @@ window.__ModuleLoader__.load({
+@@ -4285,47 +4471,8 @@ window.__ModuleLoader__.load({
          }
        }, [list ? list.byId : null])
  
@@ -1076,7 +1119,7 @@ index 9d21dbd..a7fa3a1 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4661,133 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4677,145 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -1171,6 +1214,7 @@ index 9d21dbd..a7fa3a1 100644
 +        return {
 +          '--bw-group-bg': hsl(t.opacity, 0),
 +          '--bw-group-bg-active': hsl(t.opacity, lift),
++          '--bw-group-ring': Math.round(t.activeAlpha * 2) + '%',
 +          borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
 +        }
 +      }
@@ -1195,11 +1239,22 @@ index 9d21dbd..a7fa3a1 100644
 +        const headAt = (lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
 +          + Math.max(0, Math.min(100, base + lift)) + '% / '
 +          + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
-+        const active = groupFillOf(key, HEAD_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
-+        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 8, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
++        // Derive the selected rungs from the same global depth: at 0% the
++        // header must not glow at all.
++        const depth = t.activeAlpha
++        const headAlpha = Math.round(depth * 1.45)
++        const headLift = Math.round(depth * 2.1)
++        const active = groupFillOf(key, headLift, headAlpha, HEAD_ACTIVE_SAT)
++        // Hover is pointer feedback, not selection: it must stay visible even
++        // when the global selected-depth is 0. Floor the hover alpha instead
++        // of inheriting a zero from the selected rung.
++        // Hover lifts the surface instead of tinting it darker: the old floor
++        // simply kept 12% opacity, but hsl(lightness+8) at 12% over a dark
++        // group reads as a shadow. Give hover its own light rung.
++        const activeHover = groupFillOf(key, Math.max(headLift + 8, 24), Math.max(headAlpha, 16), HEAD_ACTIVE_SAT)
 +        return {
 +          '--bw-group-head-base': headAt(0),
-+          '--bw-group-head-hover': headAt(12),
++          '--bw-group-head-hover': headAt(9),
 +          '--bw-group-head-active': active || headAt(6),
 +          '--bw-group-head-active-hover': activeHover || headAt(9),
 +        }
@@ -1217,11 +1272,11 @@ index 9d21dbd..a7fa3a1 100644
 +        return 'hsl(' + hue + ' ' + sat + '% '
 +          + Math.min(100, t.lightness + lift) + '% / ' + alpha + '%)'
 +      }
-+      const groupHoverTintOf = (key) => groupFillOf(key, 20, 14)
++      const groupHoverTintOf = (key) => groupFillOf(key, 17, 12)
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +5050,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +5078,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -1230,7 +1285,7 @@ index 9d21dbd..a7fa3a1 100644
              }
            }
          }
-@@ -6884,7 +7121,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7149,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -1239,7 +1294,7 @@ index 9d21dbd..a7fa3a1 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7170,46 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7198,52 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1267,11 +1322,15 @@ index 9d21dbd..a7fa3a1 100644
 +        // The selected block must stay in the same colour family as the group
 +        // it sits on. A plain white wash over a dark tinted box reads as dirty
 +        // grey, so derive the active fill from the enclosing group tone too.
++        // One global dial ("背景选中行深浅") feeds every selected layer, so
++        // 0% really means "no lift anywhere". The block rides the group hue;
++        // a workspace outside a tinted group falls back to its own accent.
++        const wsDepth = readGlobalTone(prefsMap.groupTone).activeAlpha
 +        const wsActiveTint = wsActive
-+          ? (groupKey && groupFillOf(groupKey, WS_ACTIVE_LIFT, WS_ACTIVE_ALPHA))
++          ? (groupKey && groupFillOf(groupKey, Math.round(wsDepth * 1.6), Math.round(wsDepth * 1.45)))
 +            || (wsColor
-+              ? 'color-mix(in srgb, ' + wsColor + ' 18%, transparent)'
-+              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 12%, transparent)')
++              ? 'color-mix(in srgb, ' + wsColor + ' ' + Math.round(wsDepth * 1.2) + '%, transparent)'
++              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) ' + Math.round(wsDepth * 0.8) + '%, transparent)')
 +          : null
 +        // One flat rung for the whole block: the name row must not carry a
 +        // brighter tier of its own, otherwise the title looks lit while the
@@ -1284,12 +1343,14 @@ index 9d21dbd..a7fa3a1 100644
 +            // group with a small gap instead of being welded to its edges.
 +            ...(wsActiveTint ? { '--bw-ws-active-tint': wsActiveTint } : null),
 +            ...(wsHoverTint ? { '--bw-ws-hover-tint': wsHoverTint } : null),
++            // The session card and its ring are rungs of the same ladder.
++            '--bw-session-active': (wsDepth * 0.55).toFixed(1) + '%',
 +          },
 +        }, ...rows)]
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7243,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7277,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1313,7 +1374,7 @@ index 9d21dbd..a7fa3a1 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7262,16 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7296,16 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1331,7 +1392,7 @@ index 9d21dbd..a7fa3a1 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7281,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7315,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1368,7 +1429,7 @@ index 9d21dbd..a7fa3a1 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,6 +8260,15 @@ window.__ModuleLoader__.load({
+@@ -7969,6 +8294,15 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1384,7 +1445,7 @@ index 9d21dbd..a7fa3a1 100644
            onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
            onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
            onClose: () => setCustomize(null),
-@@ -8011,25 +8311,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8345,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1414,7 +1475,7 @@ index 9d21dbd..a7fa3a1 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8425,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8459,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1423,7 +1484,7 @@ index 9d21dbd..a7fa3a1 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8441,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8475,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1441,7 +1502,7 @@ index 9d21dbd..a7fa3a1 100644
          }
        }
  
-@@ -8260,10 +8560,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8594,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1454,7 +1515,7 @@ index 9d21dbd..a7fa3a1 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8572,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8606,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1463,7 +1524,7 @@ index 9d21dbd..a7fa3a1 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8583,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8617,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1472,7 +1533,7 @@ index 9d21dbd..a7fa3a1 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8592,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8626,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1486,7 +1547,7 @@ index 9d21dbd..a7fa3a1 100644
          }
        }
  
-@@ -8305,7 +8605,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8639,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1495,7 +1556,7 @@ index 9d21dbd..a7fa3a1 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8788,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8822,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1504,7 +1565,7 @@ index 9d21dbd..a7fa3a1 100644
            return undefined
          }
        }
-@@ -8565,12 +8865,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8899,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1519,7 +1580,7 @@ index 9d21dbd..a7fa3a1 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8880,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8914,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1528,7 +1589,7 @@ index 9d21dbd..a7fa3a1 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8951,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8985,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -2143,7 +2204,7 @@ index 4f2e80b..32581e8 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..ccbb858 100644
+index 21b7b2c..7031e6e 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -2181,25 +2242,25 @@ index 21b7b2c..ccbb858 100644
 +      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
 +      // The name row is its own card: give it a visible wash on hover so the
 +      // row itself responds, not just the block fill behind it.
-+      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 8%,transparent)}',
++      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 6%,transparent)}',
 +      '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}',
 +      // The active name row must still answer the pointer: hover wins over
 +      // the transparent resting state.
-+      '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current:hover,.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 8%,transparent)!important}',
++      '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current:hover,.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 6%,transparent)!important}',
 +      '.bw-session-row{isolation:isolate}',
 +      '.bw-session-row:not(.bw-row-current):hover,.bw-session-row:not(.bw-row-current).menu-open{background:transparent}',
-+      '.bw-session-row:not(.bw-row-current):hover::before,.bw-session-row:not(.bw-row-current).menu-open::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 4%,transparent);z-index:-1;pointer-events:none}',
++      '.bw-session-row:not(.bw-row-current):hover::before,.bw-session-row:not(.bw-row-current).menu-open::before{content:"";position:absolute;top:1px;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 5%,transparent);z-index:-1;pointer-events:none}',
 +      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current{background:transparent!important}',
-+      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 8%,transparent)}',
++      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) var(--bw-session-active,8%),transparent)}',
 +      '.bw-group-box > .bw-row:first-child{border-radius:8px 8px 0 0}',
 +      '.bw-group-box{transition:box-shadow .16s ease}',
-+      '.bw-group-box[data-group-active="1"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 30%,transparent)}',
++      '.bw-group-box[data-group-active="1"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#fff) var(--bw-group-ring,30%),transparent)}',
 +      '.bw-group-box > .bw-group-head{background-color:var(--bw-group-head-base);transition:background-color .12s ease}',
 +      '.bw-group-box > .bw-group-head:hover{background-color:var(--bw-group-head-hover)}',
 +      '.bw-group-box[data-group-active="1"] > .bw-group-head{background-color:var(--bw-group-head-active)}',
 +      '.bw-group-box[data-group-active="1"] > .bw-group-head:hover{background-color:var(--bw-group-head-active-hover)}',
 +      '.bw-session-row.bw-row-current{background:transparent}',
-+      '.bw-session-row.bw-row-current::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 8%,transparent);z-index:-1;pointer-events:none}',
++      '.bw-session-row.bw-row-current::before{content:"";position:absolute;top:1px;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 8%,transparent);z-index:-1;pointer-events:none}',
        '.bw-row{display:flex;align-items:center;gap:6px;height:var(--bw-row-h,34px);padding:0 8px;padding-inline-start:calc(8px + var(--bw-indent,0px));border-radius:var(--dsw-radius-md,8px);cursor:pointer;user-select:none;font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);position:relative;transition:height .15s ease-out,padding .15s ease-out}',
        '.bw-drop-before::before{content:"";position:absolute;z-index:1;left:0;right:4px;top:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
        '.bw-drop-after::after{content:"";position:absolute;z-index:1;left:0;right:4px;bottom:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
@@ -2273,17 +2334,20 @@ index 21b7b2c..ccbb858 100644
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-@@ -204,9 +257,21 @@ window.__ModuleLoader__.load({
+@@ -203,10 +256,22 @@ window.__ModuleLoader__.load({
+       '.bw-toast-text{flex:1;min-width:0}',
        '.bw-toast-close{flex:none;width:20px;height:20px;border:none;background:transparent;color:inherit;border-radius:var(--dsw-radius-xs,4px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.75}',
        '.bw-toast-close:hover{opacity:1;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.15))}',
-       '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
+-      '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
 -      '.bw-swatch-wide{width:auto;min-width:38px;padding:0 8px;font-size:11px;color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-       '.bw-swatch-active{outline:2px solid var(--dsw-alias-brand-primary,#5b8def);outline-offset:1px}',
+-      '.bw-swatch-active{outline:2px solid var(--dsw-alias-brand-primary,#5b8def);outline-offset:1px}',
        '.bw-color-input{width:36px;height:26px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));border-radius:6px;background:transparent;cursor:pointer;padding:0}',
 +      '.bw-group-tone{display:flex;flex-direction:column;gap:8px;padding:10px 0 2px;border-top:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.18))}',
 +      '.bw-more-toggle{align-self:flex-start;padding:2px 8px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary,#9a9a9a);font:inherit;font-size:12px;cursor:pointer}',
 +      '.bw-more-toggle:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.10));color:var(--dsw-alias-label-primary,#e6e6e6)}',
-+      '.bw-tone-more{display:flex;flex-direction:column;gap:8px}',
++      '.bw-tone-extra{padding-top:2px}',
++      '.bw-field-card{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 4%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 9%,transparent);border-radius:10px;padding:10px 12px}',
++  '.bw-tone-more{display:flex;flex-direction:column;gap:8px}',
 +      '.bw-range-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dsw-alias-label-secondary,#b8b8b8)}',
 +      '.bw-range-label{flex:none;min-width:52px}',
 +      '.bw-slider{flex:1;accent-color:var(--dsw-alias-brand-primary,#5b8def);height:22px}',

@@ -32,6 +32,8 @@ const cases = [
   ['the live preview leads the dialog body', previewAt > dialogBody && previewAt - dialogBody < 500],
   ['the preview shows the session rail', js.includes('bw-preview-rail') && css.includes('.bw-preview-rail') && js.includes('--bw-preview-rail-color')],
   ['the font shadow option is gone', !js.includes("t('custom.shadow')") && !js.includes('shadow: src.shadow')],
+  ['every appearance field sits in its own card', css.includes('.bw-field-card{') && (js.match(/bw-field bw-field-card/g) || []).length >= 4 && js.includes('bw-group-tone bw-field-card')],
+  ['the quick-swatch palette is gone', !js.includes('SWATCHES.map') && !css.includes('.bw-swatch')],
   ['the emoji picker is gone', !js.includes("t('custom.icon.emoji')") && !js.includes('bw-emoji-panel')],
   ['the follow-global toggle lives inside the disclosure', js.indexOf("bw-tone-more") < js.indexOf("custom.groupFollow") && !js.includes("custom.groupFollow.hint")],
   ['both hue rows label the value with degrees', (js.match(/t\('custom\.groupHue'\) \+ ' ' \+ hueShown/g) || []).length === 1 && js.includes("t('custom.groupHue') + ' ' + (textHue === null ? 0 : textHue) + '°'") && css.includes('.bw-hue-value{width:64px;min-width:64px;text-align:left}')],
