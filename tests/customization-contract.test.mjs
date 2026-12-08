@@ -20,6 +20,8 @@ const cases = [
   ['glow/stroke implementation is gone', !/(STROKE_MAX|STROKE_PRESETS|GLOW_MAX|strokeStyleOf|previewStroke|bw-glow-row|bw-glow-value|bw-swatch-wide)/.test(js) && !/(bw-glow-row|bw-glow-value|bw-swatch-wide)/.test(css)],
   ['21 locales carry the switch and hint', (locales.match(/'custom\.colorIconRailOnly':/g) || []).length === 21 && (locales.match(/'custom\.colorIconRailOnly\.hint':/g) || []).length === 21],
   ['both READMEs document the switch', readme.includes('颜色只作用于图标和包含线') && readmeEn.includes('Color icons and rails only')],
+  ['folder dialog edits the group background', js.includes('readGroupTone') && js.includes('custom.groupBg') && js.includes("bgMode = 'exact'")],
+  ['all 21 locales label the group background', locales.split("'custom.groupBg':").length - 1 === 21],
   ['replay patch covers the five shipped files', (patch.match(/^--- a\//gm) || []).length === 5],
 ];
 
