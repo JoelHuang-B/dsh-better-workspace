@@ -2108,6 +2108,39 @@ window.__ModuleLoader__.load({
     const rgbToHex = (r, g, b) => '#' + [r, g, b]
       .map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0'))
       .join('')
+    // Hue of a #rrggbb colour, 0-359; null for greys (no hue to carry).
+    const hueOfHex = (hex) => {
+      const rgb = colorToRgb(hex)
+      if (!rgb) return null
+      const r = rgb[0] / 255
+      const g = rgb[1] / 255
+      const b = rgb[2] / 255
+      const max = Math.max(r, g, b)
+      const min = Math.min(r, g, b)
+      const d = max - min
+      if (d === 0) return null
+      let h
+      if (max === r) h = ((g - b) / d) % 6
+      else if (max === g) h = (b - r) / d + 2
+      else h = (r - g) / d + 4
+      h = Math.round(h * 60)
+      return h < 0 ? h + 360 : h
+    }
+    // Carrier colour for a hue dial: the stored hex only has to reproduce the
+    // hue, because the group renderer takes hue + the tone dials.
+    const hslToHex = (h, s, l) => {
+      const hue = ((Number(h) || 0) % 360 + 360) % 360
+      const sat = Math.max(0, Math.min(100, Number(s) || 0)) / 100
+      const lit = Math.max(0, Math.min(100, Number(l) || 0)) / 100
+      const c = (1 - Math.abs(2 * lit - 1)) * sat
+      const x = c * (1 - Math.abs((hue / 60) % 2 - 1))
+      const m = lit - c / 2
+      const seg = Math.floor(hue / 60) % 6
+      const rgb = [
+        [c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x],
+      ][seg]
+      return rgbToHex((rgb[0] + m) * 255, (rgb[1] + m) * 255, (rgb[2] + m) * 255)
+    }
 
     /* ---------- auto palette slots + theme resolution (v0.25.0, pure) ---------- */
     /**
@@ -2198,27 +2231,67 @@ window.__ModuleLoader__.load({
       }
       return readAppearance(merged)
     }
-    // Group background ("分组底色") rides the SAME styling entry as the row
+    // Group background ("分组背景") rides the SAME styling entry as the row
     // appearance, but it is not part of the row-appearance contract: only
     // folder rows edit it, and the group box/head renderers read it straight
     // from the persisted entry. Kept separate from readAppearance so the
     // colour/weight/shadow equality checks never see these extra keys.
-    const GROUP_TONE_DEFAULTS = { bg: '', on: false, opacity: 30, radius: 8 }
+    //
+    // Tone model (ported from the old fork): the stored colour only carries a
+    // HUE; the dials decide how dark, how vivid and how opaque the fill is. A
+    // group either follows the shared tone (prefs.groupTone) or overrides it.
+    const GROUP_TONE_DEFAULTS = { lightness: 30, saturation: 30, opacity: 30, activeAlpha: 15 }
     const clampGroupTonePercent = (value, fallback) => {
       const n = Number(value)
       return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback
     }
-    const readGroupTone = (raw) => {
+    // Entries persisted by the pre-tone-revision fork (lightness 15 / sat 20)
+    // only looked right after the renderer floored them; keep that look until
+    // the operator actually drags a dial, which writes toneRevision.
+    const readGlobalTone = (raw) => {
       const src = raw && typeof raw === 'object' ? raw : {}
-      const bg = typeof src.bg === 'string' ? src.bg : ''
-      const radius = Number(src.radius)
+      const legacy = src.toneRevision === undefined
+      const lightness = clampGroupTonePercent(src.lightness, GROUP_TONE_DEFAULTS.lightness)
+      const saturation = clampGroupTonePercent(src.saturation, GROUP_TONE_DEFAULTS.saturation)
       return {
-        bg,
-        exact: src.bgMode === 'exact',
-        on: bg !== '' && src.bgOn !== false,
-        opacity: clampGroupTonePercent(src.bgOpacity, GROUP_TONE_DEFAULTS.opacity),
-        radius: Number.isFinite(radius) ? Math.max(0, Math.min(28, Math.round(radius))) : GROUP_TONE_DEFAULTS.radius,
+        lightness: legacy ? Math.max(lightness, 18) : lightness,
+        saturation: legacy ? Math.max(saturation, 32) : saturation,
+        opacity: clampGroupTonePercent(src.opacity, GROUP_TONE_DEFAULTS.opacity),
+        activeAlpha: clampGroupTonePercent(src.activeAlpha, GROUP_TONE_DEFAULTS.activeAlpha),
       }
+    }
+    const groupHueOf = (entry) => {
+      if (!entry || typeof entry !== 'object') return null
+      const raw = entry.bgHue
+      if (raw !== undefined && raw !== null && Number.isFinite(Number(raw))) {
+        return Math.max(0, Math.min(359, Math.round(Number(raw))))
+      }
+      return typeof entry.bg === 'string' ? hueOfHex(entry.bg) : null
+    }
+    const readGroupTone = (raw, globalTone) => {
+      const src = raw && typeof raw === 'object' ? raw : {}
+      const tone = globalTone || GROUP_TONE_DEFAULTS
+      const radius = Number(src.radius)
+      const custom = src.bgTone === 'custom'
+      return {
+        bg: typeof src.bg === 'string' ? src.bg : '',
+        hue: groupHueOf(src),
+        custom,
+        lightness: custom ? clampGroupTonePercent(src.bgLightness, tone.lightness) : tone.lightness,
+        saturation: custom ? clampGroupTonePercent(src.bgSaturation, tone.saturation) : tone.saturation,
+        opacity: custom ? clampGroupTonePercent(src.bgOpacity, tone.opacity) : tone.opacity,
+        radius: Number.isFinite(radius) ? Math.max(0, Math.min(28, Math.round(radius))) : 8,
+      }
+    }
+    const groupToneColorOf = (entry, tone, extraAlpha) => {
+      if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
+      const custom = entry.bgTone === 'custom'
+      const sat = custom ? clampGroupTonePercent(entry.bgSaturation, tone.saturation) : tone.saturation
+      const lit = custom ? clampGroupTonePercent(entry.bgLightness, tone.lightness) : tone.lightness
+      const alpha = custom ? clampGroupTonePercent(entry.bgOpacity, tone.opacity) : tone.opacity
+      const hue = groupHueOf(entry)
+      const a = Math.max(0, Math.min(100, alpha + (extraAlpha || 0)))
+      return 'hsl(' + (hue === null ? 0 : hue) + ' ' + sat + '% ' + lit + '% / ' + (a / 100) + ')'
     }
 
     // rc.1 keyboard trigger, mirroring the shared menu's own getTriggerProps:
@@ -3114,7 +3187,7 @@ window.__ModuleLoader__.load({
      * solid icon) clears the row's entry instead of pinning a redundant copy;
      * Reset removes the entry outright.
      */
-    function CustomizeDialog({ open, seedKey, initial, toneEntry, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
+    function CustomizeDialog({ open, seedKey, initial, toneEntry, globalTone, onGlobalToneChange, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
       // Icons render only for workspace / workspace-folder rows. Session rows
       // already carry the official status dot (pending/running/done) in the
       // leading slot, and session sub-group rows have no icon either — so the
@@ -3125,11 +3198,7 @@ window.__ModuleLoader__.load({
       const allowGroupTone = kind === 'folder'
       const fallback = readAppearance(defaults)
       const [draft, setDraft] = React.useState(DEFAULT_APPEARANCE)
-      const [tone, setTone] = React.useState(GROUP_TONE_DEFAULTS)
-      // True once the operator actually picks a background colour (or flips
-      // the switch on). A legacy entry painted by the old hue-ladder must keep
-      // its look when the dialog is opened and closed without touching it.
-      const [bgTouched, setBgTouched] = React.useState(false)
+      const [tone, setTone] = React.useState(() => readGroupTone(null, globalTone))
       // The seed reads the CURRENT initial through a ref, and the effect keys
       // on the edited row (seedKey) instead of the initial object: the owner
       // rebuilds that object on every render, and a running Session re-renders
@@ -3140,23 +3209,31 @@ window.__ModuleLoader__.load({
       initialRef.current = initial
       const toneRef = React.useRef(toneEntry)
       toneRef.current = toneEntry
+      const globalRef = React.useRef(globalTone)
+      globalRef.current = globalTone
       React.useEffect(() => {
         if (!open) return
         const seed = initialRef.current
         const base = readAppearance(seed)
         setDraft({ ...base, icon: (seed && seed.icon) || 'solid' })
-        setTone(readGroupTone(toneRef.current))
-        setBgTouched(false)
+        setTone(readGroupTone(toneRef.current, globalRef.current))
       }, [open, seedKey])
       if (!open) return null
-      const seedTone = readGroupTone(toneRef.current)
+      const seedTone = readGroupTone(toneRef.current, globalRef.current)
       const appearanceUnchanged = APPEARANCE_FIELDS.every((field) => draft[field] === fallback[field])
         && (!allowIcon || (draft.icon || 'solid') === 'solid')
       // A group box is stored state: committing "nothing changed" is only safe
       // when the row carries no box either, otherwise the null write would
       // silently erase an existing background.
-      const toneUnchanged = !allowGroupTone
-        || (!tone.on && !(seedTone.on && seedTone.bg !== ''))
+      const toneChanged = allowGroupTone && (
+        tone.bg !== seedTone.bg
+        || (tone.bg !== '' && tone.hue !== seedTone.hue)
+        || tone.custom !== seedTone.custom
+        || (tone.custom && (tone.lightness !== seedTone.lightness
+          || tone.saturation !== seedTone.saturation
+          || tone.opacity !== seedTone.opacity))
+        || tone.radius !== seedTone.radius
+      )
       const commit = () => {
         const entry = {
           color: draft.color,
@@ -3164,23 +3241,40 @@ window.__ModuleLoader__.load({
           shadow: draft.shadow || undefined,
           ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
         }
-        if (allowGroupTone && tone.on && tone.bg !== '') {
+        if (allowGroupTone && tone.bg !== '') {
           entry.bg = tone.bg
-          entry.bgOn = true
+          entry.bgHue = tone.hue === null ? undefined : tone.hue
+          entry.bgTone = tone.custom ? 'custom' : 'global'
+          entry.bgLightness = tone.lightness
+          entry.bgSaturation = tone.saturation
           entry.bgOpacity = tone.opacity
           entry.radius = tone.radius
-          // `exact` = paint the picked colour as-is (alpha from bgOpacity).
-          // Entries written by the old fork carry no mode and keep the
-          // hue-only ladder unless the operator actually picks a new colour,
-          // so opening the dialog never repaints a group by itself.
-          if (seedTone.exact || bgTouched) entry.bgMode = 'exact'
+          entry.bgOn = true
+        } else if (allowGroupTone && seedTone.bg !== '') {
+          // "不显示": clear the box explicitly; a null write would only be
+          // sent when nothing else changed, leaving the old fill in place.
+          entry.bg = ''
+          entry.bgOn = false
         }
-        onChange(appearanceUnchanged && toneUnchanged ? null : entry)
+        onChange(appearanceUnchanged && !toneChanged ? null : entry)
         onClose()
       }
-      const setToneField = (patch) => setTone((prev) => ({ ...prev, ...patch }))
-      const toneOn = allowGroupTone && tone.on && tone.bg !== ''
-      const swatchActive = (swatch) => tone.bg.toLowerCase() === swatch.toLowerCase()
+      const writeTone = (patchTone) => {
+        if (!tone.custom) {
+          if (typeof onGlobalToneChange === 'function') {
+            onGlobalToneChange({ ...globalRef.current, ...patchTone, toneRevision: 1 })
+          }
+          return
+        }
+        setTone((prev) => ({ ...prev, ...patchTone }))
+      }
+      const shownLightness = tone.custom ? tone.lightness : globalTone.lightness
+      const shownSaturation = tone.custom ? tone.saturation : globalTone.saturation
+      const shownOpacity = tone.custom ? tone.opacity : globalTone.opacity
+      const hueShown = tone.hue === null ? 0 : tone.hue
+      const previewColor = tone.bg === '' || tone.hue === null
+        ? null
+        : 'hsl(' + hueShown + ' ' + shownSaturation + '% ' + shownLightness + '% / ' + (shownOpacity / 100) + ')'
       return E(ui.Modal, {
         open: true,
         onClose,
@@ -3212,77 +3306,143 @@ window.__ModuleLoader__.load({
           ),
           E('div', { className: 'bw-hint' }, t('custom.colorIconRailOnly.hint')),
           allowGroupTone ? E('div', { className: 'bw-group-tone' },
+            E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
+            E('div', { className: 'bw-range-row' },
+              E('input', {
+                type: 'range',
+                className: 'bw-slider bw-hue-slider',
+                min: 0,
+                max: 359,
+                step: 1,
+                value: hueShown,
+                'aria-label': t('custom.groupHue'),
+                onChange: (e) => {
+                  const hue = Number(e.target.value)
+                  setTone((prev) => ({
+                    ...prev,
+                    hue,
+                    bg: prev.bg === '' ? hslToHex(hue, 70, 50) : prev.bg,
+                  }))
+                },
+              }),
+              E('span', { className: 'bw-range-value' }, t('custom.groupHue') + ' ' + hueShown + '°'),
+              E('button', {
+                type: 'button',
+                className: cls('bw-seg-btn', tone.bg === '' && 'bw-seg-btn-active'),
+                onClick: () => setTone((prev) => ({ ...prev, bg: '', hue: null })),
+              }, t('custom.none')),
+            ),
             E('div', { className: 'bw-setting-row' },
-              E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
+              E('div', { className: 'bw-setting-label' }, t('custom.groupFollow')),
               E('button', {
                 type: 'button',
                 role: 'switch',
-                'aria-checked': toneOn,
-                'aria-label': t('custom.groupBg'),
-                className: cls('bw-switch', toneOn && 'bw-switch-on'),
-                onClick: () => {
-                  if (!tone.on) setBgTouched(true)
-                  setToneField({ on: !tone.on, bg: tone.bg || '#5b8def' })
-                },
+                'aria-checked': !tone.custom,
+                'aria-label': t('custom.groupFollow'),
+                className: cls('bw-switch', !tone.custom && 'bw-switch-on'),
+                onClick: () => setTone((prev) => {
+                  if (prev.custom) return { ...prev, custom: false }
+                  // Turning the follow off starts from what the group shows now,
+                  // not from whatever the global dials were when the dialog opened.
+                  const g = globalRef.current
+                  return {
+                    ...prev,
+                    custom: true,
+                    lightness: g.lightness,
+                    saturation: g.saturation,
+                    opacity: g.opacity,
+                  }
+                }),
               }, E('span', { className: 'bw-switch-thumb' })),
             ),
-            toneOn ? E('div', { className: 'bw-field' },
-              t('custom.color'),
-              E('div', { className: 'bw-dialog-input-row' },
-                SWATCHES.filter((swatch) => swatch !== '').map((swatch) => E('button', {
-                  key: swatch,
-                  type: 'button',
-                  className: cls('bw-swatch', swatchActive(swatch) && 'bw-swatch-active'),
-                  style: { background: swatch },
-                  'aria-label': swatch,
-                  onClick: () => { setBgTouched(true); setToneField({ bg: swatch, on: true }) },
-                })),
-                E('input', {
-                  type: 'color',
-                  className: 'bw-color-input',
-                  value: /^#[0-9a-f]{6}$/i.test(tone.bg) ? tone.bg : '#5b8def',
-                  onChange: (e) => { setBgTouched(true); setToneField({ bg: e.target.value, on: true }) },
-                }),
+            E('div', { className: 'bw-hint' }, t('custom.groupFollow.hint')),
+            E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.groupLightness')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 100,
+                step: 1,
+                value: shownLightness,
+                'aria-label': t('custom.groupLightness'),
+                onChange: (e) => writeTone({ lightness: Number(e.target.value) }),
+              }),
+              E('span', { className: 'bw-range-value' }, shownLightness + '%'),
+            ),
+            E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.groupSaturation')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 100,
+                step: 1,
+                value: shownSaturation,
+                'aria-label': t('custom.groupSaturation'),
+                onChange: (e) => writeTone({ saturation: Number(e.target.value) }),
+              }),
+              E('span', { className: 'bw-range-value' }, shownSaturation + '%'),
+            ),
+            E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.groupBg.opacity')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 100,
+                step: 1,
+                value: shownOpacity,
+                'aria-label': t('custom.groupBg.opacity'),
+                onChange: (e) => writeTone({ opacity: Number(e.target.value) }),
+              }),
+              E('span', { className: 'bw-range-value' }, shownOpacity + '%'),
+            ),
+            E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.groupBg.radius')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 28,
+                step: 1,
+                value: tone.radius,
+                'aria-label': t('custom.groupBg.radius'),
+                onChange: (e) => setTone((prev) => ({ ...prev, radius: Number(e.target.value) })),
+              }),
+              E('span', { className: 'bw-range-value' }, tone.radius + 'px'),
+            ),
+            E('div', { className: 'bw-range-row' },
+              E('span', { className: 'bw-range-label' }, t('custom.groupActiveDepth')),
+              E('input', {
+                type: 'range',
+                className: 'bw-slider',
+                min: 0,
+                max: 60,
+                step: 1,
+                value: globalTone.activeAlpha,
+                'aria-label': t('custom.groupActiveDepth'),
+                onChange: (e) => {
+                  if (typeof onGlobalToneChange === 'function') {
+                    onGlobalToneChange({ ...globalRef.current, activeAlpha: Number(e.target.value), toneRevision: 1 })
+                  }
+                },
+              }),
+              E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
+            ),
+            E('div', { className: 'bw-field' },
+              t('custom.preview'),
+              E('div', {
+                className: 'bw-group-preview',
+                style: {
+                  background: previewColor || undefined,
+                  borderRadius: tone.radius + 'px',
+                },
+              },
+                E('span', { className: 'bw-preview-icon' }, iconOf('solid', true)),
+                E('span', null, t('custom.preview.sample')),
               ),
-              E('div', { className: 'bw-range-row' },
-                E('span', { className: 'bw-range-label' }, t('custom.groupBg.opacity')),
-                E('input', {
-                  type: 'range',
-                  className: 'bw-slider',
-                  min: 0,
-                  max: 100,
-                  step: 1,
-                  value: tone.opacity,
-                  'aria-label': t('custom.groupBg.opacity'),
-                  onChange: (e) => setToneField({ opacity: Number(e.target.value) }),
-                }),
-                E('span', { className: 'bw-range-value' }, tone.opacity + '%'),
-              ),
-              E('div', { className: 'bw-range-row' },
-                E('span', { className: 'bw-range-label' }, t('custom.groupBg.radius')),
-                E('input', {
-                  type: 'range',
-                  className: 'bw-slider',
-                  min: 0,
-                  max: 28,
-                  step: 1,
-                  value: tone.radius,
-                  'aria-label': t('custom.groupBg.radius'),
-                  onChange: (e) => setToneField({ radius: Number(e.target.value) }),
-                }),
-                E('span', { className: 'bw-range-value' }, tone.radius + 'px'),
-              ),
-              E('div', { className: 'bw-field' },
-                t('custom.preview'),
-                E('div', {
-                  className: 'bw-group-preview',
-                  style: {
-                    background: 'color-mix(in srgb, ' + tone.bg + ' ' + tone.opacity + '%, transparent)',
-                    borderRadius: tone.radius + 'px',
-                  },
-                }, E('span', null, t('custom.preview.sample'))),
-              ),
-            ) : E('div', { className: 'bw-hint' }, t('custom.groupBg.hint')),
+            ),
           ) : null,
           E(AppearanceControls, {
             value: draft,
@@ -4499,61 +4659,53 @@ window.__ModuleLoader__.load({
         h = Math.round(h * 60)
         return h < 0 ? h + 360 : h
       }
-      // 2026-11-25 calibration: persisted groupTone (20% saturation /
-      // 15% lightness) rendered only 2-5 RGB above the dark rail, so group
-      // boxes visually disappeared. Floor the effective values without
-      // rewriting the user's persisted preferences.
-      const GROUP_BOX_MIN_SATURATION = 32
-      const GROUP_BOX_MIN_LIGHTNESS = 18
-      const groupToneSaturation = (tone) => {
-        const raw = Number(tone && tone.saturation)
-        return Math.max(Number.isFinite(raw) ? raw : 20, GROUP_BOX_MIN_SATURATION)
+      // Group tone: one shared model for the box, the head ladder and the
+      // workspace hover wash. The entry only carries a hue plus (optionally)
+      // its own lightness / saturation / opacity; everything else comes from
+      // prefs.groupTone, so the global dials move every group at once.
+      const groupToneOf = (entry) => {
+        const tone = readGlobalTone(prefsMap.groupTone)
+        const rawTone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
+        const custom = entry && entry.bgTone === 'custom'
+        const headRaw = Number(rawTone.headOpacity)
+        return {
+          hue: groupHueOf(entry),
+          saturation: custom ? clampGroupTonePercent(entry.bgSaturation, tone.saturation) : tone.saturation,
+          lightness: custom ? clampGroupTonePercent(entry.bgLightness, tone.lightness) : tone.lightness,
+          opacity: custom ? clampGroupTonePercent(entry.bgOpacity, tone.opacity) : tone.opacity,
+          activeAlpha: tone.activeAlpha,
+          headOpacity: Number.isFinite(headRaw) ? Math.max(0, Math.min(100, headRaw)) : 30,
+        }
       }
       const groupBoxStyleOf = (key) => {
         const entry = styleEntry(key)
-        if (!entry || !entry.bg || entry.bgOn === false) return null
-        const alpha = Number(entry.bgOpacity)
-        if (!Number.isFinite(alpha) || alpha <= 0) return null
+        if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
+        const t = groupToneOf(entry)
+        if (t.opacity <= 0) return null
+        const hue = t.hue === null ? 0 : t.hue
+        const hsl = (alpha) => 'hsl(' + hue + ' ' + t.saturation + '% ' + t.lightness + '% / ' + (alpha / 100) + ')'
         const radius = Number(entry.radius)
-        const tone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
-        const sat = groupToneSaturation(tone)
-        const lit = Number(tone.lightness)
-        const boxLit = Math.max((Number.isFinite(lit) ? lit : 15) - 2, GROUP_BOX_MIN_LIGHTNESS)
-        const hue = entry.bgMode === 'exact' ? null : hueOfColor(entry.bg)
-        const color = hue === null
-          ? 'color-mix(in srgb, ' + entry.bg + ' ' + Math.max(0, Math.min(100, alpha)) + '%, transparent)'
-          : 'hsl(' + hue + ' ' + (Number.isFinite(sat) ? Math.max(0, Math.min(100, sat)) : 20) + '% '
-            + Math.max(0, Math.min(100, boxLit)) + '% / '
-            + (Math.max(0, Math.min(100, alpha)) / 100) + ')'
         return {
-          backgroundColor: color,
+          '--bw-group-bg': hsl(t.opacity),
+          '--bw-group-bg-active': hsl(Math.min(100, t.opacity + t.activeAlpha)),
           borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
         }
       }
-      // Stage B: the group header gets its own brightness ladder, mirroring the
-      // old fork's headTone values. headLightness/headOpacity are persisted in
-      // groupTone; the old fork rendered headLit 28 with 30% base, 34% hover,
-      // 36% selected and 40% selected+hover.
+      // The header sits above the box fill: same hue, a lighter rung of the
+      // ladder (+10) and its own opacity ladder.
       const groupHeadStyleOf = (key) => {
         const entry = styleEntry(key)
-        if (!entry || !entry.bg || entry.bgOn === false) return null
-        const tone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
-        const hue = entry.bgMode === 'exact' ? null : hueOfColor(entry.bg)
-        const sat = groupToneSaturation(tone)
-        const headLitRaw = Number(tone.headLightness)
-        const headLit = (Number.isFinite(headLitRaw) ? headLitRaw : 30) - 2
-        const headOpacityRaw = Number(tone.headOpacity)
-        const headOpacity = Number.isFinite(headOpacityRaw) ? headOpacityRaw : 30
-        const pct = (v) => Math.max(0, Math.min(100, v))
-        const headAt = (opacity) => hue === null
-          ? 'color-mix(in srgb, ' + entry.bg + ' ' + pct(opacity) + '%, transparent)'
-          : 'hsl(' + hue + ' ' + (Number.isFinite(sat) ? Math.max(0, Math.min(100, sat)) : 20) + '% '
-            + Math.max(0, Math.min(100, headLit)) + '% / ' + (pct(opacity) / 100) + ')'
+        if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
+        const t = groupToneOf(entry)
+        const hue = t.hue === null ? 0 : t.hue
+        const lit = Math.max(0, Math.min(100, t.lightness + 10))
+        const headAt = (opacity) => 'hsl(' + hue + ' ' + t.saturation + '% ' + lit + '% / '
+          + (Math.max(0, Math.min(100, opacity)) / 100) + ')'
         return {
-          '--bw-group-head-base': headAt(headOpacity),
-          '--bw-group-head-hover': headAt(headOpacity + 4),
-          '--bw-group-head-active': headAt(headOpacity + 6),
-          '--bw-group-head-active-hover': headAt(headOpacity + 10),
+          '--bw-group-head-base': headAt(t.headOpacity),
+          '--bw-group-head-hover': headAt(t.headOpacity + 4),
+          '--bw-group-head-active': headAt(t.headOpacity + 6),
+          '--bw-group-head-active-hover': headAt(t.headOpacity + 10),
         }
       }
       // Hover fill for a workspace block follows the ENCLOSING group's tone.
@@ -4564,13 +4716,9 @@ window.__ModuleLoader__.load({
       const groupHoverTintOf = (key) => {
         if (!groupBoxStyleOf(key)) return null
         const entry = styleEntry(key)
-        const tone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
-        const hue = entry.bgMode === 'exact' ? null : hueOfColor(entry.bg)
-        if (hue === null) return 'color-mix(in srgb, ' + entry.bg + ' 10%, transparent)'
-        const sat = groupToneSaturation(tone)
-        const headLitRaw = Number(tone.headLightness)
-        const lit = Math.max((Number.isFinite(headLitRaw) ? headLitRaw : 30) - 2, GROUP_BOX_MIN_LIGHTNESS)
-        return 'hsl(' + hue + ' ' + sat + '% ' + Math.min(100, lit + 6) + '% / 12%)'
+        const t = groupToneOf(entry)
+        const hue = t.hue === null ? 0 : t.hue
+        return 'hsl(' + hue + ' ' + t.saturation + '% ' + Math.min(100, t.lightness + 6) + '% / 12%)'
       }
       const keyOf = (kind, payload) => {
         // Render keys folders by idPath (renderPlainFolder), which prefixes
@@ -8026,6 +8174,12 @@ window.__ModuleLoader__.load({
           // The raw entry (not appearanceOf) carries the group background keys
           // that readAppearance intentionally drops.
           toneEntry: customize ? styleEntry(customize.entryKey) : null,
+          // The shared dials live in prefs.groupTone: one value for every
+          // group that has not opted out with "自定义".
+          globalTone: readGlobalTone(prefsMap.groupTone),
+          onGlobalToneChange: (next) => {
+            if (actions && typeof actions.setPref === 'function') actions.setPref('groupTone', next)
+          },
           onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
           onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
           onClose: () => setCustomize(null),

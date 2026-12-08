@@ -1,5 +1,175 @@
+diff --git a/README.md b/README.md
+index cd74803..172190b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,6 @@
+-# dsh-better-workspace
++# dsh-better-workspace-custom
++
++> 本仓库是 [dsh-better-workspace](https://github.com/KannaKuron/dsh-better-workspace) 0.44.1 的自定义 fork，独立打包为 `dsh-better-workspace-custom`，按本地 tarball 安装。上游 npm 包停用即可，两边不会互相覆盖；行 id 仍保留为 `better-workspace`，现有的外观自定义（styling）零迁移。
+ 
+ [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+ 
+@@ -44,11 +46,11 @@
+ <table>
+ <tr>
+ <td align="center" width="58%"><img src="docs/screenshots/3-appearance-dialog.png" alt="外观自定义弹窗(实时预览)"/></td>
+-<td valign="top"><b>外观自定义</b><br/>右键任意一层(工作区分组 / 工作区 / 会话 / 会话分组)→「自定义外观」:颜色(预设色板 + 取色器 + RGB)、发光强度(0..14 拖动条,只作用于文字)、字体粗细、字体阴影开关、**字体描边**(开关 + 0.5–4px 粗细,**新安装默认关闭**——干净主题下描边更像浮凸噪点,配背景图时再打开;描边颜色默认**灰**,可改黑 / 白 / 任意取色,或选「自动」按字体颜色取反差色——浅色字配黑边、深色字配白边,并跟随主题与背景插件的界面明暗。升级安装不受影响:已开启描边的浏览器保持原样)、图标(与 dsh 图标库同族的 69 个,或任意一个 Emoji;图标选择分「默认图标 / Emoji」两个 tab,工作区与工作区分组专属),底部带实时预览。清除自定义一键复原。</td>
++<td valign="top"><b>外观自定义</b><br/>右键任意一层(工作区分组 / 工作区 / 会话 / 会话分组)→「自定义外观」:颜色(预设色板 + 取色器 + RGB)、字体粗细、字体阴影开关、图标(与 dsh 图标库同族的 69 个,或任意一个 Emoji;图标选择分「默认图标 / Emoji」两个 tab,工作区与工作区分组专属),底部带实时预览。分组行另有一段「分组背景」:色相色阶实时调色,明度 / 纯度 / 背景透明度可跟随全局「分组配色」,也可单独调;另有圆角与「背景选中行深浅(全局)」,预览实时跟随。顶部新增全局开关「颜色只作用于图标和包含线」:开启后自定义颜色只绘制行图标与左侧包含线,文字保持主题默认颜色;开关对所有行生效。清除自定义一键复原。</td>
+ </tr>
+ <tr>
+ <td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="外观自定义效果"/></td>
+-<td valign="top"><b>改完即见</b><br/>颜色、文字发光、字体粗细、阴影与图标按行应用,和展开状态一起经 dsh 客户端 store 持久化在当前浏览器。</td>
++<td valign="top"><b>改完即见</b><br/>颜色、字体粗细、阴影与图标按行应用,和展开状态一起经 dsh 客户端 store 持久化在当前浏览器。</td>
+ </tr>
+ </table>
+ 
+@@ -62,7 +64,7 @@
+ <table>
+ <tr>
+ <td align="center" width="58%"><img src="docs/screenshots/4-settings-card.png" alt="插件设置卡片"/></td>
+-<td valign="top"><b>设置卡片</b><br/>设置 → 插件 → 插件配置 里新增「更好的工作区」卡片(官方折叠卡片样式),提供<b>单链分组合并</b>开关(如 测试层1 下只有 AI交易 一个工作区时,合并显示为一行 测试层1/AI交易)、<b>状态呼吸灯</b>开关(被折叠藏起的状态灯沿层级向外冒泡呼吸发光,默认开)、<b>行密度</b>三档(紧凑 / 标准 / 宽松,默认=官方行高,v0.34.0 起)与<b>显示会话数</b>开关(行尾会话数角标,默认关=官方,v0.34.0 起);另有<b>默认外观</b>区——颜色 / 发光 / 字体粗细 / 字体阴影 / 字体描边开关 / 描边粗细一次配好,没有单独自定义过的行全部继承(描边新装默认关,其余同「无自定义」);另有一个「隐藏较早会话」时间窗(关闭 / 3 / 7 / 14 / 30 天,纯视图过滤)。设置随当前 DSH profile 持久化;展开状态与外观自定义另经 dsh 客户端 store 持久化在当前浏览器。</td>
++<td valign="top"><b>设置卡片</b><br/>设置 → 插件 → 插件配置 里新增「更好的工作区」卡片(官方折叠卡片样式),提供<b>单链分组合并</b>开关(如 测试层1 下只有 AI交易 一个工作区时,合并显示为一行 测试层1/AI交易)、<b>状态呼吸灯</b>开关(被折叠藏起的状态灯沿层级向外冒泡呼吸发光,默认开)、<b>行密度</b>三档(紧凑 / 标准 / 宽松,默认=官方行高,v0.34.0 起)与<b>显示会话数</b>开关(行尾会话数角标,默认关=官方,v0.34.0 起);另有<b>默认外观</b>区——颜色 / 字体粗细 / 字体阴影一次配好,没有单独自定义过的行全部继承(同「无自定义」);另有一个「隐藏较早会话」时间窗(关闭 / 3 / 7 / 14 / 30 天,纯视图过滤)。设置随当前 DSH profile 持久化;展开状态与外观自定义另经 dsh 客户端 store 持久化在当前浏览器。</td>
+ </tr>
+ </table>
+ 
+@@ -71,7 +73,7 @@
+ - **文件夹式收起**:点工作区行 = 收起/展开该工作区的全部会话(收起后行上保留会话数角标;角标 v0.34.0 起默认隐藏、对齐官方,设置卡「显示会话数」可开);会话分组同样可收起;搜索时自动全部展开。
+ - **隐藏较早会话(v0.41.0,PR #21)**:设置卡可选关闭 / 3 / 7 / 14 / 30 天。超过窗口没有更新的会话只是从视图隐藏——不归档、不改写任何会话数据,调回「关闭」立即恢复;当前会话、置顶、运行中 / 等待交互 / 刚完成、带子代理的会话与空白占位始终可见,搜索时显示全部。工作区计数、单列表与未分组视图同步。
+ - **拖拽还原原版能力**:工作区行可拖拽——拖到另一工作区行上/下半即调整顺序(写回宿主 registry 序),拖到分组行中带则移动进该分组(改写名称前缀);**工作区分组行同样可拖拽(v0.36.0 起,三带悬停)**——拖到分组行时行分三个落区:上下 **30% 边带**=与该组**排序**(拖完立即重排、刷新后保留),**中带**=整组移入(组成员逐个改写名称前缀,与「重命名分组」同一语义;拖到自身/自己的子孙组上会被拒绝);**组行与工作区行同处一条混合序列(v0.36.5 起)**:一个层级里的行顺序只有一份(组行与裸工作区行交错),工作区可以拖到分组行的边带插到该组前面/后面,分组也可以拖到工作区行前面/后面——不再有「组永远排在裸工作区之前」的限制;拖到**另一层**的边带是**放置**(v0.36.6):工作区离开原组(或进入目标层)并插到落点,「插到第一个」画哪落哪(跨磁盘层不放行——磁盘层是文件系统事实);**拖入黑框统一(v0.36.7)**:工作区行拖到分组行中带 = 改名前缀进组(黑框反馈);组行拖到**它所属的磁盘层工作区行 / 直接父级分组行**中带 = 整组「放入」该容器、排到该层末尾(标题与磁盘位置都不动,同一套黑框视觉)——排序走边带、放入走中带,两类操作视觉上彻底分开;**容器防环(v0.36.9)**:磁盘层的容器工作区不能被拖进它自己的名称组或子工作区——那会把容器改名成自己的子孙(如「工作/用户目录」甚至「<id>/用户目录」),现在整行拒绝、不留任何落点反馈,排序与放入父容器(v0.36.7)不受影响;**平级组嵌套与提升(v0.36.10)**:组行拖到平级组行的**中带**=变成它的**子组**(成员标题落到新组之下,`工作/平行帮` → `工作/Fis管理后台/平行帮`,天然不撞名——旧的并入语义会在双方都有同名子工作区时报 name-conflict、整树不动);组行拖到**另一层工作区行的边带**(同磁盘、不在自己子树内)=**整组提升**到那行所在层并锚定在落点旁(「把平行帮拖到和用户目录、工作平级」);已打开的排序槽不再锁死判定——指针推回行**中带**即可翻成放入黑框,嵌套与排序随时互切;**静止松手兜底**:Chromium 把指针静止约一秒后的松手吞成 dragend 时,按最后悬停的落点补提交(Esc 取消不受影响),不再「松手没反应」;**撑开让位(v0.36.4)**:进入排序边带立刻把目标行撑开一行(工作区行与分组行同一套视觉),判定按**行未撑开时的原始位置**算——指针停在槽空出的新区里保持当前方向不闪烁;槽已打开的行只按原始中线二选一(上半=插在前,下半=插在后,**不会翻成「移入」**),三带里的中带 INTO 只在首次进入时决定,随时可改主意;会话行可拖拽——同组内拖到另一会话上/下即调整顺序,拖到**别组的会话行**会把名字前缀改写到那个组(拖到根层的行 = 移出分组),拖到会话子分组行即移动进该分组,拖到**自己的工作区行**或**树里任何组外的地方**(含空白区域)同样移出分组 —— 拖拽期间工作区行整行高亮、树底部有一条淡虚线提示这个出口;带分组前缀的会话行右键还多一项「移出分组」。显示顺序 = 宿主手动序(分组行 = 父容器下的持久化组序),拖拽结果立即生效。**磁盘层是文件系统事实,不随拖拽改变**:跨磁盘层不放行(边带不接管光标、不画落点线),同磁盘层内按落点锚定。拖拽期间树形保持不变(v0.36.4):单链合并行不再临时展开、归组成功也不自动展开目标组——指针下的行不会突然换人,展开状态只在点击时改变。**会话分组拖拽与批量拖动(v0.44.0,issue #29)**:会话分组行可整组拖动(边带 = 与兄弟组排序、中带 = 变成子分组、拖到工作区行或空白 = 提升回根层,同层只换序不改标题);选中多个会话后拖拽其中任一行,整批一起落进目标分组——拖入会话组与批量「移动到分组…」是同一个提交。
+-- **不丢原生能力**:会话行(打开/重命名/分叉/归档;**双击标题**重命名,v0.34.0 起;**右键是唯一菜单入口**——行内「⋯」已退役,悬停只留快捷钮,工作区行同样只留新会话钮,v0.35.1 起)、**官方行样式逐项对齐**(v0.34.0 起:恒定 16px 状态槽——运行转圈不再挤动标题、悬停 800ms 弹官方 HoverCard(标题/路径/时间/状态,可复制)、超长标题悬停匀速滚动、活动链工作区文件夹图标着蓝、拖放指示用官方斜纹图案)、每工作区「新会话」(点 + 总是先展开该工作区,让新会话立刻可见)、当前会话高亮、官方状态灯(蓝色运行环 / 琥珀待交互 / 绿色完成提醒)、**状态呼吸灯**(折叠藏起的状态灯向外冒泡:工作区/分组行图标按状态色呼吸发光——琥珀待交互/绿完成,自定义过发光的标题一起呼吸;运行中只在会话行本层蓝色呼吸,不外渗;可在设置关闭)、**活跃定时任务角标**(有活动 Schedule 的会话显示闹钟图标;v0.23.0 起直接渲染官方 `sidebar.session.row.leading` 座位的占用者,与官方行同源)、未分组会话兜底、界面文案跟随 DSH 的语言设置(内置 21 种语言,含简繁中文)。
++- **不丢原生能力**:会话行(打开/重命名/分叉/归档;**双击标题**重命名,v0.34.0 起;**右键是唯一菜单入口**——行内「⋯」已退役,悬停只留快捷钮,工作区行同样只留新会话钮,v0.35.1 起)、**官方行样式逐项对齐**(v0.34.0 起:恒定 16px 状态槽——运行转圈不再挤动标题、悬停 800ms 弹官方 HoverCard(标题/路径/时间/状态,可复制)、超长标题悬停匀速滚动、活动链工作区文件夹图标着蓝、拖放指示用官方斜纹图案)、每工作区「新会话」(点 + 总是先展开该工作区,让新会话立刻可见)、当前会话高亮、官方状态灯(蓝色运行环 / 琥珀待交互 / 绿色完成提醒)、**状态呼吸灯**(折叠藏起的状态灯向外冒泡:工作区/分组行图标按状态色呼吸发光——琥珀待交互/绿完成,自定义过阴影的标题一起呼吸;运行中只在会话行本层蓝色呼吸,不外渗;可在设置关闭)、**活跃定时任务角标**(有活动 Schedule 的会话显示闹钟图标;v0.23.0 起直接渲染官方 `sidebar.session.row.leading` 座位的占用者,与官方行同源)、未分组会话兜底、界面文案跟随 DSH 的语言设置(内置 21 种语言,含简繁中文)。
+ - **新增项自动配色 + 图标(v0.25.0,默认关闭)**:设置卡里一个开关,打开后**新创建的会话**自动分到一个内置色、**新工作区**再额外分到一个图标,懒得逐个设置的人直接开箱即用。颜色来自**定死的 13 个槽位**,每个槽位配**两色**——浅色主题用深色系、深色主题用亮色系——按「洗牌袋 + 近期回避窗口」抽取:一轮之内绝不重复,跨轮也不会立刻撞上刚出过的 3 个,连续新建几项肉眼可辨。**可读性是真达标**:每个色在**对应主题**背景下的对比度都 **≥4.5**,即 WCAG **正文级 AA**(对比度是脚本真算的,测试逐色断言;浅色主题按比纯白更暗的悬停面、深色主题按最亮的面这种保守取值)。行里存的是**槽位 id(`auto:3`)而不是色值**,所以**切换深浅主题时颜色自动换成同色系的另一套**,既不用重新设置,也不会失配。**只影响打开开关之后新建的项**:你手动设置过外观的行(存的是 hex)永不被覆盖,关闭开关也不回收已分配的样式,同一项不会被二次随机。图标从既有图标候选集里取、按宿主实际导出过滤;**图标只给工作区**——会话行的那个位置是官方状态灯与日程角标,没有图标位。
+ - **Emoji 图标与分 tab 选择(v0.42.0,#24)**:外观面板的图标区拆成「默认图标 / Emoji」两个 tab。默认 tab 保留与 dsh 图标库同族的候选;Emoji tab 提供 66 个常用图标,也可直接输入任意 Emoji(最长 24 个 UTF-16 单元,拒绝纯文本),选中即写入实时预览。存的是 `emoji:<字符>` 前缀值,与旧图标名互不干扰;刷新、切主题后照常显示。图标仍只作用于工作区与工作区分组行。
+ - **与会话 provider 图标插件共存(v0.42.0,#23)**:补上 `dsh-sidebar-session-provider-icon` 依赖的三处 DOM 契约(会话行 class token、标题 class 顺序、`session:` 行键),对方通过 MutationObserver 注入的 provider 徽标现在能正常出现在会话标题前;不需要对方改代码,也不影响本插件原有行布局。
+@@ -88,12 +90,16 @@
+ 
+ ## 安装
+ 
++本包不在 npm 上，按本地 tarball 安装：
++
+ ```bash
+-dsh plugin --profile web add dsh-better-workspace   # npm 公开包
+-# 源码与 Release: https://github.com/KannaKuron/dsh-better-workspace
++pnpm pack                      # 产出 dsh-better-workspace-custom-<version>.tgz
++dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
+ ```
+ 
+-纯 JS、零构建、零 npm 依赖(只依赖 dsh 客户端基线模块),安装不触发任何构建脚本。装完**重启 DSH** 即生效。
++纯 JS、零构建、零 npm 依赖(只依赖 dsh 客户端基线模块)，安装不触发任何构建脚本。tgz 必须留在磁盘上——profile 的依赖指向它，删掉后重新安装会失败。装完刷新页面；若侧栏没变化，**完全退出并重启 DSH**。
++
++升级本包：改版本号 → `pnpm pack` → 先移除再安装新 tgz（HMR 下同版本 / 同路径会被 `already-installed` 拒绝）。
+ 
+ <details>
+ <summary>手动挂载(不用 CLI 时)</summary>
+@@ -103,7 +109,7 @@ dsh plugin --profile web add dsh-better-workspace   # npm 公开包
+ ```yaml
+ - insert:
+     - id: better-workspace
+-      name: 'dsh-better-workspace'
++      name: 'dsh-better-workspace-custom'
+ ```
+ 
+ </details>
+@@ -128,7 +134,7 @@ DSH 的侧边栏浏览区是一个公开插槽 `sidebar.workspaces`(single),官
+ - **rc.1 契约**:全局标准 hook 使用 `useSessionStatus` / `useSessionAccess`;会话/工作区行接入官方 `contextMenus`;会话行渲染官方 `sidebar.session.row.trailing` 与 `sidebar.session.row.leading` 座位(leading 是**列表**座位,v0.44.1 起按官方规则渲染**全部**占用者,`inject` 可选的装饰同样渲染);设置只注册官方插件面板的 `plugins.bundle.config` 座位。
+ - **rc.2 契约**:官方 `Menu` 已删除 `getAnchorRect`,改用 `anchorRef`(元素锚点)与 `anchorPoint`(坐标锚点)。本插件两处弹层同时发送新旧两套 prop,rc.1 与 rc.2 都能正确定位;`ui-workspace` 删除的 `openWorkspaceMenu` / `openSessionMenu` 注入本插件未使用,`contextMenus.open` 新增的可选 `{button}` 与 `ui-slots` 新增的 `hoc` 座位类型也不影响现有路径。
+ - **设置持久化**:插件 Config 只公开 `compactChains` / `statusPulse` / `styling` / `appearance` 四个 volatile 字段;其余视图偏好留在浏览器本地 store,不再尝试写宿主。跨端手动同步已随共享 `settings.yaml` 时代一起移除。
+-- **用户数据迁移**:旧快照的 `workspaceTitleSlash` / 缺省 `stroke` 键 / 旧图标名仍按读时分代解析,升级不会改变既有外观与分组;这类兼容只针对**本插件自己的旧数据**,不针对旧宿主。
++- **用户数据迁移**:旧快照的 `workspaceTitleSlash` / 已退役的 `glow` / `stroke` 键 / 旧图标名仍按读时分代解析,升级不会改变既有外观与分组;这类兼容只针对**本插件自己的旧数据**,不针对旧宿主。
+ 
+ ## 限制与路线图
+ 
+diff --git a/README_EN.md b/README_EN.md
+index c64df47..4039e9d 100644
+--- a/README_EN.md
++++ b/README_EN.md
+@@ -1,4 +1,6 @@
+-# dsh-better-workspace
++# dsh-better-workspace-custom
++
++> A customized fork of [dsh-better-workspace](https://github.com/KannaKuron/dsh-better-workspace) 0.44.1, shipped as its own package (`dsh-better-workspace-custom`) and installed from a local tarball. Disable the upstream npm package; the two never overwrite each other. The plugin row id stays `better-workspace`, so existing appearance customizations carry over unchanged.
+ 
+ [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
+ 
+@@ -44,11 +46,11 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
+ <table>
+ <tr>
+ <td align="center" width="58%"><img src="docs/screenshots/3-appearance-dialog.png" alt="Appearance dialog with live preview"/></td>
+-<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), glow strength (0–14 slider, text only), font weight, font shadow, a <b>text outline</b> (toggle + 0.5–4px width, <b>off by default on fresh installs</b> — on a clean theme the rim reads as embossed noise, so turn it on when a background image needs it; its color is gray by default, with black / white / any-color picker and an Auto mode that derives the contrasting pole from the row's font color — light text gets a black rim, dark text a white one — following the theme or a background plugin's light/dark switch. Upgraded installs keep the outline they had), an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. Reset returns to default in one click.</td>
++<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), font weight, font shadow, an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. Folder rows get an extra <b>Group background</b> section: a live hue strip, global-following lightness / saturation / background opacity (or per-group values), radius, and a global active-row depth dial; the preview follows live. A new global switch, <b>Color icons and rails only</b>, paints custom colors on row icons and the left rail while labels keep the theme default; it applies to every row. Reset returns to default in one click.</td>
+ </tr>
+ <tr>
+ <td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="Custom appearance result"/></td>
+-<td valign="top"><b>Applied immediately</b><br/>Color, text glow, font weight, shadow and icon apply per row and persist, together with expansion state, via the dsh client store in the current browser.</td>
++<td valign="top"><b>Applied immediately</b><br/>Color, font weight, shadow and icon apply per row and persist, together with expansion state, via the dsh client store in the current browser.</td>
+ </tr>
+ </table>
+ 
+@@ -62,7 +64,7 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
+ <table>
+ <tr>
+ <td align="center" width="58%"><img src="docs/screenshots/4-settings-card.png" alt="Settings card"/></td>
+-<td valign="top"><b>Settings card</b><br/>Settings → Plugins → Configuration adds a “Better Workspaces” card (official accordion style) with a <b>single-child-chain merge</b> toggle (e.g. level1 containing only AI trade renders as one row level1/AI trade) and a <b>status breathing light</b> toggle (status dots hidden by collapse bubble outward as breathing glows; on by default); a <b>default appearance</b> section configures color / glow / weight / shadow / outline toggle / outline width once for every row that was never customized (the outline ships off on fresh installs, the rest matches “no customization”); a <b>Hide older sessions</b> window (off / 3 / 7 / 14 / 30 days, a pure view filter) is right below. Settings persist for the current DSH profile; expansion state and styling additionally persist via the dsh client store in the browser.</td>
++<td valign="top"><b>Settings card</b><br/>Settings → Plugins → Configuration adds a “Better Workspaces” card (official accordion style) with a <b>single-child-chain merge</b> toggle (e.g. level1 containing only AI trade renders as one row level1/AI trade) and a <b>status breathing light</b> toggle (status dots hidden by collapse bubble outward as breathing glows; on by default); a <b>default appearance</b> section configures color / weight / shadow once for every row that was never customized (matches “no customization”); a <b>Hide older sessions</b> window (off / 3 / 7 / 14 / 30 days, a pure view filter) is right below. Settings persist for the current DSH profile; expansion state and styling additionally persist via the dsh client store in the browser.</td>
+ </tr>
+ </table>
+ 
+@@ -71,7 +73,7 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
+ - **Folder-style collapse**: clicking a workspace row collapses/expands all of its sessions (the row keeps a session counter when collapsed); session groups collapse too; search force-expands everything.
+ - **Hide older sessions (v0.41.0, PR #21)**: the settings card offers Off / 3 / 7 / 14 / 30 days. Sessions not updated within the window are hidden from the view only — nothing is archived and no session data is rewritten; choosing Off restores them immediately. The current session, pinned sessions, running / waiting / just-completed sessions, sessions with subagents, and blank placeholders always stay visible, and a search shows everything. Workspace counts, the flat list and the Ungrouped bucket follow the same window.
+ - **Native drag restored**: drag a workspace row above/below another to reorder (writes back the host registry order) or onto a folder row to move it into that group (rewrites the title prefix); drag session rows to reorder inside their group, onto a row of ANOTHER group to move into that group (onto a root-level row to leave the group), onto a session-group row to move into it, or onto their OWN workspace row / anywhere outside a group (empty space included) to leave it — the workspace row highlights and the tree shows a faint dashed hint while such a drag is in flight; a grouped session row also offers "Move out of group" in its context menu. Display order = host manual order, drag results are visible immediately. **The disk layer is a filesystem fact and never changes through dragging**: a cross-level drop only re-groups the name prefix (the workspace lands at the end of its own disk level), same-level drops take the anchor order. While dragging a workspace, merged single-chain rows (e.g. work/A) temporarily re-expand into folder rows — every level of the path becomes a drop target, and chains merge back when the drag ends. **Session-group drags and batch drags (v0.44.0, issue #29)**: a session group can be dragged as a whole (outer bands sort it among its siblings, the middle band nests it, dropping on its workspace row or empty space lifts it), and dragging one of several selected sessions carries the entire selection into the target group — dragging into a session group and the batch “Move to group…” share one commit.
+-- **Native capabilities kept**: open/rename/fork/archive sessions, per-workspace new-session (the + button always expands the workspace first so the new session is immediately visible), current-session highlight, official status dots (blue running ring / amber pending / green done), **status breathing lights** (dots hidden by collapse bubble outward: workspace/folder rows breathe on their icon in the status color — amber pending / green done, custom-glow labels breathe along; running breathes blue only on the session row itself and never relays; off-able in settings), **active-schedule badge** (alarm clock icon for sessions with active Schedule records; since v0.23.0 it renders the occupant of the shipped `sidebar.session.row.leading` seat, so it is the same mark the official row would show), ungrouped-session fallback, UI copy in 21 languages following the DSH language preference (Simplified and Traditional Chinese included).
++- **Native capabilities kept**: open/rename/fork/archive sessions, per-workspace new-session (the + button always expands the workspace first so the new session is immediately visible), current-session highlight, official status dots (blue running ring / amber pending / green done), **status breathing lights** (dots hidden by collapse bubble outward: workspace/folder rows breathe on their icon in the status color — amber pending / green done, custom-shadow labels breathe along; running breathes blue only on the session row itself and never relays; off-able in settings), **active-schedule badge** (alarm clock icon for sessions with active Schedule records; since v0.23.0 it renders the occupant of the shipped `sidebar.session.row.leading` seat, so it is the same mark the official row would show), ungrouped-session fallback, UI copy in 21 languages following the DSH language preference (Simplified and Traditional Chinese included).
+ - **Auto color + icon for new items (v0.25.0, off by default)**: one switch in the plugin settings card. Turn it on and every newly created session gets a built-in color while every new workspace additionally gets an icon — for anyone who would rather not style rows one by one. Colors come from **13 fixed slots**, each shipping **two colors** — a darker one for the light theme, a lighter one for the dark theme — drawn with a shuffle bag plus a recent-draw window: nothing repeats inside a cycle, a refill never starts with the last three colors, and items added in a row look clearly different. **The readability claim is real**: every entry keeps contrast **≥ 4.5** on its own theme's background, i.e. WCAG **normal-text AA** (computed by script and asserted per color in the test suite, measured against conservative surfaces: a hovered row darker than pure white in the light theme, the brightest surface in the dark theme). A row stores the **slot id (`auto:3`), not a hex**, so **switching between light and dark repaints it with the matching sibling color** — nothing to reconfigure and no mismatch. **Only items created after you turn it on are touched**: rows you styled by hand (stored as hex) are never overwritten, turning it off does not undo assignments, and an item is never randomized twice. Icons come from the existing icon candidate set, filtered by what the host actually exports — and **workspaces only**: the session row's cell belongs to the official status dot and schedule mark, so it has no icon slot.
+ - **Emoji icons with tabs (v0.42.0, #24)**: the icon section of the appearance panel is split into **Default** and **Emoji** tabs. Default keeps the dsh-primitives candidates; Emoji offers 66 common glyphs plus a free-form field for any emoji (up to 24 UTF-16 units, plain text rejected), applied live to the preview. Values are stored as `emoji:<char>`, so they never collide with icon names, and survive reloads and theme switches. Icons still apply to workspace and workspace-folder rows only.
+ - **Coexists with session-provider icon plugins (v0.42.0, #23)**: three DOM contracts expected by `dsh-sidebar-session-provider-icon` are now preserved (session-row class token, title class order, and the `session:` row key), so its MutationObserver-injected provider badge appears before session titles. The other plugin needs no change, and the existing row layout is unaffected.
+@@ -81,11 +83,14 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
+ 
+ ## Install
+ 
++This package is not published to npm; install it from a local tarball:
++
+ ```bash
+-dsh plugin --profile web add dsh-better-workspace
++pnpm pack                      # produces dsh-better-workspace-custom-<version>.tgz
++dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
+ ```
+ 
+-Plain JavaScript, zero build, zero npm dependencies (dsh client baseline modules only). Restart DSH after installing.
++Plain JavaScript, zero build, zero npm dependencies (dsh client baseline modules only). Keep the tgz on disk — the profile dependency points at it. Refresh the page after installing; if the sidebar does not change, quit DSH completely and start it again.
+ 
+ ## How it works
+ 
+@@ -105,7 +110,7 @@ Same `dsh-better-*` family, zero overlap: [dsh-better-sidebar](https://github.co
+ - **rc.1 contract**: the global standard hooks are `useSessionStatus` / `useSessionAccess`; session/workspace rows use the shipped `contextMenus`; session rows render the shipped `sidebar.session.row.trailing` and `sidebar.session.row.leading` seats (leading is a **list** seat, so since v0.44.1 every occupant renders, including decorations registered without `inject`); settings register only the official `plugins.bundle.config` seat.
+ - **rc.2 contract**: the shipped `Menu` dropped `getAnchorRect` in favour of `anchorRef` (element anchor) and `anchorPoint` (coordinate anchor). Both popovers send the old and new props, so positioning works on rc.1 and rc.2 alike; the `openWorkspaceMenu` / `openSessionMenu` injections removed from `ui-workspace` were never used here, and the optional `{button}` argument on `contextMenus.open` plus the new `hoc` slot kind leave the existing paths untouched.
+ - **Settings persistence**: the plugin Config exposes only four volatile fields — `compactChains` / `statusPulse` / `styling` / `appearance`; other view preferences stay in the browser-local store and are never written to the host. Manual cross-device sync is gone with the shared `settings.yaml` era.
+-- **User-data migration**: old snapshots with `workspaceTitleSlash`, a missing `stroke` key, or retired icon names are still read with per-era defaults, so upgrading never changes existing grouping or appearance. This compatibility covers **this plugin's own old data only**, not old hosts.
++- **User-data migration**: old snapshots with `workspaceTitleSlash`, retired `glow` / `stroke` keys, or retired icon names are still read with per-era defaults, so upgrading never changes existing grouping or appearance. This compatibility covers **this plugin's own old data only**, not old hosts.
+ 
+ ## Limitations / roadmap
+ 
+diff --git a/src/client.js b/src/client.js
+index 9d21dbd..4ced6b1 100644
 --- a/src/client.js
 +++ b/src/client.js
+@@ -1,5 +1,5 @@
+ /**
+- * dsh-better-workspace — client half (plain JavaScript, no build step).
++ * dsh-better-workspace-custom — client half (plain JavaScript, no build step).
+  *
+  * Registrations:
+  *  1. sidebar.workspaces (priority -1): replaces the shipped workspace
+@@ -18,7 +18,7 @@
+  * @deepseek-ai/dsh-client-ui-primitives.
+  */
+ window.__ModuleLoader__.load({
+-  id: 'dsh-better-workspace',
++  id: 'dsh-better-workspace-custom',
+   factory: (require) => {
+     const React = require('react')
+     const storeKit = require('@deepseek-ai/dsh-client-store')
 @@ -1279,15 +1279,11 @@ window.__ModuleLoader__.load({
        .split('/').map((s) => s.trim()).filter((s) => s !== '').join('/')
  
@@ -21,7 +191,69 @@
        // NOTE: hydration REPLACES the state with the persisted whole value —
        // init defaults never merge. Every action must tolerate a missing key
        // (states persisted by older plugin versions lack sessionGroups), and
-@@ -2177,57 +2173,23 @@ window.__ModuleLoader__.load({
+@@ -1507,10 +1503,10 @@ window.__ModuleLoader__.load({
+       if (!scope || typeof scope.set !== 'function') return
+       try {
+         Promise.resolve(scope.set(field, value)).catch((error) => {
+-          console.warn('[dsh-better-workspace] host settings write failed: ' + field, error)
++          console.warn('[dsh-better-workspace-custom] host settings write failed: ' + field, error)
+         })
+       } catch (error) {
+-        console.warn('[dsh-better-workspace] host settings write threw: ' + field, error)
++        console.warn('[dsh-better-workspace-custom] host settings write threw: ' + field, error)
+       }
+     }
+     const HAS_USE_SYNC_EXTERNAL_STORE = typeof React.useSyncExternalStore === 'function'
+@@ -2075,7 +2071,7 @@ window.__ModuleLoader__.load({
+         return { failed: true }
+       }
+       componentDidCatch(error, info) {
+-        console.error('[dsh-better-workspace] render error (region degraded to empty)', error, info)
++        console.error('[dsh-better-workspace-custom] render error (region degraded to empty)', error, info)
+       }
+       render() {
+         return this.state.failed ? null : this.props.children
+@@ -2112,6 +2108,39 @@ window.__ModuleLoader__.load({
+     const rgbToHex = (r, g, b) => '#' + [r, g, b]
+       .map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0'))
+       .join('')
++    // Hue of a #rrggbb colour, 0-359; null for greys (no hue to carry).
++    const hueOfHex = (hex) => {
++      const rgb = colorToRgb(hex)
++      if (!rgb) return null
++      const r = rgb[0] / 255
++      const g = rgb[1] / 255
++      const b = rgb[2] / 255
++      const max = Math.max(r, g, b)
++      const min = Math.min(r, g, b)
++      const d = max - min
++      if (d === 0) return null
++      let h
++      if (max === r) h = ((g - b) / d) % 6
++      else if (max === g) h = (b - r) / d + 2
++      else h = (r - g) / d + 4
++      h = Math.round(h * 60)
++      return h < 0 ? h + 360 : h
++    }
++    // Carrier colour for a hue dial: the stored hex only has to reproduce the
++    // hue, because the group renderer takes hue + the tone dials.
++    const hslToHex = (h, s, l) => {
++      const hue = ((Number(h) || 0) % 360 + 360) % 360
++      const sat = Math.max(0, Math.min(100, Number(s) || 0)) / 100
++      const lit = Math.max(0, Math.min(100, Number(l) || 0)) / 100
++      const c = (1 - Math.abs(2 * lit - 1)) * sat
++      const x = c * (1 - Math.abs((hue / 60) % 2 - 1))
++      const m = lit - c / 2
++      const seg = Math.floor(hue / 60) % 6
++      const rgb = [
++        [c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x],
++      ][seg]
++      return rgbToHex((rgb[0] + m) * 255, (rgb[1] + m) * 255, (rgb[2] + m) * 255)
++    }
+ 
+     /* ---------- auto palette slots + theme resolution (v0.25.0, pure) ---------- */
+     /**
+@@ -2177,57 +2206,23 @@ window.__ModuleLoader__.load({
      /* ---------- end of the auto palette slot block ---------- */
  
  
@@ -88,7 +320,7 @@
      const mergeAppearance = (base, entry) => {
        if (!entry || typeof entry !== 'object') return readAppearance(base)
        const merged = { ...base }
-@@ -2236,66 +2198,6 @@ window.__ModuleLoader__.load({
+@@ -2236,66 +2231,68 @@ window.__ModuleLoader__.load({
        }
        return readAppearance(merged)
      }
@@ -106,14 +338,41 @@
 -        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
 -      })
 -      return 0.2126 * r + 0.7152 * g + 0.0722 * b
--    }
++    // Group background ("分组背景") rides the SAME styling entry as the row
++    // appearance, but it is not part of the row-appearance contract: only
++    // folder rows edit it, and the group box/head renderers read it straight
++    // from the persisted entry. Kept separate from readAppearance so the
++    // colour/weight/shadow equality checks never see these extra keys.
++    //
++    // Tone model (ported from the old fork): the stored colour only carries a
++    // HUE; the dials decide how dark, how vivid and how opaque the fill is. A
++    // group either follows the shared tone (prefs.groupTone) or overrides it.
++    const GROUP_TONE_DEFAULTS = { lightness: 30, saturation: 30, opacity: 30, activeAlpha: 15 }
++    const clampGroupTonePercent = (value, fallback) => {
++      const n = Number(value)
++      return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback
+     }
 -    // WCAG contrast against both poles: the outline takes whichever of black /
 -    // white stands out more from the label color.
 -    const contrastStrokeColor = (rgb) => {
 -      if (!rgb) return '#000000'
 -      const luminance = relativeLuminance(rgb)
 -      return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff'
--    }
++    // Entries persisted by the pre-tone-revision fork (lightness 15 / sat 20)
++    // only looked right after the renderer floored them; keep that look until
++    // the operator actually drags a dial, which writes toneRevision.
++    const readGlobalTone = (raw) => {
++      const src = raw && typeof raw === 'object' ? raw : {}
++      const legacy = src.toneRevision === undefined
++      const lightness = clampGroupTonePercent(src.lightness, GROUP_TONE_DEFAULTS.lightness)
++      const saturation = clampGroupTonePercent(src.saturation, GROUP_TONE_DEFAULTS.saturation)
++      return {
++        lightness: legacy ? Math.max(lightness, 18) : lightness,
++        saturation: legacy ? Math.max(saturation, 32) : saturation,
++        opacity: clampGroupTonePercent(src.opacity, GROUP_TONE_DEFAULTS.opacity),
++        activeAlpha: clampGroupTonePercent(src.activeAlpha, GROUP_TONE_DEFAULTS.activeAlpha),
++      }
+     }
 -    const STROKE_FALLBACK = 'var(--bw-stroke-color, rgba(0,0,0,.75))'
 -    const STROKE_AUTO = 'auto'
 -    // A picked color wins; "auto" derives the contrasting pole from the row's
@@ -130,7 +389,14 @@
 -        return rgb ? contrastStrokeColor(rgb) : STROKE_FALLBACK
 -      }
 -      return colorToRgb(picked) ? picked : DEFAULT_APPEARANCE.strokeColor
--    }
++    const groupHueOf = (entry) => {
++      if (!entry || typeof entry !== 'object') return null
++      const raw = entry.bgHue
++      if (raw !== undefined && raw !== null && Number.isFinite(Number(raw))) {
++        return Math.max(0, Math.min(359, Math.round(Number(raw))))
++      }
++      return typeof entry.bg === 'string' ? hueOfHex(entry.bg) : null
+     }
 -    // paint-order keeps the stroke UNDER the fill so the glyph does not thin out
 -    // — the whole point of an outer outline. The price is half the band:
 -    // -webkit-text-stroke centres it on the outline and the fill covers the inner
@@ -146,16 +412,38 @@
 -    // not to fake it out of copies.
 -    const strokeStyleOf = (appearance) => {
 -      if (!appearance || appearance.stroke === false) return null
--      return {
++    const readGroupTone = (raw, globalTone) => {
++      const src = raw && typeof raw === 'object' ? raw : {}
++      const tone = globalTone || GROUP_TONE_DEFAULTS
++      const radius = Number(src.radius)
++      const custom = src.bgTone === 'custom'
+       return {
 -        WebkitTextStrokeWidth: clampStrokeWidth(appearance.strokeWidth) * 2 + 'px',
 -        WebkitTextStrokeColor: strokeColorOf(appearance),
 -        paintOrder: 'stroke fill',
--      }
--    }
++        bg: typeof src.bg === 'string' ? src.bg : '',
++        hue: groupHueOf(src),
++        custom,
++        lightness: custom ? clampGroupTonePercent(src.bgLightness, tone.lightness) : tone.lightness,
++        saturation: custom ? clampGroupTonePercent(src.bgSaturation, tone.saturation) : tone.saturation,
++        opacity: custom ? clampGroupTonePercent(src.bgOpacity, tone.opacity) : tone.opacity,
++        radius: Number.isFinite(radius) ? Math.max(0, Math.min(28, Math.round(radius))) : 8,
+       }
+     }
++    const groupToneColorOf = (entry, tone, extraAlpha) => {
++      if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
++      const custom = entry.bgTone === 'custom'
++      const sat = custom ? clampGroupTonePercent(entry.bgSaturation, tone.saturation) : tone.saturation
++      const lit = custom ? clampGroupTonePercent(entry.bgLightness, tone.lightness) : tone.lightness
++      const alpha = custom ? clampGroupTonePercent(entry.bgOpacity, tone.opacity) : tone.opacity
++      const hue = groupHueOf(entry)
++      const a = Math.max(0, Math.min(100, alpha + (extraAlpha || 0)))
++      return 'hsl(' + (hue === null ? 0 : hue) + ' ' + sat + '% ' + lit + '% / ' + (a / 100) + ')'
++    }
  
      // rc.1 keyboard trigger, mirroring the shared menu's own getTriggerProps:
      // ContextMenu or Shift+F10 opens the row menu and the row itself is
-@@ -2314,7 +2216,7 @@ window.__ModuleLoader__.load({
+@@ -2314,7 +2311,7 @@ window.__ModuleLoader__.load({
        },
      }
  
@@ -164,7 +452,7 @@
        const total = countWorkspaces(node)
        const iconEl = iconOf(iconMode, expanded)
        // Hidden status dots breathe on the icon; with the icon hidden (mode
-@@ -2327,7 +2229,7 @@ window.__ModuleLoader__.load({
+@@ -2327,7 +2324,7 @@ window.__ModuleLoader__.load({
          // the row grows by one row height on the dropped side, so the
          // insertion point is a real gap the block slides into (the user
          // report: a thin line is not "撑开让位").
@@ -173,7 +461,7 @@
            dropSlot === 'before' && 'bw-slot-above',
            dropSlot === 'after' && 'bw-slot-below',
            dropInto && 'bw-drop-into', dropInto && 'bw-drop-into-strong'),
-@@ -2816,11 +2718,6 @@ window.__ModuleLoader__.load({
+@@ -2816,11 +2813,6 @@ window.__ModuleLoader__.load({
      /* --------------------- customization dialog ----------------------- */
  
      const SWATCHES = ['', '#5b8def', '#3fb950', '#d29922', '#f85149', '#a371f7', '#39c5cf', '#ec6cb9', '#ff9f45', '#6e7681']
@@ -185,7 +473,7 @@
      const ICON_CHOICES = [
        'solid', 'outline', 'none',
        'IconProjectAddOutline16', 'IconBranchOutline16', 'IconArchiveOutline20', 'IconCodeOutline16',
-@@ -3014,14 +2911,11 @@ window.__ModuleLoader__.load({
+@@ -3014,14 +3006,11 @@ window.__ModuleLoader__.load({
  
      /**
       * Appearance controls shared by the per-row dialog and the settings card's
@@ -204,7 +492,7 @@
        const appearance = readAppearance(value)
        // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
        // controls must show/preview the colour that token paints right now.
-@@ -3030,12 +2924,8 @@ window.__ModuleLoader__.load({
+@@ -3030,12 +3019,8 @@ window.__ModuleLoader__.load({
        // in the draft, so committing without touching the colour keeps the token
        // (and with it the theme-following behaviour).
        const color = resolveColorValue(appearance.color || '')
@@ -217,7 +505,7 @@
        const iconMode = value && value.icon ? value.icon : 'solid'
        // The glyph this choice actually resolves to on THIS host: a value saved
        // before the host renamed its icon set still highlights a real cell.
-@@ -3066,26 +2956,7 @@ window.__ModuleLoader__.load({
+@@ -3066,26 +3051,7 @@ window.__ModuleLoader__.load({
          patch({ color: rgbToHex(next[0], next[1], next[2]) })
        }
        const previewShadows = []
@@ -244,7 +532,7 @@
        return E('div', { className: 'bw-appearance' },
          E('div', { className: 'bw-field' },
            t('custom.color'),
-@@ -3120,22 +2991,6 @@ window.__ModuleLoader__.load({
+@@ -3120,22 +3086,6 @@ window.__ModuleLoader__.load({
              )),
            ),
          ),
@@ -267,7 +555,7 @@
          E('div', { className: 'bw-field' },
            t('custom.weight'),
            E('div', { className: 'bw-seg' },
-@@ -3154,53 +3009,6 @@ window.__ModuleLoader__.load({
+@@ -3154,53 +3104,6 @@ window.__ModuleLoader__.load({
              E('button', { type: 'button', className: cls('bw-seg-btn', shadow && 'bw-seg-btn-active'), onClick: () => patch({ shadow: true }) }, t('settings.on')),
            ),
          ),
@@ -321,7 +609,7 @@
          allowIcon ? E('div', { className: 'bw-field' },
            t('custom.icon'),
            E('div', { className: 'bw-icon-tabs', role: 'tablist', 'aria-label': t('custom.icon') },
-@@ -3263,13 +3071,12 @@ window.__ModuleLoader__.load({
+@@ -3263,13 +3166,12 @@ window.__ModuleLoader__.load({
          E('div', { className: 'bw-field' },
            t('custom.preview'),
            E('div', {
@@ -337,16 +625,58 @@
              },
            },
              allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
-@@ -3285,7 +3092,7 @@ window.__ModuleLoader__.load({
+@@ -3285,14 +3187,18 @@ window.__ModuleLoader__.load({
       * solid icon) clears the row's entry instead of pinning a redundant copy;
       * Reset removes the entry outright.
       */
 -    function CustomizeDialog({ open, seedKey, initial, defaults, kind, onChange, onReset, onClose, t }) {
-+    function CustomizeDialog({ open, seedKey, initial, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
++    function CustomizeDialog({ open, seedKey, initial, toneEntry, globalTone, onGlobalToneChange, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
        // Icons render only for workspace / workspace-folder rows. Session rows
        // already carry the official status dot (pending/running/done) in the
        // leading slot, and session sub-group rows have no icon either — so the
-@@ -3313,11 +3120,8 @@ window.__ModuleLoader__.load({
+       // icon grid is offered only where it actually displays.
+       const allowIcon = kind === 'folder' || kind === 'workspace'
++      // The group box exists only behind a folder row; workspaces and sessions
++      // keep the run-time hover wash, so their dialog gets no background tone.
++      const allowGroupTone = kind === 'folder'
+       const fallback = readAppearance(defaults)
+       const [draft, setDraft] = React.useState(DEFAULT_APPEARANCE)
++      const [tone, setTone] = React.useState(() => readGroupTone(null, globalTone))
+       // The seed reads the CURRENT initial through a ref, and the effect keys
+       // on the edited row (seedKey) instead of the initial object: the owner
+       // rebuilds that object on every render, and a running Session re-renders
+@@ -3301,28 +3207,74 @@ window.__ModuleLoader__.load({
+       // default" report). Only opening the dialog or switching rows re-seeds.
+       const initialRef = React.useRef(initial)
+       initialRef.current = initial
++      const toneRef = React.useRef(toneEntry)
++      toneRef.current = toneEntry
++      const globalRef = React.useRef(globalTone)
++      globalRef.current = globalTone
+       React.useEffect(() => {
+         if (!open) return
+         const seed = initialRef.current
+         const base = readAppearance(seed)
+         setDraft({ ...base, icon: (seed && seed.icon) || 'solid' })
++        setTone(readGroupTone(toneRef.current, globalRef.current))
+       }, [open, seedKey])
+       if (!open) return null
+-      const unchanged = APPEARANCE_FIELDS.every((field) => draft[field] === fallback[field])
++      const seedTone = readGroupTone(toneRef.current, globalRef.current)
++      const appearanceUnchanged = APPEARANCE_FIELDS.every((field) => draft[field] === fallback[field])
+         && (!allowIcon || (draft.icon || 'solid') === 'solid')
++      // A group box is stored state: committing "nothing changed" is only safe
++      // when the row carries no box either, otherwise the null write would
++      // silently erase an existing background.
++      const toneChanged = allowGroupTone && (
++        tone.bg !== seedTone.bg
++        || (tone.bg !== '' && tone.hue !== seedTone.hue)
++        || tone.custom !== seedTone.custom
++        || (tone.custom && (tone.lightness !== seedTone.lightness
++          || tone.saturation !== seedTone.saturation
++          || tone.opacity !== seedTone.opacity))
++        || tone.radius !== seedTone.radius
++      )
        const commit = () => {
          const entry = {
            color: draft.color,
@@ -357,8 +687,45 @@
 -          strokeWidth: draft.strokeWidth,
            ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
          }
-         onChange(unchanged ? null : entry)
-@@ -3337,6 +3141,22 @@ window.__ModuleLoader__.load({
+-        onChange(unchanged ? null : entry)
++        if (allowGroupTone && tone.bg !== '') {
++          entry.bg = tone.bg
++          entry.bgHue = tone.hue === null ? undefined : tone.hue
++          entry.bgTone = tone.custom ? 'custom' : 'global'
++          entry.bgLightness = tone.lightness
++          entry.bgSaturation = tone.saturation
++          entry.bgOpacity = tone.opacity
++          entry.radius = tone.radius
++          entry.bgOn = true
++        } else if (allowGroupTone && seedTone.bg !== '') {
++          // "不显示": clear the box explicitly; a null write would only be
++          // sent when nothing else changed, leaving the old fill in place.
++          entry.bg = ''
++          entry.bgOn = false
++        }
++        onChange(appearanceUnchanged && !toneChanged ? null : entry)
+         onClose()
+       }
++      const writeTone = (patchTone) => {
++        if (!tone.custom) {
++          if (typeof onGlobalToneChange === 'function') {
++            onGlobalToneChange({ ...globalRef.current, ...patchTone, toneRevision: 1 })
++          }
++          return
++        }
++        setTone((prev) => ({ ...prev, ...patchTone }))
++      }
++      const shownLightness = tone.custom ? tone.lightness : globalTone.lightness
++      const shownSaturation = tone.custom ? tone.saturation : globalTone.saturation
++      const shownOpacity = tone.custom ? tone.opacity : globalTone.opacity
++      const hueShown = tone.hue === null ? 0 : tone.hue
++      const previewColor = tone.bg === '' || tone.hue === null
++        ? null
++        : 'hsl(' + hueShown + ' ' + shownSaturation + '% ' + shownLightness + '% / ' + (shownOpacity / 100) + ')'
+       return E(ui.Modal, {
+         open: true,
+         onClose,
+@@ -3337,6 +3289,161 @@ window.__ModuleLoader__.load({
          ),
        },
          E('div', { className: 'bw-modal-body' },
@@ -378,10 +745,149 @@
 +            }, E('span', { className: 'bw-switch-thumb' })),
 +          ),
 +          E('div', { className: 'bw-hint' }, t('custom.colorIconRailOnly.hint')),
++          allowGroupTone ? E('div', { className: 'bw-group-tone' },
++            E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
++            E('div', { className: 'bw-range-row' },
++              E('input', {
++                type: 'range',
++                className: 'bw-slider bw-hue-slider',
++                min: 0,
++                max: 359,
++                step: 1,
++                value: hueShown,
++                'aria-label': t('custom.groupHue'),
++                onChange: (e) => {
++                  const hue = Number(e.target.value)
++                  setTone((prev) => ({
++                    ...prev,
++                    hue,
++                    bg: prev.bg === '' ? hslToHex(hue, 70, 50) : prev.bg,
++                  }))
++                },
++              }),
++              E('span', { className: 'bw-range-value' }, t('custom.groupHue') + ' ' + hueShown + '°'),
++              E('button', {
++                type: 'button',
++                className: cls('bw-seg-btn', tone.bg === '' && 'bw-seg-btn-active'),
++                onClick: () => setTone((prev) => ({ ...prev, bg: '', hue: null })),
++              }, t('custom.none')),
++            ),
++            E('div', { className: 'bw-setting-row' },
++              E('div', { className: 'bw-setting-label' }, t('custom.groupFollow')),
++              E('button', {
++                type: 'button',
++                role: 'switch',
++                'aria-checked': !tone.custom,
++                'aria-label': t('custom.groupFollow'),
++                className: cls('bw-switch', !tone.custom && 'bw-switch-on'),
++                onClick: () => setTone((prev) => {
++                  if (prev.custom) return { ...prev, custom: false }
++                  // Turning the follow off starts from what the group shows now,
++                  // not from whatever the global dials were when the dialog opened.
++                  const g = globalRef.current
++                  return {
++                    ...prev,
++                    custom: true,
++                    lightness: g.lightness,
++                    saturation: g.saturation,
++                    opacity: g.opacity,
++                  }
++                }),
++              }, E('span', { className: 'bw-switch-thumb' })),
++            ),
++            E('div', { className: 'bw-hint' }, t('custom.groupFollow.hint')),
++            E('div', { className: 'bw-range-row' },
++              E('span', { className: 'bw-range-label' }, t('custom.groupLightness')),
++              E('input', {
++                type: 'range',
++                className: 'bw-slider',
++                min: 0,
++                max: 100,
++                step: 1,
++                value: shownLightness,
++                'aria-label': t('custom.groupLightness'),
++                onChange: (e) => writeTone({ lightness: Number(e.target.value) }),
++              }),
++              E('span', { className: 'bw-range-value' }, shownLightness + '%'),
++            ),
++            E('div', { className: 'bw-range-row' },
++              E('span', { className: 'bw-range-label' }, t('custom.groupSaturation')),
++              E('input', {
++                type: 'range',
++                className: 'bw-slider',
++                min: 0,
++                max: 100,
++                step: 1,
++                value: shownSaturation,
++                'aria-label': t('custom.groupSaturation'),
++                onChange: (e) => writeTone({ saturation: Number(e.target.value) }),
++              }),
++              E('span', { className: 'bw-range-value' }, shownSaturation + '%'),
++            ),
++            E('div', { className: 'bw-range-row' },
++              E('span', { className: 'bw-range-label' }, t('custom.groupBg.opacity')),
++              E('input', {
++                type: 'range',
++                className: 'bw-slider',
++                min: 0,
++                max: 100,
++                step: 1,
++                value: shownOpacity,
++                'aria-label': t('custom.groupBg.opacity'),
++                onChange: (e) => writeTone({ opacity: Number(e.target.value) }),
++              }),
++              E('span', { className: 'bw-range-value' }, shownOpacity + '%'),
++            ),
++            E('div', { className: 'bw-range-row' },
++              E('span', { className: 'bw-range-label' }, t('custom.groupBg.radius')),
++              E('input', {
++                type: 'range',
++                className: 'bw-slider',
++                min: 0,
++                max: 28,
++                step: 1,
++                value: tone.radius,
++                'aria-label': t('custom.groupBg.radius'),
++                onChange: (e) => setTone((prev) => ({ ...prev, radius: Number(e.target.value) })),
++              }),
++              E('span', { className: 'bw-range-value' }, tone.radius + 'px'),
++            ),
++            E('div', { className: 'bw-range-row' },
++              E('span', { className: 'bw-range-label' }, t('custom.groupActiveDepth')),
++              E('input', {
++                type: 'range',
++                className: 'bw-slider',
++                min: 0,
++                max: 60,
++                step: 1,
++                value: globalTone.activeAlpha,
++                'aria-label': t('custom.groupActiveDepth'),
++                onChange: (e) => {
++                  if (typeof onGlobalToneChange === 'function') {
++                    onGlobalToneChange({ ...globalRef.current, activeAlpha: Number(e.target.value), toneRevision: 1 })
++                  }
++                },
++              }),
++              E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
++            ),
++            E('div', { className: 'bw-field' },
++              t('custom.preview'),
++              E('div', {
++                className: 'bw-group-preview',
++                style: {
++                  background: previewColor || undefined,
++                  borderRadius: tone.radius + 'px',
++                },
++              },
++                E('span', { className: 'bw-preview-icon' }, iconOf('solid', true)),
++                E('span', null, t('custom.preview.sample')),
++              ),
++            ),
++          ) : null,
            E(AppearanceControls, {
              value: draft,
              // patch.icon must WIN: the trailing fallback only fills the
-@@ -3344,6 +3164,7 @@ window.__ModuleLoader__.load({
+@@ -3344,6 +3451,7 @@ window.__ModuleLoader__.load({
              // (issue #9: the old spelling made the icon grid a no-op).
              onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
              allowIcon,
@@ -389,7 +895,7 @@
              t,
            }),
          ),
-@@ -3385,8 +3206,7 @@ window.__ModuleLoader__.load({
+@@ -3385,8 +3493,7 @@ window.__ModuleLoader__.load({
          ? workspaceGroupModeOf(useStore(s => s.workspaceGroupMode), useStore(s => s.workspaceTitleSlash))
          : 'disk'
        // Default appearance: the base every row inherits unless it carries its
@@ -399,7 +905,7 @@
        const appearance = readAppearance(prefs.appearance)
        const setPref = (key, value) => {
          if (actions && typeof actions.setPref === 'function') actions.setPref(key, value)
-@@ -3580,6 +3400,7 @@ window.__ModuleLoader__.load({
+@@ -3580,6 +3687,7 @@ window.__ModuleLoader__.load({
              value: appearance,
              onChange: (patch) => setAppearance({ ...appearance, ...patch }),
              allowIcon: false,
@@ -407,7 +913,14 @@
              t,
            }),
            E('div', { style: { marginTop: 10 } },
-@@ -3960,7 +3781,18 @@ window.__ModuleLoader__.load({
+@@ -3954,13 +4062,24 @@ window.__ModuleLoader__.load({
+       const activeContextMenu = useActiveContextMenu(contextMenuFaceOf)
+ 
+       if (typeof useWorkspaces !== 'function' || typeof useSessions !== 'function') {
+-        console.error('[dsh-better-workspace] standard snapshot hooks missing; browser renders nothing')
++        console.error('[dsh-better-workspace-custom] standard snapshot hooks missing; browser renders nothing')
+         return null
+       }
        // useSessionAccess is a GLOBAL standard hook on rc.1. Shipped seat
        // occupants (row.action pin/archive) call it directly, so
        // an in-row reproduction hands it down exactly like the slot renderer.
@@ -427,7 +940,7 @@
  
        const storedItems = useWorkspaces(s => s.items)
        // Official rc.2 first-use naming (see withDisplayTitles): every surface
-@@ -4042,6 +3874,9 @@ window.__ModuleLoader__.load({
+@@ -4042,6 +4161,9 @@ window.__ModuleLoader__.load({
        // Auto color + icon for new items (v0.24.0). Default OFF: absent key =
        // off, so every existing snapshot keeps its behavior untouched.
        const autoStyle = prefsMap.autoStyle === true
@@ -437,7 +950,7 @@
        // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
        // stored `auto:N` token reads the live theme, but a read alone never
        // repaints — without this subscription the rows kept the light pool after
-@@ -4285,47 +4120,8 @@ window.__ModuleLoader__.load({
+@@ -4285,47 +4407,8 @@ window.__ModuleLoader__.load({
          }
        }, [list ? list.byId : null])
  
@@ -486,7 +999,7 @@
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4326,109 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4613,113 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -545,69 +1058,94 @@
 +        h = Math.round(h * 60)
 +        return h < 0 ? h + 360 : h
 +      }
-+      // 2026-11-25 calibration: persisted groupTone (20% saturation /
-+      // 15% lightness) rendered only 2-5 RGB above the dark rail, so group
-+      // boxes visually disappeared. Floor the effective values without
-+      // rewriting the user's persisted preferences.
-+      const GROUP_BOX_MIN_SATURATION = 32
-+      const GROUP_BOX_MIN_LIGHTNESS = 18
-+      const groupToneSaturation = (tone) => {
-+        const raw = Number(tone && tone.saturation)
-+        return Math.max(Number.isFinite(raw) ? raw : 20, GROUP_BOX_MIN_SATURATION)
++      // Group tone: one shared model for the box, the head ladder and the
++      // workspace hover wash. The entry only carries a hue plus (optionally)
++      // its own lightness / saturation / opacity; everything else comes from
++      // prefs.groupTone, so the global dials move every group at once.
++      const groupToneOf = (entry) => {
++        const tone = readGlobalTone(prefsMap.groupTone)
++        const rawTone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
++        const custom = entry && entry.bgTone === 'custom'
++        const headRaw = Number(rawTone.headOpacity)
++        return {
++          hue: groupHueOf(entry),
++          saturation: custom ? clampGroupTonePercent(entry.bgSaturation, tone.saturation) : tone.saturation,
++          lightness: custom ? clampGroupTonePercent(entry.bgLightness, tone.lightness) : tone.lightness,
++          opacity: custom ? clampGroupTonePercent(entry.bgOpacity, tone.opacity) : tone.opacity,
++          activeAlpha: tone.activeAlpha,
++          headOpacity: Number.isFinite(headRaw) ? Math.max(0, Math.min(100, headRaw)) : 30,
++        }
 +      }
 +      const groupBoxStyleOf = (key) => {
 +        const entry = styleEntry(key)
-+        if (!entry || !entry.bg || entry.bgOn === false) return null
-+        const alpha = Number(entry.bgOpacity)
-+        if (!Number.isFinite(alpha) || alpha <= 0) return null
++        if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
++        const t = groupToneOf(entry)
++        if (t.opacity <= 0) return null
++        const hue = t.hue === null ? 0 : t.hue
++        const hsl = (alpha) => 'hsl(' + hue + ' ' + t.saturation + '% ' + t.lightness + '% / ' + (alpha / 100) + ')'
 +        const radius = Number(entry.radius)
-+        const tone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
-+        const sat = groupToneSaturation(tone)
-+        const lit = Number(tone.lightness)
-+        const boxLit = Math.max((Number.isFinite(lit) ? lit : 15) - 2, GROUP_BOX_MIN_LIGHTNESS)
-+        const hue = hueOfColor(entry.bg)
-+        const color = hue === null
-+          ? 'color-mix(in srgb, ' + entry.bg + ' ' + Math.max(0, Math.min(100, alpha)) + '%, transparent)'
-+          : 'hsl(' + hue + ' ' + (Number.isFinite(sat) ? Math.max(0, Math.min(100, sat)) : 20) + '% '
-+            + Math.max(0, Math.min(100, boxLit)) + '% / '
-+            + (Math.max(0, Math.min(100, alpha)) / 100) + ')'
 +        return {
-+          backgroundColor: color,
++          '--bw-group-bg': hsl(t.opacity),
++          '--bw-group-bg-active': hsl(Math.min(100, t.opacity + t.activeAlpha)),
 +          borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
 +        }
 +      }
-+      // Stage B: the group header gets its own brightness ladder, mirroring the
-+      // old fork's headTone values. headLightness/headOpacity are persisted in
-+      // groupTone; the old fork rendered headLit 28 with 30% base, 34% hover,
-+      // 36% selected and 40% selected+hover.
++      // The header sits above the box fill: same hue, a lighter rung of the
++      // ladder (+10) and its own opacity ladder.
 +      const groupHeadStyleOf = (key) => {
 +        const entry = styleEntry(key)
-+        if (!entry || !entry.bg || entry.bgOn === false) return null
-+        const tone = prefsMap.groupTone && typeof prefsMap.groupTone === 'object' ? prefsMap.groupTone : {}
-+        const hue = hueOfColor(entry.bg)
-+        const sat = groupToneSaturation(tone)
-+        const headLitRaw = Number(tone.headLightness)
-+        const headLit = (Number.isFinite(headLitRaw) ? headLitRaw : 30) - 2
-+        const headOpacityRaw = Number(tone.headOpacity)
-+        const headOpacity = Number.isFinite(headOpacityRaw) ? headOpacityRaw : 30
-+        const pct = (v) => Math.max(0, Math.min(100, v))
-+        const headAt = (opacity) => hue === null
-+          ? 'color-mix(in srgb, ' + entry.bg + ' ' + pct(opacity) + '%, transparent)'
-+          : 'hsl(' + hue + ' ' + (Number.isFinite(sat) ? Math.max(0, Math.min(100, sat)) : 20) + '% '
-+            + Math.max(0, Math.min(100, headLit)) + '% / ' + (pct(opacity) / 100) + ')'
++        if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
++        const t = groupToneOf(entry)
++        const hue = t.hue === null ? 0 : t.hue
++        const lit = Math.max(0, Math.min(100, t.lightness + 10))
++        const headAt = (opacity) => 'hsl(' + hue + ' ' + t.saturation + '% ' + lit + '% / '
++          + (Math.max(0, Math.min(100, opacity)) / 100) + ')'
 +        return {
-+          '--bw-group-head-base': headAt(headOpacity),
-+          '--bw-group-head-hover': headAt(headOpacity + 4),
-+          '--bw-group-head-active': headAt(headOpacity + 6),
-+          '--bw-group-head-active-hover': headAt(headOpacity + 10),
++          '--bw-group-head-base': headAt(t.headOpacity),
++          '--bw-group-head-hover': headAt(t.headOpacity + 4),
++          '--bw-group-head-active': headAt(t.headOpacity + 6),
++          '--bw-group-head-active-hover': headAt(t.headOpacity + 10),
 +        }
++      }
++      // Hover fill for a workspace block follows the ENCLOSING group's tone.
++      // A green-accented workspace inside a red group used to paint a green
++      // wash over the red box; the block lives on that surface, so it must
++      // lighten the surface's own hue. Falls back to the workspace accent
++      // when the block is not inside a styled group.
++      const groupHoverTintOf = (key) => {
++        if (!groupBoxStyleOf(key)) return null
++        const entry = styleEntry(key)
++        const t = groupToneOf(entry)
++        const hue = t.hue === null ? 0 : t.hue
++        return 'hsl(' + hue + ' ' + t.saturation + '% ' + Math.min(100, t.lightness + 6) + '% / 12%)'
 +      }
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -6935,8 +6813,30 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +4982,7 @@ window.__ModuleLoader__.load({
+               setCtx(null)
+               return
+             } catch (error) {
+-              console.warn('[dsh-better-workspace] official context menu open failed; using local menu', error)
++              console.warn('[dsh-better-workspace-custom] official context menu open failed; using local menu', error)
+             }
+           }
+         }
+@@ -6884,7 +7053,7 @@ window.__ModuleLoader__.load({
+         })
+       }
+ 
+-      const renderWorkspaceEntry = (entry, depth, pulse) => {
++      const renderWorkspaceEntry = (entry, depth, pulse, groupTint) => {
+         const { workspace } = entry
+         if (!workspaceVisible(workspace)) return []
+         const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
+@@ -6933,10 +7102,32 @@ window.__ModuleLoader__.load({
+         // fact; the sessions still belong to this row. Search views are
+         // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
-           rows.push(...renderLevelRows(workspace.sub, depth + 1))
+-          rows.push(...renderLevelRows(workspace.sub, depth + 1))
++          rows.push(...renderLevelRows(workspace.sub, depth + 1, groupTint))
          }
 -        rows.push(...renderSessionTree(workspace, depth + 1))
 -        return rows
@@ -624,9 +1162,9 @@
 +          }, ...sessionRows))
 +        }
 +        const wsActive = wsHasCurrent(workspace)
-+        const wsHoverTint = wsColor
++        const wsHoverTint = groupTint || (wsColor
 +          ? 'color-mix(in srgb, ' + wsColor + ' 8%, transparent)'
-+          : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 7%, transparent)'
++          : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 7%, transparent)')
 +        return [E('div', {
 +          key: 'wsblock-' + workspace.workspaceId,
 +          className: cls('bw-ws-block', wsActive && 'bw-ws-active', wsHoverTint && 'bw-ws-hover-tint'),
@@ -638,7 +1176,31 @@
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6989,7 +6889,10 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7161,18 @@ window.__ModuleLoader__.load({
+       const currentWsPath = currentId
+         ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
+         : undefined
+-      const renderLevelRows = (level, depth) => {
++      const renderLevelRows = (level, depth, groupTint) => {
+         const rows = []
+         for (const item of levelSeqOf(level)) {
+           rows.push(...(item.kind === 'ws'
+-            ? renderWorkspaceEntry({ workspace: item.entry }, depth, wsPulseOf(item.entry))
+-            : renderPlainFolder(item.node, depth)))
++            ? renderWorkspaceEntry({ workspace: item.entry }, depth, wsPulseOf(item.entry), groupTint)
++            : renderPlainFolder(item.node, depth, groupTint)))
+         }
+         return rows
+       }
+ 
+-      const renderPlainFolder = (node, depth) => {
+-        if (node.kind === 'ws') return renderWorkspaceEntry({ workspace: node.workspace }, depth, wsPulseOf(node.workspace))
++      const renderPlainFolder = (node, depth, groupTint) => {
++        if (node.kind === 'ws') return renderWorkspaceEntry({ workspace: node.workspace }, depth, wsPulseOf(node.workspace), groupTint)
+         // Archived-only view: a group whose Workspaces all lost their archived
+         // Sessions is as empty as they are (see countVisibleAt).
+         if (archivedOnly && countVisibleAt(node) === 0) return []
+@@ -6989,7 +7180,10 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -650,7 +1212,7 @@
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +6902,25 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7193,28 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -665,12 +1227,17 @@
 -        })]
 +        })
 +        const children = []
++        // The nearest styled group owns the block hover fill; a plain folder
++        // (no bg) simply passes its own inherited tint down unchanged.
++        const childTint = groupHoverTintOf('folder:' + idPath) || groupTint
          if (expanded) {
            for (const item of levelSeqOf(node)) {
 -            rows.push(...(item.kind === 'ws'
+-              ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry))
+-              : renderPlainFolder(item.node, depth + 1)))
 +            children.push(...(item.kind === 'ws'
-               ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry))
-               : renderPlainFolder(item.node, depth + 1)))
++              ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry), childTint)
++              : renderPlainFolder(item.node, depth + 1, childTint)))
            }
          }
 -        return rows
@@ -681,7 +1248,19 @@
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7972,6 +7880,10 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8171,22 @@ window.__ModuleLoader__.load({
+           initial: customize
+             ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
+             : undefined,
++          // The raw entry (not appearanceOf) carries the group background keys
++          // that readAppearance intentionally drops.
++          toneEntry: customize ? styleEntry(customize.entryKey) : null,
++          // The shared dials live in prefs.groupTone: one value for every
++          // group that has not opted out with "自定义".
++          globalTone: readGlobalTone(prefsMap.groupTone),
++          onGlobalToneChange: (next) => {
++            if (actions && typeof actions.setPref === 'function') actions.setPref('groupTone', next)
++          },
            onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
            onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
            onClose: () => setCustomize(null),
@@ -692,13 +1271,643 @@
            t,
          }),
          E(ui.Modal, {
+@@ -8011,25 +8226,25 @@ window.__ModuleLoader__.load({
+       try {
+         localeTables = await require.async('./client.locales.js')
+       } catch (localeChunkError) {
+-        console.warn('[dsh-better-workspace] locale chunk failed to load', localeChunkError)
++        console.warn('[dsh-better-workspace-custom] locale chunk failed to load', localeChunkError)
+       }
+       try {
+         const styles = await require.async('./client.styles.js')
+         if (styles && typeof styles.CSS_TEXT === 'string') CSS_TEXT = styles.CSS_TEXT
+       } catch (styleChunkError) {
+-        console.warn('[dsh-better-workspace] style chunk failed to load', styleChunkError)
++        console.warn('[dsh-better-workspace-custom] style chunk failed to load', styleChunkError)
+       }
+ 
+       const slots = ctx.get('slots')
+       if (slots === undefined || typeof slots.register !== 'function') {
+-        console.error('[dsh-better-workspace] slots service unavailable; plugin idle')
++        console.error('[dsh-better-workspace-custom] slots service unavailable; plugin idle')
+         return
+       }
+       const sessions = ctx.get('sessions')
+       const workspaces = ctx.get('workspaces')
+       const uiWorkspace = ctx.get('uiWorkspace')
+       if (!sessions || !workspaces || !uiWorkspace) {
+-        console.error('[dsh-better-workspace] required services missing', {
++        console.error('[dsh-better-workspace-custom] required services missing', {
+           sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
+         })
+         return
+@@ -8125,7 +8340,7 @@ window.__ModuleLoader__.load({
+         }
+         if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
+       } catch (presetFaceError) {
+-        console.warn('[dsh-better-workspace] agent-preset face unavailable', presetFaceError)
++        console.warn('[dsh-better-workspace-custom] agent-preset face unavailable', presetFaceError)
+         presetFace = null
+       }
+       if (!presetFace && ctx && typeof ctx.inject === 'function') {
+@@ -8141,14 +8356,14 @@ window.__ModuleLoader__.load({
+               const agentPresets = fctx && fctx['remote.agentPresets']
+               if (presetFaceReady(agentPresets)) {
+                 presetFace = buildPresetFace(agentPresets)
+-                console.info('[dsh-better-workspace] agent-preset face ready (late arrival)')
++                console.info('[dsh-better-workspace-custom] agent-preset face ready (late arrival)')
+               }
+             } catch (lateError) {
+-              console.warn('[dsh-better-workspace] agent-preset late face failed', lateError)
++              console.warn('[dsh-better-workspace-custom] agent-preset late face failed', lateError)
+             }
+           })
+         } catch (injectError) {
+-          console.warn('[dsh-better-workspace] agent-preset soft inject failed', injectError)
++          console.warn('[dsh-better-workspace-custom] agent-preset soft inject failed', injectError)
+         }
+       }
+ 
+@@ -8260,10 +8475,10 @@ window.__ModuleLoader__.load({
+           ctx.effect(() => {
+             const disposers = []
+             try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
+-              console.warn('[dsh-better-workspace] session context menu registration failed', registerError)
++              console.warn('[dsh-better-workspace-custom] session context menu registration failed', registerError)
+             }
+             try { disposers.push(menus.register(workspaceExtras)) } catch (registerError) {
+-              console.warn('[dsh-better-workspace] workspace context menu registration failed', registerError)
++              console.warn('[dsh-better-workspace-custom] workspace context menu registration failed', registerError)
+             }
+             return () => {
+               for (const dispose of disposers) {
+@@ -8272,7 +8487,7 @@ window.__ModuleLoader__.load({
+             }
+           }, 'better-workspace: context menu contributions')
+         } catch (effectError) {
+-          console.warn('[dsh-better-workspace] context menu effect failed', effectError)
++          console.warn('[dsh-better-workspace-custom] context menu effect failed', effectError)
+         }
+       }
+       const adoptContextMenus = (candidate) => {
+@@ -8283,7 +8498,7 @@ window.__ModuleLoader__.load({
+         if (changed) notifyMenuFace()
+       }
+       try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
+-        console.warn('[dsh-better-workspace] context menu probe failed', contextMenuProbeError)
++        console.warn('[dsh-better-workspace-custom] context menu probe failed', contextMenuProbeError)
+       }
+       if (!contextMenus && ctx && typeof ctx.inject === 'function') {
+         // Late arrival: the shared menu service mounts after this bundle on
+@@ -8292,11 +8507,11 @@ window.__ModuleLoader__.load({
+         try {
+           ctx.inject(['contextMenus'], (fctx) => {
+             try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
+-              console.warn('[dsh-better-workspace] context menu late face failed', lateError)
++              console.warn('[dsh-better-workspace-custom] context menu late face failed', lateError)
+             }
+           })
+         } catch (injectError) {
+-          console.warn('[dsh-better-workspace] context menu soft inject failed', injectError)
++          console.warn('[dsh-better-workspace-custom] context menu soft inject failed', injectError)
+         }
+       }
+ 
+@@ -8305,7 +8520,7 @@ window.__ModuleLoader__.load({
+           try {
+             return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
+           } catch (localeError) {
+-            console.warn('[dsh-better-workspace] dictionary registration failed', localeError)
++            console.warn('[dsh-better-workspace-custom] dictionary registration failed', localeError)
+             return () => {}
+           }
+         }, 'better-workspace: dictionaries')
+@@ -8488,7 +8703,7 @@ window.__ModuleLoader__.load({
+         try {
+           return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
+         } catch (registerError) {
+-          console.warn('[dsh-better-workspace] register skipped for ' + slotKey, registerError)
++          console.warn('[dsh-better-workspace-custom] register skipped for ' + slotKey, registerError)
+           return undefined
+         }
+       }
+@@ -8565,12 +8780,12 @@ window.__ModuleLoader__.load({
+                 prefsScopeRef = forms.get('better-workspace')
+               }
+             } catch (error) {
+-              console.warn('[dsh-better-workspace] configForms acquisition failed', error)
++              console.warn('[dsh-better-workspace-custom] configForms acquisition failed', error)
+             }
+           })
+         }
+       } catch (error) {
+-        console.warn('[dsh-better-workspace] configForms wiring failed', error)
++        console.warn('[dsh-better-workspace-custom] configForms wiring failed', error)
+       }
+ 
+       // Third-party configuration lives on the Plugins panel's bundle page:
+@@ -8580,7 +8795,7 @@ window.__ModuleLoader__.load({
+         'plugins.bundle.config',
+         {
+           name: 'plugins.bundle.config',
+-          key: 'dsh-better-workspace',
++          key: 'dsh-better-workspace-custom',
+           locale: NS,
+           store: viewStore,
+           // Issue #13: the settings card reads/writes through our PRIVATE store
+@@ -8651,7 +8866,7 @@ window.__ModuleLoader__.load({
+     }
+ 
+     return {
+-      name: 'dsh-better-workspace',
++      name: 'dsh-better-workspace-custom',
+       // The list stays at the five services guaranteed on this host
+       // generation (a hard inject of anything optional pends this whole
+       // bundle forever). 'remote' + 'remote.agentPresets' are acquired SOFTLY
+diff --git a/src/client.locales.js b/src/client.locales.js
+index 4f2e80b..823538c 100644
+--- a/src/client.locales.js
++++ b/src/client.locales.js
+@@ -1,5 +1,5 @@
+ /**
+- * dsh-better-workspace — locale dictionaries (package-local client chunk).
++ * dsh-better-workspace-custom — locale dictionaries (package-local client chunk).
+  *
+  * Every shipped language table lives here so the entry file stays readable; apply() awaits this chunk once before registering the namespace.
+  *
+@@ -9,7 +9,7 @@
+  * match /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/.
+  */
+ window.__ModuleLoader__.load({
+-  id: 'dsh-better-workspace',
++  id: 'dsh-better-workspace-custom',
+   chunk: 'client.locales.js',
+   factory: () => {
+ 
+@@ -126,7 +126,19 @@ window.__ModuleLoader__.load({
+       'settings.appearance.hint': '没有单独自定义过的行使用这套外观;字体描边新安装默认关闭——干净主题下描边更像浮凸噪点,配背景图时再打开。字体颜色留空即跟随主题。',
+       'settings.appearance.reset': '恢复默认外观',
+       'custom.title': '自定义外观',
++ 'custom.colorIconRailOnly': '全局：颜色只作用于图标和包含线',
++ 'custom.colorIconRailOnly.hint': '开启后，自定义颜色只绘制图标和左侧包含线，文字保持主题默认颜色。',
+       'custom.color': '颜色',
++      'custom.groupBg': '分组背景',
++      'custom.groupBg.opacity': '背景透明度',
++      'custom.groupBg.radius': '圆角',
++      'custom.groupBg.hint': '给该分组的整块背景铺一层颜色；透明度与圆角只影响这个分组。',
++      'custom.groupHue': '色相',
++      'custom.groupFollow': '跟随全局明度 / 纯度 / 透明度',
++      'custom.groupFollow.hint': '开启时这个分组只用自己的色相，明暗与浓度跟随全局设置；关闭后可以单独调。',
++      'custom.groupLightness': '明度',
++      'custom.groupSaturation': '纯度',
++      'custom.groupActiveDepth': '背景选中行深浅（全局）',
+       'custom.glow': '发光',
+       'custom.preview': '实时预览',
+       'custom.preview.sample': '工作区示例',
+@@ -307,7 +319,19 @@ window.__ModuleLoader__.load({
+       'settings.appearance.hint': 'Rows that were never customized use this appearance; the outline ships off on fresh installs — on a clean theme it reads as embossed noise, so turn it on when a background image needs it. Leave the color empty to follow the theme.',
+       'settings.appearance.reset': 'Reset to default',
+       'custom.title': 'Customize',
++ 'custom.colorIconRailOnly': 'Global: color icons and rails only',
++ 'custom.colorIconRailOnly.hint': 'When on, custom colors paint only row icons and the left rail; labels keep the theme\'s default color.',
+       'custom.color': 'Color',
++      'custom.groupBg': 'Group background',
++      'custom.groupBg.opacity': 'Background opacity',
++      'custom.groupBg.radius': 'Radius',
++      'custom.groupBg.hint': 'Paints the group\'s whole block; opacity and radius apply to this group only.',
++      'custom.groupHue': 'Hue',
++      'custom.groupFollow': 'Follow global lightness / saturation / opacity',
++      'custom.groupFollow.hint': 'On: this group keeps its own hue while lightness and saturation follow the global dials; turn it off to tune this group alone.',
++      'custom.groupLightness': 'Lightness',
++      'custom.groupSaturation': 'Saturation',
++      'custom.groupActiveDepth': 'Active-row depth (global)',
+       'custom.glow': 'Glow',
+       'custom.preview': 'Live preview',
+       'custom.preview.sample': 'Workspace sample',
+@@ -496,7 +520,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'تستخدم الأسطر غير المخصصة هذا المظهر؛ حدّ النص مغلق افتراضياً في التثبيتات الجديدة — على السمة النظيفة يبدو كضجيج محفور، فعّله عندما تحتاج إلى صورة خلفية. اترك اللون فارغاً لاتباع السمة.',
+         'settings.appearance.reset': 'استعادة المظهر الافتراضي',
+         'custom.title': 'تخصيص المظهر',
++ 'custom.colorIconRailOnly': 'عام: الألوان للأيقونات والخطوط فقط',
++ 'custom.colorIconRailOnly.hint': 'عند التفعيل، تُلوّن الألوان المخصصة الأيقونات والخط الجانبي فقط، وتبقى النصوص بلون السمة الافتراضي.',
+         'custom.color': 'اللون',
++        'custom.groupBg': 'لون خلفية المجموعة',
++        'custom.groupBg.opacity': 'التعتيم',
++        'custom.groupBg.radius': 'الاستدارة',
++        'custom.groupBg.hint': 'يملأ خلفية المجموعة بالكامل؛ التعتيم والاستدارة لهذا المجموعة فقط.',
++        'custom.groupHue': 'تدرّج اللون',
++        'custom.groupFollow': 'اتّباع الإضاءة / التشبّع / التعتيم العام',
++        'custom.groupFollow.hint': 'عند التشغيل يحتفظ هذا المجموعة بتدرّجه الخاص، بينما تتبع الإضاءة والتشبّع الإعدادات العامة؛ أوقفه لضبط هذه المجموعة وحدها.',
++        'custom.groupLightness': 'الإضاءة',
++        'custom.groupSaturation': 'التشبّع',
++        'custom.groupActiveDepth': 'عمق الصف النشط (عام)',
+         'custom.glow': 'التوهج',
+         'custom.preview': 'معاينة مباشرة',
+         'custom.preview.sample': 'مساحة عمل نموذجية',
+@@ -677,7 +713,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Zeilen ohne eigene Anpassung nutzen dieses Aussehen; die Textkontur ist bei neuen Installationen standardmäßig aus – auf einem schlichten Thema wirkt sie wie geprägte Ränder, also einschalten, wenn ein Hintergrundbild sie braucht. Bleibt die Farbe leer, folgt sie dem Thema.',
+         'settings.appearance.reset': 'Standard wiederherstellen',
+         'custom.title': 'Aussehen anpassen',
++ 'custom.colorIconRailOnly': 'Global: Farbe nur für Symbole und Linien',
++ 'custom.colorIconRailOnly.hint': 'Wenn aktiv, färben eigene Farben nur Symbole und die linke Linie; Text behält die Standardfarbe des Themes.',
+         'custom.color': 'Farbe',
++        'custom.groupBg': 'Gruppenhintergrund',
++        'custom.groupBg.opacity': 'Deckkraft',
++        'custom.groupBg.radius': 'Eckenradius',
++        'custom.groupBg.hint': 'Färbt den gesamten Block der Gruppe ein; Deckkraft und Radius gelten nur für diese Gruppe.',
++        'custom.groupHue': 'Farbton',
++        'custom.groupFollow': 'Globaler Helligkeit / Sättigung / Deckkraft folgen',
++        'custom.groupFollow.hint': 'Aktiv: Diese Gruppe behält ihren Farbton, Helligkeit und Sättigung folgen den globalen Reglern; ausschalten, um sie einzeln einzustellen.',
++        'custom.groupLightness': 'Helligkeit',
++        'custom.groupSaturation': 'Sättigung',
++        'custom.groupActiveDepth': 'Tiefe der aktiven Zeile (global)',
+         'custom.glow': 'Leuchten',
+         'custom.preview': 'Live-Vorschau',
+         'custom.preview.sample': 'Beispiel-Arbeitsbereich',
+@@ -858,7 +906,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Les lignes sans personnalisation utilisent cette apparence; le contour du texte est désactivé par défaut sur les nouvelles installations — sur un thème épuré il fait plutôt bruit de relief, activez-le quand une image de fond le réclame. Laissez la couleur vide pour suivre le thème.',
+         'settings.appearance.reset': 'Rétablir l\'apparence par défaut',
+         'custom.title': 'Personnaliser l\'apparence',
++ 'custom.colorIconRailOnly': 'Global : couleur des icônes et lignes uniquement',
++ 'custom.colorIconRailOnly.hint': 'Activé, les couleurs personnalisées ne colorent que les icônes et la ligne de gauche ; le texte garde la couleur par défaut du thème.',
+         'custom.color': 'Couleur',
++        'custom.groupBg': 'Fond du groupe',
++        'custom.groupBg.opacity': 'Opacité',
++        'custom.groupBg.radius': 'Rayon',
++        'custom.groupBg.hint': 'Colore tout le bloc du groupe ; l\'opacité et le rayon ne concernent que ce groupe.',
++        'custom.groupHue': 'Teinte',
++        'custom.groupFollow': 'Suivre luminosité / saturation / opacité globales',
++        'custom.groupFollow.hint': 'Activé : le groupe garde sa teinte, la luminosité et la saturation suivent les réglages globaux ; désactivez pour régler ce groupe seul.',
++        'custom.groupLightness': 'Luminosité',
++        'custom.groupSaturation': 'Saturation',
++        'custom.groupActiveDepth': 'Profondeur de la ligne active (global)',
+         'custom.glow': 'Lueur',
+         'custom.preview': 'Aperçu en direct',
+         'custom.preview.sample': 'Exemple d\'espace de travail',
+@@ -1039,7 +1099,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'जिन पंक्तियों को अलग से अनुकूलित नहीं किया गया वे यह रूप इस्तेमाल करती हैं; पाठ की रूपरेखा नए इंस्टॉलेशन में डिफ़ॉल्ट रूप से बंद है — साफ़ थीम पर यह उभरा हुआ शोर जैसी लगती है, पृष्ठभूमि छवि की ज़रूरत होने पर इसे चालू करें। रंग खाली छोड़ने पर वह थीम का अनुसरण करता है।',
+         'settings.appearance.reset': 'डिफ़ॉल्ट रूप पर लौटें',
+         'custom.title': 'रूप अनुकूलित करें',
++ 'custom.colorIconRailOnly': 'वैश्विक: रंग केवल आइकन और रेखाओं पर',
++ 'custom.colorIconRailOnly.hint': 'चालू होने पर, कस्टम रंग केवल आइकन और बाईं रेखा को रंगते हैं; टेक्स्ट थीम का डिफ़ॉल्ट रंग रखता है।',
+         'custom.color': 'रंग',
++        'custom.groupBg': 'समूह पृष्ठभूमि',
++        'custom.groupBg.opacity': 'अपारदर्शिता',
++        'custom.groupBg.radius': 'कोना घुमाव',
++        'custom.groupBg.hint': 'पूरे समूह ब्लॉक को रंगता है; अपारदर्शिता और घुमाव केवल इस समूह पर लागू होते हैं।',
++        'custom.groupHue': 'रंग-कोण',
++        'custom.groupFollow': 'वैश्विक चमक / संतृप्ति / अपारदर्शिता का पालन',
++        'custom.groupFollow.hint': 'चालू होने पर समूह अपना रंग-कोण रखता है; चमक और संतृप्ति वैश्विक सेटिंग्स का पालन करती हैं। बंद करके इसे अलग से समायोजित करें।',
++        'custom.groupLightness': 'चमक',
++        'custom.groupSaturation': 'संतृप्ति',
++        'custom.groupActiveDepth': 'सक्रिय पंक्ति की गहराई (वैश्विक)',
+         'custom.glow': 'चमक',
+         'custom.preview': 'लाइव पूर्वावलोकन',
+         'custom.preview.sample': 'नमूना कार्यस्थान',
+@@ -1220,7 +1292,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Baris yang belum disesuaikan memakai tampilan ini; garis luar teks mati secara bawaan pada pemasangan baru — pada tema bersih terasa seperti derau timbul, nyalakan saat gambar latar membutuhkannya. Biarkan warna kosong agar mengikuti tema.',
+         'settings.appearance.reset': 'Kembalikan tampilan bawaan',
+         'custom.title': 'Sesuaikan tampilan',
++ 'custom.colorIconRailOnly': 'Global: warna hanya ikon dan garis',
++ 'custom.colorIconRailOnly.hint': 'Saat aktif, warna khusus hanya mewarnai ikon dan garis kiri; teks tetap memakai warna tema default.',
+         'custom.color': 'Warna',
++        'custom.groupBg': 'Latar grup',
++        'custom.groupBg.opacity': 'Opasitas',
++        'custom.groupBg.radius': 'Sudut lengkung',
++        'custom.groupBg.hint': 'Mewarnai seluruh blok grup; opasitas dan sudut hanya untuk grup ini.',
++        'custom.groupHue': 'Rona',
++        'custom.groupFollow': 'Ikuti kecerahan / saturasi / opasitas global',
++        'custom.groupFollow.hint': 'Saat aktif, grup memakai rona sendiri; kecerahan dan saturasi mengikuti pengaturan global. Matikan untuk mengatur grup ini sendiri.',
++        'custom.groupLightness': 'Kecerahan',
++        'custom.groupSaturation': 'Saturasi',
++        'custom.groupActiveDepth': 'Kedalaman baris aktif (global)',
+         'custom.glow': 'Pendar',
+         'custom.preview': 'Pratinjau langsung',
+         'custom.preview.sample': 'Contoh ruang kerja',
+@@ -1401,7 +1485,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Le righe mai personalizzate usano questo aspetto; il contorno del testo è disattivato per impostazione predefinita sulle nuove installazioni — su un tema pulito sembra rumore in rilievo, attivalo quando un\'immagine di sfondo lo richiede. Lascia il colore vuoto per seguire il tema.',
+         'settings.appearance.reset': 'Ripristina l\'aspetto predefinito',
+         'custom.title': 'Personalizza aspetto',
++ 'custom.colorIconRailOnly': 'Globale: colore solo icone e linee',
++ 'custom.colorIconRailOnly.hint': 'Se attivo, i colori personalizzati colorano solo le icone e la linea a sinistra; il testo mantiene il colore predefinito del tema.',
+         'custom.color': 'Colore',
++        'custom.groupBg': 'Sfondo del gruppo',
++        'custom.groupBg.opacity': 'Opacità',
++        'custom.groupBg.radius': 'Raggio',
++        'custom.groupBg.hint': 'Colora l\'intero blocco del gruppo; opacità e raggio valgono solo per questo gruppo.',
++        'custom.groupHue': 'Tonalità',
++        'custom.groupFollow': 'Segui luminosità / saturazione / opacità globali',
++        'custom.groupFollow.hint': 'Attivo: il gruppo mantiene la propria tonalità, luminosità e saturazione seguono i controlli globali; disattiva per regolare solo questo gruppo.',
++        'custom.groupLightness': 'Luminosità',
++        'custom.groupSaturation': 'Saturazione',
++        'custom.groupActiveDepth': 'Profondità riga attiva (global)',
+         'custom.glow': 'Bagliore',
+         'custom.preview': 'Anteprima dal vivo',
+         'custom.preview.sample': 'Area di lavoro di esempio',
+@@ -1582,7 +1678,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': '個別にカスタマイズしていない行に適用される外観です;文字の縁取りは新規インストールでは既定でオフです——クリーンなテーマでは浮き彫りのノイズに見えるため、背景画像が必要なときにオンにしてください。色を空にするとテーマに従います。',
+         'settings.appearance.reset': '既定の外観に戻す',
+         'custom.title': '外観をカスタマイズ',
++ 'custom.colorIconRailOnly': 'グローバル：色をアイコンとラインのみに',
++ 'custom.colorIconRailOnly.hint': 'オンの場合、カスタム色はアイコンと左側のラインだけに適用され、テキストはテーマの既定色のままです。',
+         'custom.color': '色',
++        'custom.groupBg': 'グループ背景',
++        'custom.groupBg.opacity': '不透明度',
++        'custom.groupBg.radius': '角丸',
++        'custom.groupBg.hint': 'グループのブロック全体を塗ります。不透明度と角丸はこのグループだけに適用されます。',
++        'custom.groupHue': '色相',
++        'custom.groupFollow': 'グローバルの明度 / 彩度 / 不透明度に従う',
++        'custom.groupFollow.hint': 'オンのとき、このグループは色相のみ保持し、明度と彩度はグローバル設定に従います。オフにすると個別に調整できます。',
++        'custom.groupLightness': '明度',
++        'custom.groupSaturation': '彩度',
++        'custom.groupActiveDepth': '選択行の濃さ（グローバル）',
+         'custom.glow': 'グロー',
+         'custom.preview': 'ライブプレビュー',
+         'custom.preview.sample': 'ワークスペースの例',
+@@ -1763,7 +1871,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': '따로 지정하지 않은 행에 적용되는 모양입니다; 글자 외곽선은 새 설치에서 기본으로 꺼져 있습니다——깔끔한 테마에서는 엠보싱 잡음처럼 보이므로 배경 이미지가 필요할 때 켜세요. 색을 비우면 테마를 따릅니다.',
+         'settings.appearance.reset': '기본 모양으로 되돌리기',
+         'custom.title': '모양 사용자 지정',
++ 'custom.colorIconRailOnly': '전역: 색상을 아이콘과 선에만',
++ 'custom.colorIconRailOnly.hint': '켜면 사용자 지정 색상이 아이콘과 왼쪽 선에만 적용되고 텍스트는 테마 기본 색상을 유지합니다.',
+         'custom.color': '색',
++        'custom.groupBg': '그룹 배경',
++        'custom.groupBg.opacity': '불투명도',
++        'custom.groupBg.radius': '모서리 반경',
++        'custom.groupBg.hint': '그룹 블록 전체를 칠합니다. 불투명도와 반경은 이 그룹에만 적용됩니다.',
++        'custom.groupHue': '색상',
++        'custom.groupFollow': '전역 밝기 / 채도 / 불투명도 따르기',
++        'custom.groupFollow.hint': '켜면 이 그룹은 고유 색상을 유지하고 밝기와 채도는 전역 설정을 따릅니다. 끄면 이 그룹만 따로 조정할 수 있습니다.',
++        'custom.groupLightness': '밝기',
++        'custom.groupSaturation': '채도',
++        'custom.groupActiveDepth': '선택 행 깊이(전역)',
+         'custom.glow': '글로우',
+         'custom.preview': '실시간 미리보기',
+         'custom.preview.sample': '워크스페이스 예시',
+@@ -1944,7 +2064,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Regels zonder eigen aanpassing gebruiken dit uiterlijk; de tekstomtrek staat bij nieuwe installaties standaard uit — op een strak thema oogt het als reliërruis, zet het aan zodra een achtergrondafbeelding het nodig heeft. Laat de kleur leeg om het thema te volgen.',
+         'settings.appearance.reset': 'Standaarduiterlijk herstellen',
+         'custom.title': 'Uiterlijk aanpassen',
++ 'custom.colorIconRailOnly': 'Globaal: kleur alleen voor pictogrammen en lijnen',
++ 'custom.colorIconRailOnly.hint': 'Aan: aangepaste kleuren kleuren alleen pictogrammen en de linker lijn; tekst houdt de standaardkleur van het thema.',
+         'custom.color': 'Kleur',
++        'custom.groupBg': 'Groepsachtergrond',
++        'custom.groupBg.opacity': 'Dekking',
++        'custom.groupBg.radius': 'Hoekradius',
++        'custom.groupBg.hint': 'Kleurt het hele blok van de groep; dekking en radius gelden alleen voor deze groep.',
++        'custom.groupHue': 'Tint',
++        'custom.groupFollow': 'Volg globale helderheid / verzadiging / dekking',
++        'custom.groupFollow.hint': 'Aan: de groep houdt zijn eigen tint, helderheid en verzadiging volgen de globale regelaars; uit om deze groep apart in te stellen.',
++        'custom.groupLightness': 'Helderheid',
++        'custom.groupSaturation': 'Verzadiging',
++        'custom.groupActiveDepth': 'Diepte actieve rij (globaal)',
+         'custom.glow': 'Gloed',
+         'custom.preview': 'Live voorbeeld',
+         'custom.preview.sample': 'Voorbeeldwerkruimte',
+@@ -2125,7 +2257,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Wiersze bez własnych ustawień używają tego wyglądu; obrys tekstu jest domyślnie wyłączony w nowych instalacjach — na czystym motywie wygląda jak wytłoczony szum, włącz go, gdy potrzebuje go obraz tła. Puste pole koloru oznacza podążanie za motywem.',
+         'settings.appearance.reset': 'Przywróć domyślny wygląd',
+         'custom.title': 'Dostosuj wygląd',
++ 'custom.colorIconRailOnly': 'Globalnie: kolor tylko ikon i linii',
++ 'custom.colorIconRailOnly.hint': 'Po włączeniu własne kolory dotyczą tylko ikon i lewej linii; tekst zachowuje domyślny kolor motywu.',
+         'custom.color': 'Kolor',
++        'custom.groupBg': 'Tło grupy',
++        'custom.groupBg.opacity': 'Krycie',
++        'custom.groupBg.radius': 'Promień',
++        'custom.groupBg.hint': 'Barwi cały blok grupy; krycie i promień dotyczą tylko tej grupy.',
++        'custom.groupHue': 'Odcień',
++        'custom.groupFollow': 'Śledź globalną jasność / nasycenie / krycie',
++        'custom.groupFollow.hint': 'Włączone: grupa zachowuje odcień, a jasność i nasycenie podążają za ustawieniami globalnymi; wyłącz, aby ustawić ją osobno.',
++        'custom.groupLightness': 'Jasność',
++        'custom.groupSaturation': 'Nasycenie',
++        'custom.groupActiveDepth': 'Głębia aktywnego wiersza (globalna)',
+         'custom.glow': 'Poświata',
+         'custom.preview': 'Podgląd na żywo',
+         'custom.preview.sample': 'Przykładowy obszar roboczy',
+@@ -2306,7 +2450,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Linhas sem personalização usam esta aparência; o contorno do texto vem desativado por padrão nas novas instalações — num tema limpo parece ruído em relevo, ative-o quando uma imagem de fundo precisar dele. Deixe a cor vazia para seguir o tema.',
+         'settings.appearance.reset': 'Restaurar aparência padrão',
+         'custom.title': 'Personalizar aparência',
++ 'custom.colorIconRailOnly': 'Global: cor apenas em ícones e linhas',
++ 'custom.colorIconRailOnly.hint': 'Ativado, as cores personalizadas pintam apenas os ícones e a linha à esquerda; o texto mantém a cor padrão do tema.',
+         'custom.color': 'Cor',
++        'custom.groupBg': 'Fundo do grupo',
++        'custom.groupBg.opacity': 'Opacidade',
++        'custom.groupBg.radius': 'Raio',
++        'custom.groupBg.hint': 'Pinta o bloco inteiro do grupo; opacidade e raio valem só para este grupo.',
++        'custom.groupHue': 'Matiz',
++        'custom.groupFollow': 'Seguir luminosidade / saturação / opacidade globais',
++        'custom.groupFollow.hint': 'Ativo: o grupo mantém o matiz, enquanto luminosidade e saturação seguem os controles globais; desative para ajustar só este grupo.',
++        'custom.groupLightness': 'Luminosidade',
++        'custom.groupSaturation': 'Saturação',
++        'custom.groupActiveDepth': 'Profundidade da linha ativa (global)',
+         'custom.glow': 'Brilho',
+         'custom.preview': 'Prévia ao vivo',
+         'custom.preview.sample': 'Espaço de trabalho de exemplo',
+@@ -2487,7 +2643,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Строки без своей настройки используют это оформление; обводка текста по умолчанию выключена в новых установках — на чистой теме она выглядит как тиснёный шум, включайте её, когда нужно фоновое изображение. Пустой цвет означает следование теме.',
+         'settings.appearance.reset': 'Вернуть оформление по умолчанию',
+         'custom.title': 'Настроить оформление',
++ 'custom.colorIconRailOnly': 'Глобально: цвет только для значков и линий',
++ 'custom.colorIconRailOnly.hint': 'Если включено, пользовательские цвета применяются только к значкам и левой линии; текст сохраняет цвет темы по умолчанию.',
+         'custom.color': 'Цвет',
++        'custom.groupBg': 'Фон группы',
++        'custom.groupBg.opacity': 'Непрозрачность',
++        'custom.groupBg.radius': 'Скругление',
++        'custom.groupBg.hint': 'Заливает весь блок группы; непрозрачность и скругление действуют только на эту группу.',
++        'custom.groupHue': 'Оттенок',
++        'custom.groupFollow': 'Следовать глобальной яркости / насыщенности / непрозрачности',
++        'custom.groupFollow.hint': 'Вкл.: группа сохраняет свой оттенок, а яркость и насыщенность берутся из глобальных настроек; выключите, чтобы настроить её отдельно.',
++        'custom.groupLightness': 'Яркость',
++        'custom.groupSaturation': 'Насыщенность',
++        'custom.groupActiveDepth': 'Глубина активной строки (глобально)',
+         'custom.glow': 'Свечение',
+         'custom.preview': 'Живой предпросмотр',
+         'custom.preview.sample': 'Пример рабочей области',
+@@ -2668,7 +2836,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Rader utan egen anpassning använder detta utseende; textkonturen är av som standard vid nya installationer — på ett rent tema ser den ut som präglad brus, slå på den när en bakgrundsbild behöver den. Lämna färgen tom för att följa temat.',
+         'settings.appearance.reset': 'Återställ standardutseende',
+         'custom.title': 'Anpassa utseende',
++ 'custom.colorIconRailOnly': 'Globalt: färg endast för ikoner och linjer',
++ 'custom.colorIconRailOnly.hint': 'På: anpassade färger målar bara ikoner och den vänstra linjen; texten behåller temats standardfärg.',
+         'custom.color': 'Färg',
++        'custom.groupBg': 'Gruppbakgrund',
++        'custom.groupBg.opacity': 'Opacitet',
++        'custom.groupBg.radius': 'Hörnradie',
++        'custom.groupBg.hint': 'Färgar hela gruppblocket; opacitet och radie gäller bara den här gruppen.',
++        'custom.groupHue': 'Nyans',
++        'custom.groupFollow': 'Följ global ljushet / mättnad / opacitet',
++        'custom.groupFollow.hint': 'På: gruppen behåller sin nyans, medan ljushet och mättnad följer de globala reglagen; stäng av för att ställa in den separat.',
++        'custom.groupLightness': 'Ljushet',
++        'custom.groupSaturation': 'Mättnad',
++        'custom.groupActiveDepth': 'Djup för aktiv rad (global)',
+         'custom.glow': 'Glöd',
+         'custom.preview': 'Liveförhandsvisning',
+         'custom.preview.sample': 'Exempelarbetsyta',
+@@ -2849,7 +3029,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'แถวที่ยังไม่ได้กำหนดเองจะใช้รูปลักษณ์นี้ เส้นขอบตัวอักษรปิดไว้เป็นค่าเริ่มต้นสำหรับการติดตั้งใหม่ — บนธีมสะอาดมันดูเหมือนจุดนูน จึงเปิดเมื่อภาพพื้นหลังต้องการ เว้นสีว่างไว้เพื่อตามธีม',
+         'settings.appearance.reset': 'คืนค่ารูปลักษณ์เริ่มต้น',
+         'custom.title': 'ปรับแต่งรูปลักษณ์',
++ 'custom.colorIconRailOnly': 'ทั้งระบบ: สีเฉพาะไอคอนและเส้น',
++ 'custom.colorIconRailOnly.hint': 'เมื่อเปิด สีที่กำหนดเองจะใช้กับไอคอนและเส้นด้านซ้ายเท่านั้น ข้อความยังใช้สีเริ่มต้นของธีม',
+         'custom.color': 'สี',
++        'custom.groupBg': 'พื้นหลังกลุ่ม',
++        'custom.groupBg.opacity': 'ความทึบ',
++        'custom.groupBg.radius': 'มุมโค้ง',
++        'custom.groupBg.hint': 'ระบายสีทั้งบล็อกของกลุ่ม; ความทึบและมุมโค้งมีผลกับกลุ่มนี้เท่านั้น',
++        'custom.groupHue': 'เฉดสี',
++        'custom.groupFollow': 'ตามความสว่าง / ความอิ่มตัว / ความทึบส่วนกลาง',
++        'custom.groupFollow.hint': 'เมื่อเปิด กลุ่มจะใช้เฉดสีของตัวเอง โดยความสว่างและความอิ่มตัวตามการตั้งค่าส่วนกลาง ปิดเพื่อปรับเฉพาะกลุ่มนี้',
++        'custom.groupLightness': 'ความสว่าง',
++        'custom.groupSaturation': 'ความอิ่มตัว',
++        'custom.groupActiveDepth': 'ความเข้มของแถวที่เลือก (ส่วนกลาง)',
+         'custom.glow': 'การเรืองแสง',
+         'custom.preview': 'ตัวอย่างสด',
+         'custom.preview.sample': 'ตัวอย่างพื้นที่ทำงาน',
+@@ -3030,7 +3222,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Özel olarak uyarlanmamış satırlar bu görünümü kullanır; metin konturu yeni kurulumlarda varsayılan olarak kapalıdır — sade bir temada kabartma gürültüsü gibi durur, arka plan görseli gerektirdiğinde açın. Rengi boş bırakırsanız temayı izler.',
+         'settings.appearance.reset': 'Varsayılan görünüme dön',
+         'custom.title': 'Görünümü özelleştir',
++ 'custom.colorIconRailOnly': 'Genel: renk yalnızca simgeler ve çizgiler için',
++ 'custom.colorIconRailOnly.hint': 'Açıkken özel renkler yalnızca simgeleri ve soldaki çizgiyi boyar; metin temanın varsayılan rengini korur.',
+         'custom.color': 'Renk',
++        'custom.groupBg': 'Grup arka planı',
++        'custom.groupBg.opacity': 'Opaklık',
++        'custom.groupBg.radius': 'Köşe yarıçapı',
++        'custom.groupBg.hint': 'Grubun tüm bloğunu boyar; opaklık ve yarıçap yalnızca bu grubu etkiler.',
++        'custom.groupHue': 'Ton',
++        'custom.groupFollow': 'Genel parlaklık / doygunluk / opaklık izle',
++        'custom.groupFollow.hint': 'Açıkken grup kendi tonunu korur; parlaklık ve doygunluk genel ayarları izler. Kapatarak yalnızca bu grubu ayarlayın.',
++        'custom.groupLightness': 'Parlaklık',
++        'custom.groupSaturation': 'Doygunluk',
++        'custom.groupActiveDepth': 'Etkin satır derinliği (genel)',
+         'custom.glow': 'Işıma',
+         'custom.preview': 'Canlı önizleme',
+         'custom.preview.sample': 'Örnek çalışma alanı',
+@@ -3211,7 +3415,19 @@ window.__ModuleLoader__.load({
+         'settings.appearance.hint': 'Những hàng chưa tùy chỉnh riêng dùng giao diện này; viền chữ mặc định tắt trên bản cài mới — trên chủ đề sạch nó giống chấm nổi, hãy bật khi ảnh nền cần. Để trống màu để theo chủ đề.',
+         'settings.appearance.reset': 'Khôi phục giao diện mặc định',
+         'custom.title': 'Tùy chỉnh giao diện',
++ 'custom.colorIconRailOnly': 'Toàn cục: chỉ tô màu biểu tượng và đường',
++ 'custom.colorIconRailOnly.hint': 'Khi bật, màu tùy chỉnh chỉ tô biểu tượng và đường bên trái; chữ giữ màu mặc định của giao diện.',
+         'custom.color': 'Màu',
++        'custom.groupBg': 'Nền nhóm',
++        'custom.groupBg.opacity': 'Độ mờ đục',
++        'custom.groupBg.radius': 'Bo góc',
++        'custom.groupBg.hint': 'Tô toàn bộ khối của nhóm; độ mờ và bo góc chỉ áp dụng cho nhóm này.',
++        'custom.groupHue': 'Sắc độ',
++        'custom.groupFollow': 'Theo độ sáng / độ bão hòa / độ mờ chung',
++        'custom.groupFollow.hint': 'Khi bật, nhóm giữ sắc độ riêng; độ sáng và độ bão hòa theo cài đặt chung. Tắt để chỉnh riêng nhóm này.',
++        'custom.groupLightness': 'Độ sáng',
++        'custom.groupSaturation': 'Độ bão hòa',
++        'custom.groupActiveDepth': 'Độ đậm hàng đang chọn (chung)',
+         'custom.glow': 'Phát sáng',
+         'custom.preview': 'Xem trước trực tiếp',
+         'custom.preview.sample': 'Không gian làm việc mẫu',
+@@ -3280,6 +3496,8 @@ window.__ModuleLoader__.load({
+       },
+       /* locale: zh-HK */
+       'zh-HK': {
++        'custom.colorIconRailOnly': '全域：顏色只用於圖示和包含線',
++        'custom.colorIconRailOnly.hint': '開啟後，自訂顏色只套用於圖示和左側包含線，文字保持主題預設顏色。',
+         'title': '工作區',
+         'search.placeholder': '搵工作區或者對話',
+         'add': '新增工作區',
+@@ -3393,6 +3611,16 @@ window.__ModuleLoader__.load({
+         'settings.appearance.reset': '還原預設外觀',
+         'custom.title': '自訂外觀',
+         'custom.color': '顏色',
++        'custom.groupBg': '分組背景',
++        'custom.groupBg.opacity': '背景透明度',
++        'custom.groupBg.radius': '圓角',
++        'custom.groupBg.hint': '為整個分組區塊鋪一層顏色；透明度與圓角只影響這個分組。',
++        'custom.groupHue': '色相',
++        'custom.groupFollow': '跟隨全域明度 / 純度 / 透明度',
++        'custom.groupFollow.hint': '開啟時這個分組只用自己的色相，明暗與濃度跟隨全域設定；關閉後可單獨調。',
++        'custom.groupLightness': '明度',
++        'custom.groupSaturation': '純度',
++        'custom.groupActiveDepth': '背景選取行深淺（全域）',
+         'custom.glow': '發光',
+         'custom.preview': '即時預覽',
+         'custom.preview.sample': '工作區示例',
+@@ -3461,6 +3689,8 @@ window.__ModuleLoader__.load({
+       },
+       /* locale: zh-MO */
+       'zh-MO': {
++        'custom.colorIconRailOnly': '全域：顏色只用於圖示和包含線',
++        'custom.colorIconRailOnly.hint': '開啟後，自訂顏色只套用於圖示和左側包含線，文字保持主題預設顏色。',
+         'title': '工作區',
+         'search.placeholder': '搵工作區或者對話',
+         'add': '新增工作區',
+@@ -3574,6 +3804,16 @@ window.__ModuleLoader__.load({
+         'settings.appearance.reset': '還原預設外觀',
+         'custom.title': '自訂外觀',
+         'custom.color': '顏色',
++        'custom.groupBg': '分組背景',
++        'custom.groupBg.opacity': '背景透明度',
++        'custom.groupBg.radius': '圓角',
++        'custom.groupBg.hint': '為整個分組區塊鋪一層顏色；透明度與圓角只影響這個分組。',
++        'custom.groupHue': '色相',
++        'custom.groupFollow': '跟隨全域明度 / 純度 / 透明度',
++        'custom.groupFollow.hint': '開啟時這個分組只用自己的色相，明暗與濃度跟隨全域設定；關閉後可單獨調。',
++        'custom.groupLightness': '明度',
++        'custom.groupSaturation': '純度',
++        'custom.groupActiveDepth': '背景選取行深淺（全域）',
+         'custom.glow': '發光',
+         'custom.preview': '即時預覽',
+         'custom.preview.sample': '工作區示例',
+@@ -3642,6 +3882,8 @@ window.__ModuleLoader__.load({
+       },
+       /* locale: zh-TW */
+       'zh-TW': {
++        'custom.colorIconRailOnly': '全域：顏色只用於圖示和包含線',
++        'custom.colorIconRailOnly.hint': '開啟後，自訂顏色只套用於圖示和左側包含線，文字保持主題預設顏色。',
+         'title': '工作區',
+         'search.placeholder': '搜尋工作區或工作階段',
+         'add': '新增工作區',
+@@ -3755,6 +3997,16 @@ window.__ModuleLoader__.load({
+         'settings.appearance.reset': '還原預設外觀',
+         'custom.title': '自訂外觀',
+         'custom.color': '顏色',
++        'custom.groupBg': '分組背景',
++        'custom.groupBg.opacity': '背景透明度',
++        'custom.groupBg.radius': '圓角',
++        'custom.groupBg.hint': '為整個分組區塊鋪一層顏色；透明度與圓角只影響這個分組。',
++        'custom.groupHue': '色相',
++        'custom.groupFollow': '跟隨全域明度 / 純度 / 透明度',
++        'custom.groupFollow.hint': '開啟時這個分組只用自己的色相，明暗與濃度跟隨全域設定；關閉後可單獨調。',
++        'custom.groupLightness': '明度',
++        'custom.groupSaturation': '純度',
++        'custom.groupActiveDepth': '背景選取行深淺（全域）',
+         'custom.glow': '發光',
+         'custom.preview': '即時預覽',
+         'custom.preview.sample': '工作區範例',
+diff --git a/src/client.styles.js b/src/client.styles.js
+index 21b7b2c..6490744 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
-@@ -50,6 +50,22 @@ window.__ModuleLoader__.load({
+@@ -1,5 +1,5 @@
+ /**
+- * dsh-better-workspace — panel stylesheet (package-local client chunk).
++ * dsh-better-workspace-custom — panel stylesheet (package-local client chunk).
+  *
+  * The plugin stylesheet lives here; apply() awaits this chunk once and StyleNode renders whatever CSS_TEXT it published.
+  *
+@@ -9,7 +9,7 @@
+  * match /^client\.[A-Za-z0-9][A-Za-z0-9._-]*\.js$/.
+  */
+ window.__ModuleLoader__.load({
+-  id: 'dsh-better-workspace',
++  id: 'dsh-better-workspace-custom',
+   chunk: 'client.styles.js',
+   factory: () => {
+     const CSS_TEXT = [
+@@ -50,6 +50,23 @@ window.__ModuleLoader__.load({
        '.bw-rows-exits{position:fixed;inset:0;contain:strict;overflow:clip;pointer-events:none}',
        '.bw-tree[data-bw-density="compact"]{--bw-row-h:28px;--bw-session-h:26px}',
        '.bw-tree[data-bw-density="roomy"]{--bw-row-h:40px;--bw-session-h:38px}',
-+      '.bw-group-box{box-sizing:border-box;margin:2px 0;padding:0 2px 2px 0;border-radius:8px}',
++      '.bw-group-box{box-sizing:border-box;margin:2px 0;padding:0 2px 2px 0;border-radius:8px;background-color:var(--bw-group-bg,transparent)}',
++      '.bw-group-box[data-group-active="1"]{background-color:var(--bw-group-bg-active,var(--bw-group-bg,transparent))}',
 +      '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px}',
 +      '.bw-ws-block.bw-ws-hover-tint{transition:background-color .16s ease}',
 +      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover{background-color:var(--bw-ws-hover-tint)!important}',
@@ -717,7 +1926,7 @@
        '.bw-row{display:flex;align-items:center;gap:6px;height:var(--bw-row-h,34px);padding:0 8px;padding-inline-start:calc(8px + var(--bw-indent,0px));border-radius:var(--dsw-radius-md,8px);cursor:pointer;user-select:none;font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);position:relative;transition:height .15s ease-out,padding .15s ease-out}',
        '.bw-drop-before::before{content:"";position:absolute;z-index:1;left:0;right:4px;top:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
        '.bw-drop-after::after{content:"";position:absolute;z-index:1;left:0;right:4px;bottom:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
-@@ -130,7 +146,7 @@ window.__ModuleLoader__.load({
+@@ -130,7 +147,7 @@ window.__ModuleLoader__.load({
        '.bw-row-current{background:color-mix(in srgb,#000 18%,transparent)}',
        'body:not([data-ds-dark-theme]) .bw-row-current{background:color-mix(in srgb,#fff 20%,transparent)}',
        '',
@@ -726,7 +1935,7 @@
        '.bw-chevron{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-caption,#adb2b8)}',
        '.bw-chevron-open .bw-arrow{transform:rotate(90deg)}',
        '.bw-container-row .bw-chevron{display:none}',
-@@ -138,7 +154,7 @@ window.__ModuleLoader__.load({
+@@ -138,7 +155,7 @@ window.__ModuleLoader__.load({
        '.bw-container-row:hover .bw-folder-cell,.bw-container-row.menu-open .bw-folder-cell{display:none}',
        '.bw-arrow{flex:none;display:inline-flex;transition:transform 150ms var(--ds-ease-in-out,ease-in-out)}',
        '@media (prefers-reduced-motion:reduce){.bw-arrow{transition:none}}',
@@ -735,7 +1944,7 @@
        // Hero picker rows (v0.22.0): hierarchy rides the row itself — an
        // indentation gutter, a folder chevron or workspace glyph, and the
        // trailing check. The row mirrors the primitives menu cell (same hover
-@@ -168,10 +184,7 @@ window.__ModuleLoader__.load({
+@@ -168,10 +185,7 @@ window.__ModuleLoader__.load({
        '.bw-row-count{flex:none;display:none;font-size:12px;color:var(--dsw-alias-label-quaternary,#8a8a8a)}',
        '.bw-tree[data-bw-count] .bw-row-count{display:inline}',
        '.bw-row-time{flex:none;font-size:10px;line-height:16px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
@@ -747,7 +1956,7 @@
        '.bw-row-trailing{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
        '.bw-row-actions{flex:none;display:none;align-items:center;gap:15px}',
        '.bw-row:hover .bw-row-actions,.bw-row.menu-open .bw-row-actions{display:flex}',
-@@ -181,6 +194,8 @@ window.__ModuleLoader__.load({
+@@ -181,6 +195,8 @@ window.__ModuleLoader__.load({
        '.bw-overflow-row{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#9a9a9a);font-size:12px;cursor:pointer;padding:4px 6px;font-family:inherit}',
        '.bw-overflow-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
        '.bw-dot{flex:none;width:6px;height:6px;border-radius:50%;background:transparent}',
@@ -756,15 +1965,26 @@
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-@@ -204,7 +219,6 @@ window.__ModuleLoader__.load({
+@@ -204,9 +220,17 @@ window.__ModuleLoader__.load({
        '.bw-toast-close{flex:none;width:20px;height:20px;border:none;background:transparent;color:inherit;border-radius:var(--dsw-radius-xs,4px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.75}',
        '.bw-toast-close:hover{opacity:1;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.15))}',
        '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
 -      '.bw-swatch-wide{width:auto;min-width:38px;padding:0 8px;font-size:11px;color:var(--dsw-alias-label-secondary,#b8b8b8)}',
        '.bw-swatch-active{outline:2px solid var(--dsw-alias-brand-primary,#5b8def);outline-offset:1px}',
        '.bw-color-input{width:36px;height:26px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));border-radius:6px;background:transparent;cursor:pointer;padding:0}',
++      '.bw-group-tone{display:flex;flex-direction:column;gap:8px;padding:10px 0 2px;border-top:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.18))}',
++      '.bw-range-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dsw-alias-label-secondary,#b8b8b8)}',
++      '.bw-range-label{flex:none;min-width:52px}',
++      '.bw-slider{flex:1;accent-color:var(--dsw-alias-brand-primary,#5b8def);height:22px}',
++      '.bw-hue-slider{-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:linear-gradient(90deg,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%)}',
++      '.bw-hue-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--dsw-alias-border-l2,rgba(0,0,0,.35));box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}',
++      '.bw-hue-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--dsw-alias-border-l2,rgba(0,0,0,.35));cursor:pointer}',
++      '.bw-range-value{flex:none;min-width:40px;text-align:right;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
++      '.bw-group-preview{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));border-radius:8px;font-size:12px;color:var(--dsw-alias-label-secondary,#b8b8b8)}',
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
-@@ -287,11 +301,8 @@ window.__ModuleLoader__.load({
+       '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
+       '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
+@@ -287,11 +311,8 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',
@@ -777,280 +1997,3 @@
        '.bw-preview-icon svg{width:18px;height:18px}',
        '.bw-preview-label{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;padding:3px;margin:-3px}',
        '.bw-pulse{animation:bw-breathe 1.8s ease-in-out infinite}',
---- a/src/client.locales.js
-+++ b/src/client.locales.js
-@@ -126,6 +126,8 @@ window.__ModuleLoader__.load({
-       'settings.appearance.hint': '没有单独自定义过的行使用这套外观;字体描边新安装默认关闭——干净主题下描边更像浮凸噪点,配背景图时再打开。字体颜色留空即跟随主题。',
-       'settings.appearance.reset': '恢复默认外观',
-       'custom.title': '自定义外观',
-+ 'custom.colorIconRailOnly': '全局：颜色只作用于图标和包含线',
-+ 'custom.colorIconRailOnly.hint': '开启后，自定义颜色只绘制图标和左侧包含线，文字保持主题默认颜色。',
-       'custom.color': '颜色',
-       'custom.glow': '发光',
-       'custom.preview': '实时预览',
-@@ -307,6 +309,8 @@ window.__ModuleLoader__.load({
-       'settings.appearance.hint': 'Rows that were never customized use this appearance; the outline ships off on fresh installs — on a clean theme it reads as embossed noise, so turn it on when a background image needs it. Leave the color empty to follow the theme.',
-       'settings.appearance.reset': 'Reset to default',
-       'custom.title': 'Customize',
-+ 'custom.colorIconRailOnly': 'Global: color icons and rails only',
-+ 'custom.colorIconRailOnly.hint': 'When on, custom colors paint only row icons and the left rail; labels keep the theme\'s default color.',
-       'custom.color': 'Color',
-       'custom.glow': 'Glow',
-       'custom.preview': 'Live preview',
-@@ -496,6 +500,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'تستخدم الأسطر غير المخصصة هذا المظهر؛ حدّ النص مغلق افتراضياً في التثبيتات الجديدة — على السمة النظيفة يبدو كضجيج محفور، فعّله عندما تحتاج إلى صورة خلفية. اترك اللون فارغاً لاتباع السمة.',
-         'settings.appearance.reset': 'استعادة المظهر الافتراضي',
-         'custom.title': 'تخصيص المظهر',
-+ 'custom.colorIconRailOnly': 'عام: الألوان للأيقونات والخطوط فقط',
-+ 'custom.colorIconRailOnly.hint': 'عند التفعيل، تُلوّن الألوان المخصصة الأيقونات والخط الجانبي فقط، وتبقى النصوص بلون السمة الافتراضي.',
-         'custom.color': 'اللون',
-         'custom.glow': 'التوهج',
-         'custom.preview': 'معاينة مباشرة',
-@@ -677,6 +683,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Zeilen ohne eigene Anpassung nutzen dieses Aussehen; die Textkontur ist bei neuen Installationen standardmäßig aus – auf einem schlichten Thema wirkt sie wie geprägte Ränder, also einschalten, wenn ein Hintergrundbild sie braucht. Bleibt die Farbe leer, folgt sie dem Thema.',
-         'settings.appearance.reset': 'Standard wiederherstellen',
-         'custom.title': 'Aussehen anpassen',
-+ 'custom.colorIconRailOnly': 'Global: Farbe nur für Symbole und Linien',
-+ 'custom.colorIconRailOnly.hint': 'Wenn aktiv, färben eigene Farben nur Symbole und die linke Linie; Text behält die Standardfarbe des Themes.',
-         'custom.color': 'Farbe',
-         'custom.glow': 'Leuchten',
-         'custom.preview': 'Live-Vorschau',
-@@ -858,6 +866,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Les lignes sans personnalisation utilisent cette apparence; le contour du texte est désactivé par défaut sur les nouvelles installations — sur un thème épuré il fait plutôt bruit de relief, activez-le quand une image de fond le réclame. Laissez la couleur vide pour suivre le thème.',
-         'settings.appearance.reset': 'Rétablir l\'apparence par défaut',
-         'custom.title': 'Personnaliser l\'apparence',
-+ 'custom.colorIconRailOnly': 'Global : couleur des icônes et lignes uniquement',
-+ 'custom.colorIconRailOnly.hint': 'Activé, les couleurs personnalisées ne colorent que les icônes et la ligne de gauche ; le texte garde la couleur par défaut du thème.',
-         'custom.color': 'Couleur',
-         'custom.glow': 'Lueur',
-         'custom.preview': 'Aperçu en direct',
-@@ -1039,6 +1049,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'जिन पंक्तियों को अलग से अनुकूलित नहीं किया गया वे यह रूप इस्तेमाल करती हैं; पाठ की रूपरेखा नए इंस्टॉलेशन में डिफ़ॉल्ट रूप से बंद है — साफ़ थीम पर यह उभरा हुआ शोर जैसी लगती है, पृष्ठभूमि छवि की ज़रूरत होने पर इसे चालू करें। रंग खाली छोड़ने पर वह थीम का अनुसरण करता है।',
-         'settings.appearance.reset': 'डिफ़ॉल्ट रूप पर लौटें',
-         'custom.title': 'रूप अनुकूलित करें',
-+ 'custom.colorIconRailOnly': 'वैश्विक: रंग केवल आइकन और रेखाओं पर',
-+ 'custom.colorIconRailOnly.hint': 'चालू होने पर, कस्टम रंग केवल आइकन और बाईं रेखा को रंगते हैं; टेक्स्ट थीम का डिफ़ॉल्ट रंग रखता है।',
-         'custom.color': 'रंग',
-         'custom.glow': 'चमक',
-         'custom.preview': 'लाइव पूर्वावलोकन',
-@@ -1220,6 +1232,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Baris yang belum disesuaikan memakai tampilan ini; garis luar teks mati secara bawaan pada pemasangan baru — pada tema bersih terasa seperti derau timbul, nyalakan saat gambar latar membutuhkannya. Biarkan warna kosong agar mengikuti tema.',
-         'settings.appearance.reset': 'Kembalikan tampilan bawaan',
-         'custom.title': 'Sesuaikan tampilan',
-+ 'custom.colorIconRailOnly': 'Global: warna hanya ikon dan garis',
-+ 'custom.colorIconRailOnly.hint': 'Saat aktif, warna khusus hanya mewarnai ikon dan garis kiri; teks tetap memakai warna tema default.',
-         'custom.color': 'Warna',
-         'custom.glow': 'Pendar',
-         'custom.preview': 'Pratinjau langsung',
-@@ -1401,6 +1415,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Le righe mai personalizzate usano questo aspetto; il contorno del testo è disattivato per impostazione predefinita sulle nuove installazioni — su un tema pulito sembra rumore in rilievo, attivalo quando un\'immagine di sfondo lo richiede. Lascia il colore vuoto per seguire il tema.',
-         'settings.appearance.reset': 'Ripristina l\'aspetto predefinito',
-         'custom.title': 'Personalizza aspetto',
-+ 'custom.colorIconRailOnly': 'Globale: colore solo icone e linee',
-+ 'custom.colorIconRailOnly.hint': 'Se attivo, i colori personalizzati colorano solo le icone e la linea a sinistra; il testo mantiene il colore predefinito del tema.',
-         'custom.color': 'Colore',
-         'custom.glow': 'Bagliore',
-         'custom.preview': 'Anteprima dal vivo',
-@@ -1582,6 +1598,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': '個別にカスタマイズしていない行に適用される外観です;文字の縁取りは新規インストールでは既定でオフです——クリーンなテーマでは浮き彫りのノイズに見えるため、背景画像が必要なときにオンにしてください。色を空にするとテーマに従います。',
-         'settings.appearance.reset': '既定の外観に戻す',
-         'custom.title': '外観をカスタマイズ',
-+ 'custom.colorIconRailOnly': 'グローバル：色をアイコンとラインのみに',
-+ 'custom.colorIconRailOnly.hint': 'オンの場合、カスタム色はアイコンと左側のラインだけに適用され、テキストはテーマの既定色のままです。',
-         'custom.color': '色',
-         'custom.glow': 'グロー',
-         'custom.preview': 'ライブプレビュー',
-@@ -1763,6 +1781,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': '따로 지정하지 않은 행에 적용되는 모양입니다; 글자 외곽선은 새 설치에서 기본으로 꺼져 있습니다——깔끔한 테마에서는 엠보싱 잡음처럼 보이므로 배경 이미지가 필요할 때 켜세요. 색을 비우면 테마를 따릅니다.',
-         'settings.appearance.reset': '기본 모양으로 되돌리기',
-         'custom.title': '모양 사용자 지정',
-+ 'custom.colorIconRailOnly': '전역: 색상을 아이콘과 선에만',
-+ 'custom.colorIconRailOnly.hint': '켜면 사용자 지정 색상이 아이콘과 왼쪽 선에만 적용되고 텍스트는 테마 기본 색상을 유지합니다.',
-         'custom.color': '색',
-         'custom.glow': '글로우',
-         'custom.preview': '실시간 미리보기',
-@@ -1944,6 +1964,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Regels zonder eigen aanpassing gebruiken dit uiterlijk; de tekstomtrek staat bij nieuwe installaties standaard uit — op een strak thema oogt het als reliërruis, zet het aan zodra een achtergrondafbeelding het nodig heeft. Laat de kleur leeg om het thema te volgen.',
-         'settings.appearance.reset': 'Standaarduiterlijk herstellen',
-         'custom.title': 'Uiterlijk aanpassen',
-+ 'custom.colorIconRailOnly': 'Globaal: kleur alleen voor pictogrammen en lijnen',
-+ 'custom.colorIconRailOnly.hint': 'Aan: aangepaste kleuren kleuren alleen pictogrammen en de linker lijn; tekst houdt de standaardkleur van het thema.',
-         'custom.color': 'Kleur',
-         'custom.glow': 'Gloed',
-         'custom.preview': 'Live voorbeeld',
-@@ -2125,6 +2147,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Wiersze bez własnych ustawień używają tego wyglądu; obrys tekstu jest domyślnie wyłączony w nowych instalacjach — na czystym motywie wygląda jak wytłoczony szum, włącz go, gdy potrzebuje go obraz tła. Puste pole koloru oznacza podążanie za motywem.',
-         'settings.appearance.reset': 'Przywróć domyślny wygląd',
-         'custom.title': 'Dostosuj wygląd',
-+ 'custom.colorIconRailOnly': 'Globalnie: kolor tylko ikon i linii',
-+ 'custom.colorIconRailOnly.hint': 'Po włączeniu własne kolory dotyczą tylko ikon i lewej linii; tekst zachowuje domyślny kolor motywu.',
-         'custom.color': 'Kolor',
-         'custom.glow': 'Poświata',
-         'custom.preview': 'Podgląd na żywo',
-@@ -2306,6 +2330,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Linhas sem personalização usam esta aparência; o contorno do texto vem desativado por padrão nas novas instalações — num tema limpo parece ruído em relevo, ative-o quando uma imagem de fundo precisar dele. Deixe a cor vazia para seguir o tema.',
-         'settings.appearance.reset': 'Restaurar aparência padrão',
-         'custom.title': 'Personalizar aparência',
-+ 'custom.colorIconRailOnly': 'Global: cor apenas em ícones e linhas',
-+ 'custom.colorIconRailOnly.hint': 'Ativado, as cores personalizadas pintam apenas os ícones e a linha à esquerda; o texto mantém a cor padrão do tema.',
-         'custom.color': 'Cor',
-         'custom.glow': 'Brilho',
-         'custom.preview': 'Prévia ao vivo',
-@@ -2487,6 +2513,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Строки без своей настройки используют это оформление; обводка текста по умолчанию выключена в новых установках — на чистой теме она выглядит как тиснёный шум, включайте её, когда нужно фоновое изображение. Пустой цвет означает следование теме.',
-         'settings.appearance.reset': 'Вернуть оформление по умолчанию',
-         'custom.title': 'Настроить оформление',
-+ 'custom.colorIconRailOnly': 'Глобально: цвет только для значков и линий',
-+ 'custom.colorIconRailOnly.hint': 'Если включено, пользовательские цвета применяются только к значкам и левой линии; текст сохраняет цвет темы по умолчанию.',
-         'custom.color': 'Цвет',
-         'custom.glow': 'Свечение',
-         'custom.preview': 'Живой предпросмотр',
-@@ -2668,6 +2696,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Rader utan egen anpassning använder detta utseende; textkonturen är av som standard vid nya installationer — på ett rent tema ser den ut som präglad brus, slå på den när en bakgrundsbild behöver den. Lämna färgen tom för att följa temat.',
-         'settings.appearance.reset': 'Återställ standardutseende',
-         'custom.title': 'Anpassa utseende',
-+ 'custom.colorIconRailOnly': 'Globalt: färg endast för ikoner och linjer',
-+ 'custom.colorIconRailOnly.hint': 'På: anpassade färger målar bara ikoner och den vänstra linjen; texten behåller temats standardfärg.',
-         'custom.color': 'Färg',
-         'custom.glow': 'Glöd',
-         'custom.preview': 'Liveförhandsvisning',
-@@ -2849,6 +2879,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'แถวที่ยังไม่ได้กำหนดเองจะใช้รูปลักษณ์นี้ เส้นขอบตัวอักษรปิดไว้เป็นค่าเริ่มต้นสำหรับการติดตั้งใหม่ — บนธีมสะอาดมันดูเหมือนจุดนูน จึงเปิดเมื่อภาพพื้นหลังต้องการ เว้นสีว่างไว้เพื่อตามธีม',
-         'settings.appearance.reset': 'คืนค่ารูปลักษณ์เริ่มต้น',
-         'custom.title': 'ปรับแต่งรูปลักษณ์',
-+ 'custom.colorIconRailOnly': 'ทั้งระบบ: สีเฉพาะไอคอนและเส้น',
-+ 'custom.colorIconRailOnly.hint': 'เมื่อเปิด สีที่กำหนดเองจะใช้กับไอคอนและเส้นด้านซ้ายเท่านั้น ข้อความยังใช้สีเริ่มต้นของธีม',
-         'custom.color': 'สี',
-         'custom.glow': 'การเรืองแสง',
-         'custom.preview': 'ตัวอย่างสด',
-@@ -3030,6 +3062,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Özel olarak uyarlanmamış satırlar bu görünümü kullanır; metin konturu yeni kurulumlarda varsayılan olarak kapalıdır — sade bir temada kabartma gürültüsü gibi durur, arka plan görseli gerektirdiğinde açın. Rengi boş bırakırsanız temayı izler.',
-         'settings.appearance.reset': 'Varsayılan görünüme dön',
-         'custom.title': 'Görünümü özelleştir',
-+ 'custom.colorIconRailOnly': 'Genel: renk yalnızca simgeler ve çizgiler için',
-+ 'custom.colorIconRailOnly.hint': 'Açıkken özel renkler yalnızca simgeleri ve soldaki çizgiyi boyar; metin temanın varsayılan rengini korur.',
-         'custom.color': 'Renk',
-         'custom.glow': 'Işıma',
-         'custom.preview': 'Canlı önizleme',
-@@ -3211,6 +3245,8 @@ window.__ModuleLoader__.load({
-         'settings.appearance.hint': 'Những hàng chưa tùy chỉnh riêng dùng giao diện này; viền chữ mặc định tắt trên bản cài mới — trên chủ đề sạch nó giống chấm nổi, hãy bật khi ảnh nền cần. Để trống màu để theo chủ đề.',
-         'settings.appearance.reset': 'Khôi phục giao diện mặc định',
-         'custom.title': 'Tùy chỉnh giao diện',
-+ 'custom.colorIconRailOnly': 'Toàn cục: chỉ tô màu biểu tượng và đường',
-+ 'custom.colorIconRailOnly.hint': 'Khi bật, màu tùy chỉnh chỉ tô biểu tượng và đường bên trái; chữ giữ màu mặc định của giao diện.',
-         'custom.color': 'Màu',
-         'custom.glow': 'Phát sáng',
-         'custom.preview': 'Xem trước trực tiếp',
-@@ -3280,6 +3316,8 @@ window.__ModuleLoader__.load({
-       },
-       /* locale: zh-HK */
-       'zh-HK': {
-+        'custom.colorIconRailOnly': '全域：顏色只用於圖示和包含線',
-+        'custom.colorIconRailOnly.hint': '開啟後，自訂顏色只套用於圖示和左側包含線，文字保持主題預設顏色。',
-         'title': '工作區',
-         'search.placeholder': '搵工作區或者對話',
-         'add': '新增工作區',
-@@ -3461,6 +3499,8 @@ window.__ModuleLoader__.load({
-       },
-       /* locale: zh-MO */
-       'zh-MO': {
-+        'custom.colorIconRailOnly': '全域：顏色只用於圖示和包含線',
-+        'custom.colorIconRailOnly.hint': '開啟後，自訂顏色只套用於圖示和左側包含線，文字保持主題預設顏色。',
-         'title': '工作區',
-         'search.placeholder': '搵工作區或者對話',
-         'add': '新增工作區',
-@@ -3642,6 +3682,8 @@ window.__ModuleLoader__.load({
-       },
-       /* locale: zh-TW */
-       'zh-TW': {
-+        'custom.colorIconRailOnly': '全域：顏色只用於圖示和包含線',
-+        'custom.colorIconRailOnly.hint': '開啟後，自訂顏色只套用於圖示和左側包含線，文字保持主題預設顏色。',
-         'title': '工作區',
-         'search.placeholder': '搜尋工作區或工作階段',
-         'add': '新增工作區',
---- a/README.md
-+++ b/README.md
-@@ -44,11 +44,11 @@
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/3-appearance-dialog.png" alt="外观自定义弹窗(实时预览)"/></td>
--<td valign="top"><b>外观自定义</b><br/>右键任意一层(工作区分组 / 工作区 / 会话 / 会话分组)→「自定义外观」:颜色(预设色板 + 取色器 + RGB)、发光强度(0..14 拖动条,只作用于文字)、字体粗细、字体阴影开关、**字体描边**(开关 + 0.5–4px 粗细,**新安装默认关闭**——干净主题下描边更像浮凸噪点,配背景图时再打开;描边颜色默认**灰**,可改黑 / 白 / 任意取色,或选「自动」按字体颜色取反差色——浅色字配黑边、深色字配白边,并跟随主题与背景插件的界面明暗。升级安装不受影响:已开启描边的浏览器保持原样)、图标(与 dsh 图标库同族的 69 个,或任意一个 Emoji;图标选择分「默认图标 / Emoji」两个 tab,工作区与工作区分组专属),底部带实时预览。清除自定义一键复原。</td>
-+<td valign="top"><b>外观自定义</b><br/>右键任意一层(工作区分组 / 工作区 / 会话 / 会话分组)→「自定义外观」:颜色(预设色板 + 取色器 + RGB)、字体粗细、字体阴影开关、图标(与 dsh 图标库同族的 69 个,或任意一个 Emoji;图标选择分「默认图标 / Emoji」两个 tab,工作区与工作区分组专属),底部带实时预览。顶部新增全局开关「颜色只作用于图标和包含线」:开启后自定义颜色只绘制行图标与左侧包含线,文字保持主题默认颜色;开关对所有行生效。清除自定义一键复原。</td>
- </tr>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="外观自定义效果"/></td>
--<td valign="top"><b>改完即见</b><br/>颜色、文字发光、字体粗细、阴影与图标按行应用,和展开状态一起经 dsh 客户端 store 持久化在当前浏览器。</td>
-+<td valign="top"><b>改完即见</b><br/>颜色、字体粗细、阴影与图标按行应用,和展开状态一起经 dsh 客户端 store 持久化在当前浏览器。</td>
- </tr>
- </table>
- 
-@@ -62,7 +62,7 @@
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/4-settings-card.png" alt="插件设置卡片"/></td>
--<td valign="top"><b>设置卡片</b><br/>设置 → 插件 → 插件配置 里新增「更好的工作区」卡片(官方折叠卡片样式),提供<b>单链分组合并</b>开关(如 测试层1 下只有 AI交易 一个工作区时,合并显示为一行 测试层1/AI交易)、<b>状态呼吸灯</b>开关(被折叠藏起的状态灯沿层级向外冒泡呼吸发光,默认开)、<b>行密度</b>三档(紧凑 / 标准 / 宽松,默认=官方行高,v0.34.0 起)与<b>显示会话数</b>开关(行尾会话数角标,默认关=官方,v0.34.0 起);另有<b>默认外观</b>区——颜色 / 发光 / 字体粗细 / 字体阴影 / 字体描边开关 / 描边粗细一次配好,没有单独自定义过的行全部继承(描边新装默认关,其余同「无自定义」);另有一个「隐藏较早会话」时间窗(关闭 / 3 / 7 / 14 / 30 天,纯视图过滤)。设置随当前 DSH profile 持久化;展开状态与外观自定义另经 dsh 客户端 store 持久化在当前浏览器。</td>
-+<td valign="top"><b>设置卡片</b><br/>设置 → 插件 → 插件配置 里新增「更好的工作区」卡片(官方折叠卡片样式),提供<b>单链分组合并</b>开关(如 测试层1 下只有 AI交易 一个工作区时,合并显示为一行 测试层1/AI交易)、<b>状态呼吸灯</b>开关(被折叠藏起的状态灯沿层级向外冒泡呼吸发光,默认开)、<b>行密度</b>三档(紧凑 / 标准 / 宽松,默认=官方行高,v0.34.0 起)与<b>显示会话数</b>开关(行尾会话数角标,默认关=官方,v0.34.0 起);另有<b>默认外观</b>区——颜色 / 字体粗细 / 字体阴影一次配好,没有单独自定义过的行全部继承(同「无自定义」);另有一个「隐藏较早会话」时间窗(关闭 / 3 / 7 / 14 / 30 天,纯视图过滤)。设置随当前 DSH profile 持久化;展开状态与外观自定义另经 dsh 客户端 store 持久化在当前浏览器。</td>
- </tr>
- </table>
- 
-@@ -71,7 +71,7 @@
- - **文件夹式收起**:点工作区行 = 收起/展开该工作区的全部会话(收起后行上保留会话数角标;角标 v0.34.0 起默认隐藏、对齐官方,设置卡「显示会话数」可开);会话分组同样可收起;搜索时自动全部展开。
- - **隐藏较早会话(v0.41.0,PR #21)**:设置卡可选关闭 / 3 / 7 / 14 / 30 天。超过窗口没有更新的会话只是从视图隐藏——不归档、不改写任何会话数据,调回「关闭」立即恢复;当前会话、置顶、运行中 / 等待交互 / 刚完成、带子代理的会话与空白占位始终可见,搜索时显示全部。工作区计数、单列表与未分组视图同步。
- - **拖拽还原原版能力**:工作区行可拖拽——拖到另一工作区行上/下半即调整顺序(写回宿主 registry 序),拖到分组行中带则移动进该分组(改写名称前缀);**工作区分组行同样可拖拽(v0.36.0 起,三带悬停)**——拖到分组行时行分三个落区:上下 **30% 边带**=与该组**排序**(拖完立即重排、刷新后保留),**中带**=整组移入(组成员逐个改写名称前缀,与「重命名分组」同一语义;拖到自身/自己的子孙组上会被拒绝);**组行与工作区行同处一条混合序列(v0.36.5 起)**:一个层级里的行顺序只有一份(组行与裸工作区行交错),工作区可以拖到分组行的边带插到该组前面/后面,分组也可以拖到工作区行前面/后面——不再有「组永远排在裸工作区之前」的限制;拖到**另一层**的边带是**放置**(v0.36.6):工作区离开原组(或进入目标层)并插到落点,「插到第一个」画哪落哪(跨磁盘层不放行——磁盘层是文件系统事实);**拖入黑框统一(v0.36.7)**:工作区行拖到分组行中带 = 改名前缀进组(黑框反馈);组行拖到**它所属的磁盘层工作区行 / 直接父级分组行**中带 = 整组「放入」该容器、排到该层末尾(标题与磁盘位置都不动,同一套黑框视觉)——排序走边带、放入走中带,两类操作视觉上彻底分开;**容器防环(v0.36.9)**:磁盘层的容器工作区不能被拖进它自己的名称组或子工作区——那会把容器改名成自己的子孙(如「工作/用户目录」甚至「<id>/用户目录」),现在整行拒绝、不留任何落点反馈,排序与放入父容器(v0.36.7)不受影响;**平级组嵌套与提升(v0.36.10)**:组行拖到平级组行的**中带**=变成它的**子组**(成员标题落到新组之下,`工作/平行帮` → `工作/Fis管理后台/平行帮`,天然不撞名——旧的并入语义会在双方都有同名子工作区时报 name-conflict、整树不动);组行拖到**另一层工作区行的边带**(同磁盘、不在自己子树内)=**整组提升**到那行所在层并锚定在落点旁(「把平行帮拖到和用户目录、工作平级」);已打开的排序槽不再锁死判定——指针推回行**中带**即可翻成放入黑框,嵌套与排序随时互切;**静止松手兜底**:Chromium 把指针静止约一秒后的松手吞成 dragend 时,按最后悬停的落点补提交(Esc 取消不受影响),不再「松手没反应」;**撑开让位(v0.36.4)**:进入排序边带立刻把目标行撑开一行(工作区行与分组行同一套视觉),判定按**行未撑开时的原始位置**算——指针停在槽空出的新区里保持当前方向不闪烁;槽已打开的行只按原始中线二选一(上半=插在前,下半=插在后,**不会翻成「移入」**),三带里的中带 INTO 只在首次进入时决定,随时可改主意;会话行可拖拽——同组内拖到另一会话上/下即调整顺序,拖到**别组的会话行**会把名字前缀改写到那个组(拖到根层的行 = 移出分组),拖到会话子分组行即移动进该分组,拖到**自己的工作区行**或**树里任何组外的地方**(含空白区域)同样移出分组 —— 拖拽期间工作区行整行高亮、树底部有一条淡虚线提示这个出口;带分组前缀的会话行右键还多一项「移出分组」。显示顺序 = 宿主手动序(分组行 = 父容器下的持久化组序),拖拽结果立即生效。**磁盘层是文件系统事实,不随拖拽改变**:跨磁盘层不放行(边带不接管光标、不画落点线),同磁盘层内按落点锚定。拖拽期间树形保持不变(v0.36.4):单链合并行不再临时展开、归组成功也不自动展开目标组——指针下的行不会突然换人,展开状态只在点击时改变。**会话分组拖拽与批量拖动(v0.44.0,issue #29)**:会话分组行可整组拖动(边带 = 与兄弟组排序、中带 = 变成子分组、拖到工作区行或空白 = 提升回根层,同层只换序不改标题);选中多个会话后拖拽其中任一行,整批一起落进目标分组——拖入会话组与批量「移动到分组…」是同一个提交。
--- **不丢原生能力**:会话行(打开/重命名/分叉/归档;**双击标题**重命名,v0.34.0 起;**右键是唯一菜单入口**——行内「⋯」已退役,悬停只留快捷钮,工作区行同样只留新会话钮,v0.35.1 起)、**官方行样式逐项对齐**(v0.34.0 起:恒定 16px 状态槽——运行转圈不再挤动标题、悬停 800ms 弹官方 HoverCard(标题/路径/时间/状态,可复制)、超长标题悬停匀速滚动、活动链工作区文件夹图标着蓝、拖放指示用官方斜纹图案)、每工作区「新会话」(点 + 总是先展开该工作区,让新会话立刻可见)、当前会话高亮、官方状态灯(蓝色运行环 / 琥珀待交互 / 绿色完成提醒)、**状态呼吸灯**(折叠藏起的状态灯向外冒泡:工作区/分组行图标按状态色呼吸发光——琥珀待交互/绿完成,自定义过发光的标题一起呼吸;运行中只在会话行本层蓝色呼吸,不外渗;可在设置关闭)、**活跃定时任务角标**(有活动 Schedule 的会话显示闹钟图标;v0.23.0 起直接渲染官方 `sidebar.session.row.leading` 座位的占用者,与官方行同源)、未分组会话兜底、界面文案跟随 DSH 的语言设置(内置 21 种语言,含简繁中文)。
-+- **不丢原生能力**:会话行(打开/重命名/分叉/归档;**双击标题**重命名,v0.34.0 起;**右键是唯一菜单入口**——行内「⋯」已退役,悬停只留快捷钮,工作区行同样只留新会话钮,v0.35.1 起)、**官方行样式逐项对齐**(v0.34.0 起:恒定 16px 状态槽——运行转圈不再挤动标题、悬停 800ms 弹官方 HoverCard(标题/路径/时间/状态,可复制)、超长标题悬停匀速滚动、活动链工作区文件夹图标着蓝、拖放指示用官方斜纹图案)、每工作区「新会话」(点 + 总是先展开该工作区,让新会话立刻可见)、当前会话高亮、官方状态灯(蓝色运行环 / 琥珀待交互 / 绿色完成提醒)、**状态呼吸灯**(折叠藏起的状态灯向外冒泡:工作区/分组行图标按状态色呼吸发光——琥珀待交互/绿完成,自定义过阴影的标题一起呼吸;运行中只在会话行本层蓝色呼吸,不外渗;可在设置关闭)、**活跃定时任务角标**(有活动 Schedule 的会话显示闹钟图标;v0.23.0 起直接渲染官方 `sidebar.session.row.leading` 座位的占用者,与官方行同源)、未分组会话兜底、界面文案跟随 DSH 的语言设置(内置 21 种语言,含简繁中文)。
- - **新增项自动配色 + 图标(v0.25.0,默认关闭)**:设置卡里一个开关,打开后**新创建的会话**自动分到一个内置色、**新工作区**再额外分到一个图标,懒得逐个设置的人直接开箱即用。颜色来自**定死的 13 个槽位**,每个槽位配**两色**——浅色主题用深色系、深色主题用亮色系——按「洗牌袋 + 近期回避窗口」抽取:一轮之内绝不重复,跨轮也不会立刻撞上刚出过的 3 个,连续新建几项肉眼可辨。**可读性是真达标**:每个色在**对应主题**背景下的对比度都 **≥4.5**,即 WCAG **正文级 AA**(对比度是脚本真算的,测试逐色断言;浅色主题按比纯白更暗的悬停面、深色主题按最亮的面这种保守取值)。行里存的是**槽位 id(`auto:3`)而不是色值**,所以**切换深浅主题时颜色自动换成同色系的另一套**,既不用重新设置,也不会失配。**只影响打开开关之后新建的项**:你手动设置过外观的行(存的是 hex)永不被覆盖,关闭开关也不回收已分配的样式,同一项不会被二次随机。图标从既有图标候选集里取、按宿主实际导出过滤;**图标只给工作区**——会话行的那个位置是官方状态灯与日程角标,没有图标位。
- - **Emoji 图标与分 tab 选择(v0.42.0,#24)**:外观面板的图标区拆成「默认图标 / Emoji」两个 tab。默认 tab 保留与 dsh 图标库同族的候选;Emoji tab 提供 66 个常用图标,也可直接输入任意 Emoji(最长 24 个 UTF-16 单元,拒绝纯文本),选中即写入实时预览。存的是 `emoji:<字符>` 前缀值,与旧图标名互不干扰;刷新、切主题后照常显示。图标仍只作用于工作区与工作区分组行。
- - **与会话 provider 图标插件共存(v0.42.0,#23)**:补上 `dsh-sidebar-session-provider-icon` 依赖的三处 DOM 契约(会话行 class token、标题 class 顺序、`session:` 行键),对方通过 MutationObserver 注入的 provider 徽标现在能正常出现在会话标题前;不需要对方改代码,也不影响本插件原有行布局。
-@@ -128,7 +128,7 @@ DSH 的侧边栏浏览区是一个公开插槽 `sidebar.workspaces`(single),官
- - **rc.1 契约**:全局标准 hook 使用 `useSessionStatus` / `useSessionAccess`;会话/工作区行接入官方 `contextMenus`;会话行渲染官方 `sidebar.session.row.trailing` 与 `sidebar.session.row.leading` 座位(leading 是**列表**座位,v0.44.1 起按官方规则渲染**全部**占用者,`inject` 可选的装饰同样渲染);设置只注册官方插件面板的 `plugins.bundle.config` 座位。
- - **rc.2 契约**:官方 `Menu` 已删除 `getAnchorRect`,改用 `anchorRef`(元素锚点)与 `anchorPoint`(坐标锚点)。本插件两处弹层同时发送新旧两套 prop,rc.1 与 rc.2 都能正确定位;`ui-workspace` 删除的 `openWorkspaceMenu` / `openSessionMenu` 注入本插件未使用,`contextMenus.open` 新增的可选 `{button}` 与 `ui-slots` 新增的 `hoc` 座位类型也不影响现有路径。
- - **设置持久化**:插件 Config 只公开 `compactChains` / `statusPulse` / `styling` / `appearance` 四个 volatile 字段;其余视图偏好留在浏览器本地 store,不再尝试写宿主。跨端手动同步已随共享 `settings.yaml` 时代一起移除。
--- **用户数据迁移**:旧快照的 `workspaceTitleSlash` / 缺省 `stroke` 键 / 旧图标名仍按读时分代解析,升级不会改变既有外观与分组;这类兼容只针对**本插件自己的旧数据**,不针对旧宿主。
-+- **用户数据迁移**:旧快照的 `workspaceTitleSlash` / 已退役的 `glow` / `stroke` 键 / 旧图标名仍按读时分代解析,升级不会改变既有外观与分组;这类兼容只针对**本插件自己的旧数据**,不针对旧宿主。
- 
- ## 限制与路线图
- 
---- a/README_EN.md
-+++ b/README_EN.md
-@@ -44,11 +44,11 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/3-appearance-dialog.png" alt="Appearance dialog with live preview"/></td>
--<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), glow strength (0–14 slider, text only), font weight, font shadow, a <b>text outline</b> (toggle + 0.5–4px width, <b>off by default on fresh installs</b> — on a clean theme the rim reads as embossed noise, so turn it on when a background image needs it; its color is gray by default, with black / white / any-color picker and an Auto mode that derives the contrasting pole from the row's font color — light text gets a black rim, dark text a white one — following the theme or a background plugin's light/dark switch. Upgraded installs keep the outline they had), an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. Reset returns to default in one click.</td>
-+<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), font weight, font shadow, an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. A new global switch, <b>Color icons and rails only</b>, paints custom colors on row icons and the left rail while labels keep the theme default; it applies to every row. Reset returns to default in one click.</td>
- </tr>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="Custom appearance result"/></td>
--<td valign="top"><b>Applied immediately</b><br/>Color, text glow, font weight, shadow and icon apply per row and persist, together with expansion state, via the dsh client store in the current browser.</td>
-+<td valign="top"><b>Applied immediately</b><br/>Color, font weight, shadow and icon apply per row and persist, together with expansion state, via the dsh client store in the current browser.</td>
- </tr>
- </table>
- 
-@@ -62,7 +62,7 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/4-settings-card.png" alt="Settings card"/></td>
--<td valign="top"><b>Settings card</b><br/>Settings → Plugins → Configuration adds a “Better Workspaces” card (official accordion style) with a <b>single-child-chain merge</b> toggle (e.g. level1 containing only AI trade renders as one row level1/AI trade) and a <b>status breathing light</b> toggle (status dots hidden by collapse bubble outward as breathing glows; on by default); a <b>default appearance</b> section configures color / glow / weight / shadow / outline toggle / outline width once for every row that was never customized (the outline ships off on fresh installs, the rest matches “no customization”); a <b>Hide older sessions</b> window (off / 3 / 7 / 14 / 30 days, a pure view filter) is right below. Settings persist for the current DSH profile; expansion state and styling additionally persist via the dsh client store in the browser.</td>
-+<td valign="top"><b>Settings card</b><br/>Settings → Plugins → Configuration adds a “Better Workspaces” card (official accordion style) with a <b>single-child-chain merge</b> toggle (e.g. level1 containing only AI trade renders as one row level1/AI trade) and a <b>status breathing light</b> toggle (status dots hidden by collapse bubble outward as breathing glows; on by default); a <b>default appearance</b> section configures color / weight / shadow once for every row that was never customized (matches “no customization”); a <b>Hide older sessions</b> window (off / 3 / 7 / 14 / 30 days, a pure view filter) is right below. Settings persist for the current DSH profile; expansion state and styling additionally persist via the dsh client store in the browser.</td>
- </tr>
- </table>
- 
-@@ -71,7 +71,7 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
- - **Folder-style collapse**: clicking a workspace row collapses/expands all of its sessions (the row keeps a session counter when collapsed); session groups collapse too; search force-expands everything.
- - **Hide older sessions (v0.41.0, PR #21)**: the settings card offers Off / 3 / 7 / 14 / 30 days. Sessions not updated within the window are hidden from the view only — nothing is archived and no session data is rewritten; choosing Off restores them immediately. The current session, pinned sessions, running / waiting / just-completed sessions, sessions with subagents, and blank placeholders always stay visible, and a search shows everything. Workspace counts, the flat list and the Ungrouped bucket follow the same window.
- - **Native drag restored**: drag a workspace row above/below another to reorder (writes back the host registry order) or onto a folder row to move it into that group (rewrites the title prefix); drag session rows to reorder inside their group, onto a row of ANOTHER group to move into that group (onto a root-level row to leave the group), onto a session-group row to move into it, or onto their OWN workspace row / anywhere outside a group (empty space included) to leave it — the workspace row highlights and the tree shows a faint dashed hint while such a drag is in flight; a grouped session row also offers "Move out of group" in its context menu. Display order = host manual order, drag results are visible immediately. **The disk layer is a filesystem fact and never changes through dragging**: a cross-level drop only re-groups the name prefix (the workspace lands at the end of its own disk level), same-level drops take the anchor order. While dragging a workspace, merged single-chain rows (e.g. work/A) temporarily re-expand into folder rows — every level of the path becomes a drop target, and chains merge back when the drag ends. **Session-group drags and batch drags (v0.44.0, issue #29)**: a session group can be dragged as a whole (outer bands sort it among its siblings, the middle band nests it, dropping on its workspace row or empty space lifts it), and dragging one of several selected sessions carries the entire selection into the target group — dragging into a session group and the batch “Move to group…” share one commit.
--- **Native capabilities kept**: open/rename/fork/archive sessions, per-workspace new-session (the + button always expands the workspace first so the new session is immediately visible), current-session highlight, official status dots (blue running ring / amber pending / green done), **status breathing lights** (dots hidden by collapse bubble outward: workspace/folder rows breathe on their icon in the status color — amber pending / green done, custom-glow labels breathe along; running breathes blue only on the session row itself and never relays; off-able in settings), **active-schedule badge** (alarm clock icon for sessions with active Schedule records; since v0.23.0 it renders the occupant of the shipped `sidebar.session.row.leading` seat, so it is the same mark the official row would show), ungrouped-session fallback, UI copy in 21 languages following the DSH language preference (Simplified and Traditional Chinese included).
-+- **Native capabilities kept**: open/rename/fork/archive sessions, per-workspace new-session (the + button always expands the workspace first so the new session is immediately visible), current-session highlight, official status dots (blue running ring / amber pending / green done), **status breathing lights** (dots hidden by collapse bubble outward: workspace/folder rows breathe on their icon in the status color — amber pending / green done, custom-shadow labels breathe along; running breathes blue only on the session row itself and never relays; off-able in settings), **active-schedule badge** (alarm clock icon for sessions with active Schedule records; since v0.23.0 it renders the occupant of the shipped `sidebar.session.row.leading` seat, so it is the same mark the official row would show), ungrouped-session fallback, UI copy in 21 languages following the DSH language preference (Simplified and Traditional Chinese included).
- - **Auto color + icon for new items (v0.25.0, off by default)**: one switch in the plugin settings card. Turn it on and every newly created session gets a built-in color while every new workspace additionally gets an icon — for anyone who would rather not style rows one by one. Colors come from **13 fixed slots**, each shipping **two colors** — a darker one for the light theme, a lighter one for the dark theme — drawn with a shuffle bag plus a recent-draw window: nothing repeats inside a cycle, a refill never starts with the last three colors, and items added in a row look clearly different. **The readability claim is real**: every entry keeps contrast **≥ 4.5** on its own theme's background, i.e. WCAG **normal-text AA** (computed by script and asserted per color in the test suite, measured against conservative surfaces: a hovered row darker than pure white in the light theme, the brightest surface in the dark theme). A row stores the **slot id (`auto:3`), not a hex**, so **switching between light and dark repaints it with the matching sibling color** — nothing to reconfigure and no mismatch. **Only items created after you turn it on are touched**: rows you styled by hand (stored as hex) are never overwritten, turning it off does not undo assignments, and an item is never randomized twice. Icons come from the existing icon candidate set, filtered by what the host actually exports — and **workspaces only**: the session row's cell belongs to the official status dot and schedule mark, so it has no icon slot.
- - **Emoji icons with tabs (v0.42.0, #24)**: the icon section of the appearance panel is split into **Default** and **Emoji** tabs. Default keeps the dsh-primitives candidates; Emoji offers 66 common glyphs plus a free-form field for any emoji (up to 24 UTF-16 units, plain text rejected), applied live to the preview. Values are stored as `emoji:<char>`, so they never collide with icon names, and survive reloads and theme switches. Icons still apply to workspace and workspace-folder rows only.
- - **Coexists with session-provider icon plugins (v0.42.0, #23)**: three DOM contracts expected by `dsh-sidebar-session-provider-icon` are now preserved (session-row class token, title class order, and the `session:` row key), so its MutationObserver-injected provider badge appears before session titles. The other plugin needs no change, and the existing row layout is unaffected.
-@@ -105,7 +105,7 @@ Same `dsh-better-*` family, zero overlap: [dsh-better-sidebar](https://github.co
- - **rc.1 contract**: the global standard hooks are `useSessionStatus` / `useSessionAccess`; session/workspace rows use the shipped `contextMenus`; session rows render the shipped `sidebar.session.row.trailing` and `sidebar.session.row.leading` seats (leading is a **list** seat, so since v0.44.1 every occupant renders, including decorations registered without `inject`); settings register only the official `plugins.bundle.config` seat.
- - **rc.2 contract**: the shipped `Menu` dropped `getAnchorRect` in favour of `anchorRef` (element anchor) and `anchorPoint` (coordinate anchor). Both popovers send the old and new props, so positioning works on rc.1 and rc.2 alike; the `openWorkspaceMenu` / `openSessionMenu` injections removed from `ui-workspace` were never used here, and the optional `{button}` argument on `contextMenus.open` plus the new `hoc` slot kind leave the existing paths untouched.
- - **Settings persistence**: the plugin Config exposes only four volatile fields — `compactChains` / `statusPulse` / `styling` / `appearance`; other view preferences stay in the browser-local store and are never written to the host. Manual cross-device sync is gone with the shared `settings.yaml` era.
--- **User-data migration**: old snapshots with `workspaceTitleSlash`, a missing `stroke` key, or retired icon names are still read with per-era defaults, so upgrading never changes existing grouping or appearance. This compatibility covers **this plugin's own old data only**, not old hosts.
-+- **User-data migration**: old snapshots with `workspaceTitleSlash`, retired `glow` / `stroke` keys, or retired icon names are still read with per-era defaults, so upgrading never changes existing grouping or appearance. This compatibility covers **this plugin's own old data only**, not old hosts.
- 
- ## Limitations / roadmap
- 

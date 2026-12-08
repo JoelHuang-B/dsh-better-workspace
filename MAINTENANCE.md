@@ -68,7 +68,9 @@ cp -r .backups/<ts>/installed-package "$HOME/.dsh/profiles/desktop/node_modules/
 
 ## 补丁基线
 
-补丁按 npm `dsh-better-workspace@0.44.1` 生成，重放后必须再跑 `tools/rename-identity.mjs`，否则 module id 会指回上游包名、client 半侧加载不到。上游升级不要硬套补丁：先解包新版本、重新生成补丁、重跑契约测试，再人工合并。pristine 0.44.1 的三个源文件哈希：
+补丁按 npm `dsh-better-workspace@0.44.1` 生成，重放后必须再跑 `tools/rename-identity.mjs`，否则 module id 会指回上游包名、client 半侧加载不到。
+
+**生成补丁必须用 `git diff`，不要用本机的 WinuxCmd `diff`**：后者会写出与实际 hunk 不符的行号（实测同一补丁 `git apply` 直接报 corrupt patch），且 `patch` 会先放过再在中段失败。做法：在 `.backups/patchgen/` 建临时 git 仓库，先提交 pristine，再用仓库里的 5 个文件覆盖，`git diff --cached --src-prefix=a/ --dst-prefix=b/ > patches/0001-better-workspace-0.44.1-custom.patch`，最后在 pristine 副本上重放、逐文件比对。上游升级不要硬套补丁：先解包新版本、重新生成补丁、重跑契约测试，再人工合并。pristine 0.44.1 的三个源文件哈希：
 
 ```
 c9563199b6e4ac4591c7ed9170176759c69b8040e58b6d9f1165eede0d8540ef  src/client.js
