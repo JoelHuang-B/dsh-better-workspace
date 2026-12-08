@@ -3364,6 +3364,13 @@ window.__ModuleLoader__.load({
                 onClick: () => setTone((prev) => ({ ...prev, bg: '', hue: null })),
               }, t('custom.none')),
             ),
+            E('button', {
+              type: 'button',
+              className: 'bw-more-toggle',
+              'aria-expanded': toneOpen,
+              onClick: () => setToneOpen((open) => !open),
+            }, toneOpen ? t('custom.less') : t('custom.more')),
+            toneOpen ? E('div', { className: 'bw-tone-more' },
             E('div', { className: 'bw-setting-row' },
               E('div', { className: 'bw-setting-label' }, t('custom.groupFollow')),
               E('button', {
@@ -3387,14 +3394,6 @@ window.__ModuleLoader__.load({
                 }),
               }, E('span', { className: 'bw-switch-thumb' })),
             ),
-            E('div', { className: 'bw-hint' }, t('custom.groupFollow.hint')),
-            E('button', {
-              type: 'button',
-              className: 'bw-more-toggle',
-              'aria-expanded': toneOpen,
-              onClick: () => setToneOpen((open) => !open),
-            }, toneOpen ? t('custom.less') : t('custom.more')),
-            toneOpen ? E('div', { className: 'bw-tone-more' },
             E('div', { className: 'bw-range-row' },
               E('span', { className: 'bw-range-label' }, t('custom.groupLightness')),
               E('input', {
