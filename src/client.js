@@ -4309,6 +4309,25 @@ window.__ModuleLoader__.load({
         if (pending.length > 0) shared.setStylingMany(pending)
       }, [autoStyle, list ? list.byId : null, items, phase, workspaceStreamState, stylingMap])
 
+      // Font-weight defaults (v0.55): rows now fall back to a per-kind weight,
+      // so the weights stored by earlier versions are cleared once; otherwise
+      // the old per-row values would keep overriding the new defaults.
+      React.useEffect(() => {
+        if (!stylingMap || Object.keys(stylingMap).length === 0) return
+        const FLAG = 'dsh.betterWorkspace.fontDefaults.v1'
+        try { if (window.localStorage.getItem(FLAG) === '1') return } catch { return }
+        const pending = []
+        for (const key of Object.keys(stylingMap)) {
+          const entry = stylingMap[key]
+          if (!entry || entry.weight === undefined) continue
+          const next = { ...entry }
+          delete next.weight
+          pending.push([key, Object.keys(next).length > 0 ? next : null])
+        }
+        try { window.localStorage.setItem(FLAG, '1') } catch { /* ignore */ }
+        if (pending.length > 0) shared.setStylingMany(pending)
+      }, [stylingMap, shared])
+
       /* --------------- shipped-browser channel (0.1.7-rc.2) --------------- */
       // Read per render, never memoized: the shipped entry registers beside the
       // slot declaration and the ledger must be re-read until it lands.
@@ -4648,7 +4667,11 @@ window.__ModuleLoader__.load({
         // subscribed snapshot, passed explicitly: reading the DOM would give the
         // same value, but only the subscription guarantees the repaint.
         const color = colorOf(key)
-        const weight = Number(appearance.weight) || 0
+        // Kind defaults (v0.55): groups bold, workspaces semibold, sessions
+        // regular. A stored weight or the settings default still wins.
+        const kind = String(key || '').split(':')[0]
+        const kindWeight = kind === 'folder' ? 700 : kind === 'workspace' ? 600 : kind === 'session' || kind === 'sgroup' ? 400 : 0
+        const weight = Number(appearance.weight) || kindWeight
         const textColor = textColorOf(appearance)
         const style = {}
         if (color) {
