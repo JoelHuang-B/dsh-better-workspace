@@ -14,6 +14,7 @@ const cases = [
   ['group tone fills the box with an active layer', js.includes('groupToneColorOf') && js.includes('--bw-group-bg-active')],
   ['group header brightness ladder exists', ['headAt(0)', 'headAt(3)', 'headAt(6)', 'headAt(9)'].every((s) => js.includes(s))],
   ['group box exposes active state', js.includes("'data-group-active': groupActive")],
+  ['active workspace keeps its rounded corners', css.includes('.bw-group-box>.bw-ws-block.bw-ws-active{border-radius:8px}')],
   ['active workspace name row shares the block fill', css.includes('.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}')],
   ['selected session is the brightest rung', css.includes('.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current') && css.includes(' 13%,transparent')],
   ['group header gets the bw-group-head class', js.includes("groupHead && 'bw-group-head'")],
