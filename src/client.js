@@ -4711,7 +4711,7 @@ window.__ModuleLoader__.load({
       const WS_ACTIVE_LIFT = 24
       const WS_ACTIVE_ALPHA = 22
       const HEAD_ACTIVE_SAT = 35
-      const HEAD_ACTIVE_LIFT = WS_ACTIVE_LIFT + 4
+      const HEAD_ACTIVE_LIFT = WS_ACTIVE_LIFT + 8
       // The header sits above the box fill: same hue, a lighter rung of the
       // ladder (+10) and its own opacity ladder.
       const groupHeadStyleOf = (key) => {

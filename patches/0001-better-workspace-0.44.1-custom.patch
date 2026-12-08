@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..43a3915 100644
+index 9d21dbd..5f40573 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -992,7 +992,7 @@ index 9d21dbd..43a3915 100644
 +      const WS_ACTIVE_LIFT = 24
 +      const WS_ACTIVE_ALPHA = 22
 +      const HEAD_ACTIVE_SAT = 35
-+      const HEAD_ACTIVE_LIFT = WS_ACTIVE_LIFT + 4
++      const HEAD_ACTIVE_LIFT = WS_ACTIVE_LIFT + 8
 +      // The header sits above the box fill: same hue, a lighter rung of the
 +      // ladder (+10) and its own opacity ladder.
 +      const groupHeadStyleOf = (key) => {
