@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..5098867 100644
+index 9d21dbd..7462e15 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -847,7 +847,7 @@ index 9d21dbd..5098867 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4613,122 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4613,123 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -969,17 +969,18 @@ index 9d21dbd..5098867 100644
 +      // wash over the red box; the block lives on that surface, so it must
 +      // lighten the surface's own hue. Falls back to the workspace accent
 +      // when the block is not inside a styled group.
-+      const groupHoverTintOf = (key) => {
++      const groupFillOf = (key, lift, alpha) => {
 +        if (!groupBoxStyleOf(key)) return null
-+        const entry = styleEntry(key)
-+        const t = groupToneOf(entry)
++        const t = groupToneOf(styleEntry(key))
 +        const hue = t.hue === null ? 0 : t.hue
-+        return 'hsl(' + hue + ' ' + t.saturation + '% ' + Math.min(100, t.lightness + 6) + '% / 12%)'
++        return 'hsl(' + hue + ' ' + t.saturation + '% '
++          + Math.min(100, t.lightness + lift) + '% / ' + alpha + '%)'
 +      }
++      const groupHoverTintOf = (key) => groupFillOf(key, 12, 10)
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +4991,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +4992,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -988,21 +989,21 @@ index 9d21dbd..5098867 100644
              }
            }
          }
-@@ -6884,7 +7062,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7063,7 @@ window.__ModuleLoader__.load({
          })
        }
  
 -      const renderWorkspaceEntry = (entry, depth, pulse) => {
-+      const renderWorkspaceEntry = (entry, depth, pulse, groupTint) => {
++      const renderWorkspaceEntry = (entry, depth, pulse, groupTint, groupKey) => {
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7111,32 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7112,41 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
 -          rows.push(...renderLevelRows(workspace.sub, depth + 1))
-+          rows.push(...renderLevelRows(workspace.sub, depth + 1, groupTint))
++          rows.push(...renderLevelRows(workspace.sub, depth + 1, groupTint, groupKey))
          }
 -        rows.push(...renderSessionTree(workspace, depth + 1))
 -        return rows
@@ -1022,42 +1023,51 @@ index 9d21dbd..5098867 100644
 +        const wsHoverTint = groupTint || (wsColor
 +          ? 'color-mix(in srgb, ' + wsColor + ' 8%, transparent)'
 +          : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 7%, transparent)')
++        // The selected block must stay in the same colour family as the group
++        // it sits on. A plain white wash over a dark tinted box reads as dirty
++        // grey, so derive the active fill from the enclosing group tone too.
++        const wsActiveTint = wsActive
++          ? (groupKey && groupFillOf(groupKey, 18, 14))
++            || (wsColor
++              ? 'color-mix(in srgb, ' + wsColor + ' 14%, transparent)'
++              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)')
++          : null
 +        return [E('div', {
 +          key: 'wsblock-' + workspace.workspaceId,
 +          className: cls('bw-ws-block', wsActive && 'bw-ws-active', wsHoverTint && 'bw-ws-hover-tint'),
 +          style: {
-+            ...(wsActive ? { backgroundColor: 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)' } : null),
++            ...(wsActiveTint ? { backgroundColor: wsActiveTint } : null),
 +            ...(wsHoverTint ? { '--bw-ws-hover-tint': wsHoverTint } : null),
 +          },
 +        }, ...rows)]
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7170,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7180,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
 -      const renderLevelRows = (level, depth) => {
-+      const renderLevelRows = (level, depth, groupTint) => {
++      const renderLevelRows = (level, depth, groupTint, groupKey) => {
          const rows = []
          for (const item of levelSeqOf(level)) {
            rows.push(...(item.kind === 'ws'
 -            ? renderWorkspaceEntry({ workspace: item.entry }, depth, wsPulseOf(item.entry))
 -            : renderPlainFolder(item.node, depth)))
-+            ? renderWorkspaceEntry({ workspace: item.entry }, depth, wsPulseOf(item.entry), groupTint)
-+            : renderPlainFolder(item.node, depth, groupTint)))
++            ? renderWorkspaceEntry({ workspace: item.entry }, depth, wsPulseOf(item.entry), groupTint, groupKey)
++            : renderPlainFolder(item.node, depth, groupTint, groupKey)))
          }
          return rows
        }
  
 -      const renderPlainFolder = (node, depth) => {
 -        if (node.kind === 'ws') return renderWorkspaceEntry({ workspace: node.workspace }, depth, wsPulseOf(node.workspace))
-+      const renderPlainFolder = (node, depth, groupTint) => {
-+        if (node.kind === 'ws') return renderWorkspaceEntry({ workspace: node.workspace }, depth, wsPulseOf(node.workspace), groupTint)
++      const renderPlainFolder = (node, depth, groupTint, groupKey) => {
++        if (node.kind === 'ws') return renderWorkspaceEntry({ workspace: node.workspace }, depth, wsPulseOf(node.workspace), groupTint, groupKey)
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7189,10 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7199,10 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1069,7 +1079,7 @@ index 9d21dbd..5098867 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7202,28 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7212,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1087,14 +1097,15 @@ index 9d21dbd..5098867 100644
 +        // The nearest styled group owns the block hover fill; a plain folder
 +        // (no bg) simply passes its own inherited tint down unchanged.
 +        const childTint = groupHoverTintOf('folder:' + idPath) || groupTint
++        const childKey = boxStyle ? 'folder:' + idPath : groupKey
          if (expanded) {
            for (const item of levelSeqOf(node)) {
 -            rows.push(...(item.kind === 'ws'
 -              ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry))
 -              : renderPlainFolder(item.node, depth + 1)))
 +            children.push(...(item.kind === 'ws'
-+              ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry), childTint)
-+              : renderPlainFolder(item.node, depth + 1, childTint)))
++              ? renderWorkspaceEntry({ workspace: item.entry }, depth + 1, wsPulseOf(item.entry), childTint, childKey)
++              : renderPlainFolder(item.node, depth + 1, childTint, childKey)))
            }
          }
 -        return rows
@@ -1105,7 +1116,7 @@ index 9d21dbd..5098867 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8180,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8191,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1128,7 +1139,7 @@ index 9d21dbd..5098867 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8235,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8246,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1158,7 +1169,7 @@ index 9d21dbd..5098867 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8349,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8360,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1167,7 +1178,7 @@ index 9d21dbd..5098867 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8365,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8376,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1185,7 +1196,7 @@ index 9d21dbd..5098867 100644
          }
        }
  
-@@ -8260,10 +8484,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8495,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1198,7 +1209,7 @@ index 9d21dbd..5098867 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8496,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8507,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1207,7 +1218,7 @@ index 9d21dbd..5098867 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8507,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8518,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1216,7 +1227,7 @@ index 9d21dbd..5098867 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8516,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8527,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1230,7 +1241,7 @@ index 9d21dbd..5098867 100644
          }
        }
  
-@@ -8305,7 +8529,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8540,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1239,7 +1250,7 @@ index 9d21dbd..5098867 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8712,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8723,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1248,7 +1259,7 @@ index 9d21dbd..5098867 100644
            return undefined
          }
        }
-@@ -8565,12 +8789,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8800,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1263,7 +1274,7 @@ index 9d21dbd..5098867 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8804,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8815,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1272,7 +1283,7 @@ index 9d21dbd..5098867 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8875,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8886,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
