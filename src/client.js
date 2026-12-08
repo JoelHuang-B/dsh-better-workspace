@@ -4769,7 +4769,7 @@ window.__ModuleLoader__.load({
         const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 6, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
         return {
           '--bw-group-head-base': headAt(0),
-          '--bw-group-head-hover': headAt(8),
+          '--bw-group-head-hover': 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)',
           '--bw-group-head-active': active || headAt(6),
           '--bw-group-head-active-hover': activeHover || headAt(9),
         }

@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..85e78e5 100644
+index 9d21dbd..85f62a9 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -1199,7 +1199,7 @@ index 9d21dbd..85e78e5 100644
 +        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 6, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
 +        return {
 +          '--bw-group-head-base': headAt(0),
-+          '--bw-group-head-hover': headAt(8),
++          '--bw-group-head-hover': 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)',
 +          '--bw-group-head-active': active || headAt(6),
 +          '--bw-group-head-active-hover': activeHover || headAt(9),
 +        }
@@ -2143,7 +2143,7 @@ index 4f2e80b..32581e8 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..98a72f0 100644
+index 21b7b2c..78f34d5 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -2181,11 +2181,11 @@ index 21b7b2c..98a72f0 100644
 +      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
 +      // The name row is its own card: give it a visible wash on hover so the
 +      // row itself responds, not just the block fill behind it.
-+      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 7%,transparent)}',
++      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 10%,transparent)}',
 +      '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}',
 +      '.bw-session-row{isolation:isolate}',
 +      '.bw-session-row:not(.bw-row-current):hover,.bw-session-row:not(.bw-row-current).menu-open{background:transparent}',
-+      '.bw-session-row:not(.bw-row-current):hover::before,.bw-session-row:not(.bw-row-current).menu-open::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 3%,transparent);z-index:-1;pointer-events:none}',
++      '.bw-session-row:not(.bw-row-current):hover::before,.bw-session-row:not(.bw-row-current).menu-open::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 10%,transparent);z-index:-1;pointer-events:none}',
 +      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current{background:transparent!important}',
 +      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 8%,transparent)}',
 +      '.bw-group-box > .bw-row:first-child{border-radius:8px 8px 0 0}',
