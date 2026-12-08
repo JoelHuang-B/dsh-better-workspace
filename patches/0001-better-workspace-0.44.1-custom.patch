@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..01fe620 100644
+index 9d21dbd..be31b43 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -101,7 +101,7 @@ index 9d21dbd..01fe620 100644
  
      /* ---------- auto palette slots + theme resolution (v0.25.0, pure) ---------- */
      /**
-@@ -2177,57 +2206,23 @@ window.__ModuleLoader__.load({
+@@ -2177,57 +2206,22 @@ window.__ModuleLoader__.load({
      /* ---------- end of the auto palette slot block ---------- */
  
  
@@ -142,10 +142,10 @@ index 9d21dbd..01fe620 100644
 -    // outline enabled — an upgrade must not silently restyle an existing tree.
 +    /* ------------------- appearance: defaults ------------------- */
 +
-+    // v0.45.0 lite appearance: color, weight and shadow only. Glow and the
-+    // text outline were retired — both read as noise on a clean theme.
-+    const DEFAULT_APPEARANCE = { color: '', weight: 0, shadow: false }
-+    const APPEARANCE_FIELDS = ['color', 'weight', 'shadow']
++    // Appearance is colour + weight only. Glow, the text outline and the
++    // text shadow were retired — all three read as noise on a clean theme.
++    const DEFAULT_APPEARANCE = { color: '', weight: 0 }
++    const APPEARANCE_FIELDS = ['color', 'weight']
 +    // Persisted values arrive from older versions: unknown keys are ignored,
 +    // missing keys fall back to the default.
      const readAppearance = (raw) => {
@@ -154,7 +154,7 @@ index 9d21dbd..01fe620 100644
          color: typeof src.color === 'string' ? src.color : '',
 -        glow: Math.max(0, Number(src.glow) || 0),
          weight: Number(src.weight) || 0,
-         shadow: src.shadow === true,
+-        shadow: src.shadow === true,
 -        stroke: src.stroke !== false,
 -        strokeWidth: src.strokeWidth === undefined ? DEFAULT_APPEARANCE.strokeWidth : clampStrokeWidth(src.strokeWidth),
 -        strokeColor: typeof src.strokeColor === 'string' && src.strokeColor !== '' ? src.strokeColor : DEFAULT_APPEARANCE.strokeColor,
@@ -168,7 +168,7 @@ index 9d21dbd..01fe620 100644
      const mergeAppearance = (base, entry) => {
        if (!entry || typeof entry !== 'object') return readAppearance(base)
        const merged = { ...base }
-@@ -2236,66 +2231,68 @@ window.__ModuleLoader__.load({
+@@ -2236,66 +2230,68 @@ window.__ModuleLoader__.load({
        }
        return readAppearance(merged)
      }
@@ -291,7 +291,7 @@ index 9d21dbd..01fe620 100644
  
      // rc.1 keyboard trigger, mirroring the shared menu's own getTriggerProps:
      // ContextMenu or Shift+F10 opens the row menu and the row itself is
-@@ -2314,7 +2311,7 @@ window.__ModuleLoader__.load({
+@@ -2314,7 +2310,7 @@ window.__ModuleLoader__.load({
        },
      }
  
@@ -300,7 +300,7 @@ index 9d21dbd..01fe620 100644
        const total = countWorkspaces(node)
        const iconEl = iconOf(iconMode, expanded)
        // Hidden status dots breathe on the icon; with the icon hidden (mode
-@@ -2327,7 +2324,7 @@ window.__ModuleLoader__.load({
+@@ -2327,7 +2323,7 @@ window.__ModuleLoader__.load({
          // the row grows by one row height on the dropped side, so the
          // insertion point is a real gap the block slides into (the user
          // report: a thin line is not "撑开让位").
@@ -309,7 +309,7 @@ index 9d21dbd..01fe620 100644
            dropSlot === 'before' && 'bw-slot-above',
            dropSlot === 'after' && 'bw-slot-below',
            dropInto && 'bw-drop-into', dropInto && 'bw-drop-into-strong'),
-@@ -2646,16 +2643,12 @@ window.__ModuleLoader__.load({
+@@ -2646,16 +2642,12 @@ window.__ModuleLoader__.load({
              onClick: (e) => { e.stopPropagation(); if (typeof onSelectToggle === 'function') onSelectToggle(node.id) },
            }, selected ? icon('IconCheckOutlineRegular', 12) : null)
            : null,
@@ -332,7 +332,7 @@ index 9d21dbd..01fe620 100644
          ),
          E('span', { className: 'bw-row-label bw-title', ref: marquee.titleRef }, title),
          // Official blank rows carry no time, no pin, no actions (a standing
-@@ -2663,6 +2656,17 @@ window.__ModuleLoader__.load({
+@@ -2663,6 +2655,17 @@ window.__ModuleLoader__.load({
          !node.blank ? E('span', { className: 'bw-row-time' }, timeLabel(node.updatedAt, now, t)) : null,
          trailingNode,
          !node.blank && node.pinned ? E('span', { className: 'bw-pin-indicator', role: 'img', 'aria-label': pinnedTitle || undefined, title: pinnedTitle || undefined }, icon('IconPinFillRegular', 13)) : null,
@@ -350,7 +350,7 @@ index 9d21dbd..01fe620 100644
          strip,
        )
        if (hoverCard) {
-@@ -2816,11 +2820,6 @@ window.__ModuleLoader__.load({
+@@ -2816,11 +2819,6 @@ window.__ModuleLoader__.load({
      /* --------------------- customization dialog ----------------------- */
  
      const SWATCHES = ['', '#5b8def', '#3fb950', '#d29922', '#f85149', '#a371f7', '#39c5cf', '#ec6cb9', '#ff9f45', '#6e7681']
@@ -362,7 +362,7 @@ index 9d21dbd..01fe620 100644
      const ICON_CHOICES = [
        'solid', 'outline', 'none',
        'IconProjectAddOutline16', 'IconBranchOutline16', 'IconArchiveOutline20', 'IconCodeOutline16',
-@@ -3014,14 +3013,11 @@ window.__ModuleLoader__.load({
+@@ -3014,14 +3012,11 @@ window.__ModuleLoader__.load({
  
      /**
       * Appearance controls shared by the per-row dialog and the settings card's
@@ -377,29 +377,51 @@ index 9d21dbd..01fe620 100644
 +     * text outline; the dialog also carries the global icon/rail-only switch.
       */
 -    function AppearanceControls({ value, onChange, allowIcon, t }) {
-+    function AppearanceControls({ value, onChange, allowIcon, colorIconRailOnly, t }) {
++    function AppearanceControls({ value, onChange, allowIcon, colorIconRailOnly, hidePreview, t }) {
        const appearance = readAppearance(value)
        // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
        // controls must show/preview the colour that token paints right now.
-@@ -3030,12 +3026,8 @@ window.__ModuleLoader__.load({
+@@ -3030,33 +3025,12 @@ window.__ModuleLoader__.load({
        // in the draft, so committing without touching the colour keeps the token
        // (and with it the theme-following behaviour).
        const color = resolveColorValue(appearance.color || '')
 -      const glow = appearance.glow
        const weight = appearance.weight
-       const shadow = appearance.shadow
+-      const shadow = appearance.shadow
 -      const stroke = appearance.stroke
 -      const strokeWidth = appearance.strokeWidth
 -      const strokeColor = appearance.strokeColor
        const iconMode = value && value.icon ? value.icon : 'solid'
        // The glyph this choice actually resolves to on THIS host: a value saved
        // before the host renamed its icon set still highlights a real cell.
-@@ -3066,26 +3058,7 @@ window.__ModuleLoader__.load({
+       const activeGlyph = resolveIconName(iconMode)
+-      // Issue #24: the picker grew an Emoji tab; keep its tab and free-input
+-      // draft in sync with the committed value without resetting the draft on
+-      // an invalid mid-IME composition.
+-      const [iconTab, setIconTab] = React.useState(isEmojiIcon(iconMode) ? 'emoji' : 'icons')
+-      const [emojiDraft, setEmojiDraft] = React.useState(emojiIconValue(iconMode))
+-      React.useEffect(() => {
+-        const next = emojiIconValue(iconMode)
+-        setEmojiDraft(next)
+-        if (next !== '') setIconTab('emoji')
+-      }, [iconMode])
+       const patch = (next) => { if (typeof onChange === 'function') onChange(next) }
+-      const chooseEmoji = (raw) => {
+-        const parsed = parseEmojiIcon(raw)
+-        if (parsed === '') return
+-        setEmojiDraft(parsed)
+-        patch({ icon: ICON_EMOJI_PREFIX + parsed })
+-      }
+       const channels = colorToRgb(color)
+       const setChannel = (index, raw) => {
+         const n = Math.max(0, Math.min(255, parseInt(raw, 10) || 0))
+@@ -3065,27 +3039,6 @@ window.__ModuleLoader__.load({
+         next[index] = n
          patch({ color: rgbToHex(next[0], next[1], next[2]) })
        }
-       const previewShadows = []
+-      const previewShadows = []
 -      if (glow > 0 && color) previewShadows.push('0 0 ' + glow + 'px ' + color)
-       if (shadow) previewShadows.push('1px 1px 2px rgba(0,0,0,.85)')
+-      if (shadow) previewShadows.push('1px 1px 2px rgba(0,0,0,.85)')
 -      // The preview must show the REAL outline: with no custom color the pole
 -      // comes from the preview text's own computed color, so it reads correctly
 -      // in the current theme (including a background plugin's light/dark flip).
@@ -421,7 +443,7 @@ index 9d21dbd..01fe620 100644
        return E('div', { className: 'bw-appearance' },
          E('div', { className: 'bw-field' },
            t('custom.color'),
-@@ -3120,22 +3093,6 @@ window.__ModuleLoader__.load({
+@@ -3120,22 +3073,6 @@ window.__ModuleLoader__.load({
              )),
            ),
          ),
@@ -444,10 +466,17 @@ index 9d21dbd..01fe620 100644
          E('div', { className: 'bw-field' },
            t('custom.weight'),
            E('div', { className: 'bw-seg' },
-@@ -3154,53 +3111,6 @@ window.__ModuleLoader__.load({
-             E('button', { type: 'button', className: cls('bw-seg-btn', shadow && 'bw-seg-btn-active'), onClick: () => patch({ shadow: true }) }, t('settings.on')),
+@@ -3147,106 +3084,9 @@ window.__ModuleLoader__.load({
+             }, wt === 400 ? t('custom.weight.regular') : wt === 500 ? t('custom.weight.medium') : wt === 600 ? t('custom.weight.semibold') : t('custom.weight.bold'))),
            ),
          ),
+-        E('div', { className: 'bw-field' },
+-          t('custom.shadow'),
+-          E('div', { className: 'bw-seg' },
+-            E('button', { type: 'button', className: cls('bw-seg-btn', !shadow && 'bw-seg-btn-active'), onClick: () => patch({ shadow: false }) }, t('custom.none')),
+-            E('button', { type: 'button', className: cls('bw-seg-btn', shadow && 'bw-seg-btn-active'), onClick: () => patch({ shadow: true }) }, t('settings.on')),
+-          ),
+-        ),
 -        E('div', { className: 'bw-field' },
 -          t('custom.stroke'),
 -          E('div', { className: 'bw-seg' },
@@ -497,9 +526,60 @@ index 9d21dbd..01fe620 100644
 -        ),
          allowIcon ? E('div', { className: 'bw-field' },
            t('custom.icon'),
-           E('div', { className: 'bw-icon-tabs', role: 'tablist', 'aria-label': t('custom.icon') },
-@@ -3263,13 +3173,12 @@ window.__ModuleLoader__.load({
-         E('div', { className: 'bw-field' },
+-          E('div', { className: 'bw-icon-tabs', role: 'tablist', 'aria-label': t('custom.icon') },
+-            E('button', {
+-              type: 'button',
+-              role: 'tab',
+-              'aria-selected': iconTab === 'icons',
+-              className: cls('bw-icon-tab', iconTab === 'icons' && 'bw-icon-tab-active'),
+-              onClick: () => setIconTab('icons'),
+-            }, t('custom.icon.defaults')),
+-            E('button', {
+-              type: 'button',
+-              role: 'tab',
+-              'aria-selected': iconTab === 'emoji',
+-              className: cls('bw-icon-tab', iconTab === 'emoji' && 'bw-icon-tab-active'),
+-              onClick: () => setIconTab('emoji'),
+-            }, t('custom.icon.emoji')),
+-          ),
+-          iconTab === 'emoji'
+-            ? E('div', { className: 'bw-emoji-panel' },
+-              E('div', { className: 'bw-icon-grid bw-emoji-grid' },
+-                EMOJI_CHOICES.map((mode) => E('button', {
+-                  key: mode,
+-                  type: 'button',
+-                  className: cls('bw-icon-cell', 'bw-emoji-cell', iconMode === mode && 'bw-icon-cell-active'),
+-                  title: mode.slice(ICON_EMOJI_PREFIX.length),
+-                  'aria-label': mode.slice(ICON_EMOJI_PREFIX.length),
+-                  onClick: () => chooseEmoji(mode.slice(ICON_EMOJI_PREFIX.length)),
+-                }, E('span', { className: 'bw-icon-emoji', 'aria-hidden': 'true' }, mode.slice(ICON_EMOJI_PREFIX.length)))),
+-              ),
+-              E('div', { className: 'bw-emoji-custom' },
+-                E('input', {
+-                  type: 'text',
+-                  className: 'bw-emoji-input',
+-                  value: emojiDraft,
+-                  maxLength: 24,
+-                  placeholder: '😀',
+-                  'aria-label': t('custom.icon.emoji'),
+-                  spellCheck: false,
+-                  autoComplete: 'off',
+-                  onChange: (e) => { const raw = e.target.value; setEmojiDraft(raw); chooseEmoji(raw) },
+-                }),
+-              ),
+-              E('div', { className: 'bw-hint' }, t('custom.icon.emojiHint')),
+-            )
+-            : E('div', { className: 'bw-icon-grid' },
++          E('div', { className: 'bw-icon-grid' },
+               ICON_PICKER_CHOICES.map((mode) => E('button', {
+                 key: mode,
+                 type: 'button',
+@@ -3260,16 +3100,14 @@ window.__ModuleLoader__.load({
+               }, mode === 'none' ? E('span', { className: 'bw-icon-none' }) : iconOf(mode, false))),
+             ),
+         ) : null,
+-        E('div', { className: 'bw-field' },
++        hidePreview ? null : E('div', { className: 'bw-field' },
            t('custom.preview'),
            E('div', {
 -            ref: previewRef,
@@ -508,13 +588,13 @@ index 9d21dbd..01fe620 100644
 -              color: color || undefined,
 +              ...(colorIconRailOnly ? null : { color: color || undefined }),
                fontWeight: weight > 0 ? weight : undefined,
-               textShadow: previewShadows.length > 0 ? previewShadows.join(',') : undefined,
+-              textShadow: previewShadows.length > 0 ? previewShadows.join(',') : undefined,
 -              ...(previewStroke || null),
 +              ...(colorIconRailOnly && color ? { '--bw-preview-icon-color': color } : null),
              },
            },
              allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
-@@ -3285,14 +3194,18 @@ window.__ModuleLoader__.load({
+@@ -3285,14 +3123,18 @@ window.__ModuleLoader__.load({
       * solid icon) clears the row's entry instead of pinning a redundant copy;
       * Reset removes the entry outright.
       */
@@ -534,7 +614,7 @@ index 9d21dbd..01fe620 100644
        // The seed reads the CURRENT initial through a ref, and the effect keys
        // on the edited row (seedKey) instead of the initial object: the owner
        // rebuilds that object on every render, and a running Session re-renders
-@@ -3301,28 +3214,74 @@ window.__ModuleLoader__.load({
+@@ -3301,28 +3143,73 @@ window.__ModuleLoader__.load({
        // default" report). Only opening the dialog or switching rows re-seeds.
        const initialRef = React.useRef(initial)
        initialRef.current = initial
@@ -571,7 +651,7 @@ index 9d21dbd..01fe620 100644
            color: draft.color,
 -          glow: draft.glow,
            weight: draft.weight > 0 ? draft.weight : undefined,
-           shadow: draft.shadow || undefined,
+-          shadow: draft.shadow || undefined,
 -          stroke: draft.stroke,
 -          strokeWidth: draft.strokeWidth,
            ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
@@ -614,10 +694,30 @@ index 9d21dbd..01fe620 100644
        return E(ui.Modal, {
          open: true,
          onClose,
-@@ -3337,6 +3296,161 @@ window.__ModuleLoader__.load({
+@@ -3337,6 +3224,168 @@ window.__ModuleLoader__.load({
          ),
        },
          E('div', { className: 'bw-modal-body' },
++          E('div', { className: 'bw-field bw-field-preview' },
++            E('div', {
++              className: cls('bw-group-preview', !allowGroupTone && 'bw-preview'),
++              style: allowGroupTone
++                ? {
++                  background: previewColor || undefined,
++                  borderRadius: tone.radius + 'px',
++                }
++                : undefined,
++            },
++              E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
++              E('span', {
++                className: 'bw-preview-label',
++                style: {
++                  color: draft.color ? resolveColorValue(draft.color) : undefined,
++                  fontWeight: draft.weight > 0 ? draft.weight : undefined,
++                },
++              }, t('custom.preview.sample')),
++            ),
++          ),
 +          E('div', { className: 'bw-setting-row' },
 +            E('div', { className: 'bw-setting-label' }, t('custom.colorIconRailOnly')),
 +            E('button', {
@@ -759,32 +859,20 @@ index 9d21dbd..01fe620 100644
 +              }),
 +              E('span', { className: 'bw-range-value' }, globalTone.activeAlpha + '%'),
 +            ),
-+            E('div', { className: 'bw-field' },
-+              t('custom.preview'),
-+              E('div', {
-+                className: 'bw-group-preview',
-+                style: {
-+                  background: previewColor || undefined,
-+                  borderRadius: tone.radius + 'px',
-+                },
-+              },
-+                E('span', { className: 'bw-preview-icon' }, iconOf('solid', true)),
-+                E('span', null, t('custom.preview.sample')),
-+              ),
-+            ),
 +          ) : null,
            E(AppearanceControls, {
              value: draft,
              // patch.icon must WIN: the trailing fallback only fills the
-@@ -3344,6 +3458,7 @@ window.__ModuleLoader__.load({
+@@ -3344,6 +3393,8 @@ window.__ModuleLoader__.load({
              // (issue #9: the old spelling made the icon grid a no-op).
              onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
              allowIcon,
 +            colorIconRailOnly: colorIconRailOnly === true,
++            hidePreview: true,
              t,
            }),
          ),
-@@ -3385,8 +3500,7 @@ window.__ModuleLoader__.load({
+@@ -3385,8 +3436,7 @@ window.__ModuleLoader__.load({
          ? workspaceGroupModeOf(useStore(s => s.workspaceGroupMode), useStore(s => s.workspaceTitleSlash))
          : 'disk'
        // Default appearance: the base every row inherits unless it carries its
@@ -794,7 +882,7 @@ index 9d21dbd..01fe620 100644
        const appearance = readAppearance(prefs.appearance)
        const setPref = (key, value) => {
          if (actions && typeof actions.setPref === 'function') actions.setPref(key, value)
-@@ -3580,6 +3694,7 @@ window.__ModuleLoader__.load({
+@@ -3580,6 +3630,7 @@ window.__ModuleLoader__.load({
              value: appearance,
              onChange: (patch) => setAppearance({ ...appearance, ...patch }),
              allowIcon: false,
@@ -802,7 +890,7 @@ index 9d21dbd..01fe620 100644
              t,
            }),
            E('div', { style: { marginTop: 10 } },
-@@ -3954,13 +4069,24 @@ window.__ModuleLoader__.load({
+@@ -3954,13 +4005,24 @@ window.__ModuleLoader__.load({
        const activeContextMenu = useActiveContextMenu(contextMenuFaceOf)
  
        if (typeof useWorkspaces !== 'function' || typeof useSessions !== 'function') {
@@ -829,7 +917,7 @@ index 9d21dbd..01fe620 100644
  
        const storedItems = useWorkspaces(s => s.items)
        // Official rc.2 first-use naming (see withDisplayTitles): every surface
-@@ -4042,6 +4168,9 @@ window.__ModuleLoader__.load({
+@@ -4042,6 +4104,9 @@ window.__ModuleLoader__.load({
        // Auto color + icon for new items (v0.24.0). Default OFF: absent key =
        // off, so every existing snapshot keeps its behavior untouched.
        const autoStyle = prefsMap.autoStyle === true
@@ -839,7 +927,7 @@ index 9d21dbd..01fe620 100644
        // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
        // stored `auto:N` token reads the live theme, but a read alone never
        // repaints — without this subscription the rows kept the light pool after
-@@ -4285,47 +4414,8 @@ window.__ModuleLoader__.load({
+@@ -4285,47 +4350,8 @@ window.__ModuleLoader__.load({
          }
        }, [list ? list.byId : null])
  
@@ -888,7 +976,7 @@ index 9d21dbd..01fe620 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4620,134 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4556,134 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -1032,7 +1120,7 @@ index 9d21dbd..01fe620 100644
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +5010,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +4946,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -1041,7 +1129,7 @@ index 9d21dbd..01fe620 100644
              }
            }
          }
-@@ -6884,7 +7081,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7017,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -1050,7 +1138,7 @@ index 9d21dbd..01fe620 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7130,46 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7066,46 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1100,7 +1188,7 @@ index 9d21dbd..01fe620 100644
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7203,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7139,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1124,7 +1212,7 @@ index 9d21dbd..01fe620 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7222,16 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7158,16 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1142,7 +1230,7 @@ index 9d21dbd..01fe620 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7241,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7177,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1179,7 +1267,7 @@ index 9d21dbd..01fe620 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8220,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8156,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1202,7 +1290,7 @@ index 9d21dbd..01fe620 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8275,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8211,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1232,7 +1320,7 @@ index 9d21dbd..01fe620 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8389,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8325,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1241,7 +1329,7 @@ index 9d21dbd..01fe620 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8405,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8341,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1259,7 +1347,7 @@ index 9d21dbd..01fe620 100644
          }
        }
  
-@@ -8260,10 +8524,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8460,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1272,7 +1360,7 @@ index 9d21dbd..01fe620 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8536,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8472,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1281,7 +1369,7 @@ index 9d21dbd..01fe620 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8547,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8483,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1290,7 +1378,7 @@ index 9d21dbd..01fe620 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8556,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8492,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1304,7 +1392,7 @@ index 9d21dbd..01fe620 100644
          }
        }
  
-@@ -8305,7 +8569,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8505,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1313,7 +1401,7 @@ index 9d21dbd..01fe620 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8752,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8688,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1322,7 +1410,7 @@ index 9d21dbd..01fe620 100644
            return undefined
          }
        }
-@@ -8565,12 +8829,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8765,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1337,7 +1425,7 @@ index 9d21dbd..01fe620 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8844,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8780,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1346,7 +1434,7 @@ index 9d21dbd..01fe620 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8915,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8851,7 @@ window.__ModuleLoader__.load({
      }
  
      return {

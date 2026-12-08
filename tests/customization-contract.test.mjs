@@ -23,6 +23,9 @@ const cases = [
   ['folder dialog edits the group background', js.includes('readGroupTone') && js.includes('custom.groupBg') && js.includes('custom.groupHue') && js.includes('groupToneColorOf')],
   ['group background exposes a hue strip', css.includes('.bw-hue-slider') && js.includes('bw-hue-slider')],
   ['all 21 locales label the group background', locales.split("'custom.groupBg':").length - 1 === 21 && locales.split("'custom.groupHue':").length - 1 === 21],
+  ['the live preview leads the dialog body', js.includes('bw-field-preview') && js.indexOf('bw-field-preview') < js.indexOf("t('custom.colorIconRailOnly')")],
+  ['the font shadow option is gone', !js.includes("t('custom.shadow')") && !js.includes('shadow: src.shadow')],
+  ['the emoji picker is gone', !js.includes("t('custom.icon.emoji')") && !js.includes('bw-emoji-panel')],
   ['replay patch covers the five shipped files', (patch.match(/^--- a\//gm) || []).length === 5],
 ];
 
