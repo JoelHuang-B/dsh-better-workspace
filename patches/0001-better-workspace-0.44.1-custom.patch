@@ -1,157 +1,5 @@
-diff --git a/README.md b/README.md
-index cd74803..172190b 100644
---- a/README.md
-+++ b/README.md
-@@ -1,4 +1,6 @@
--# dsh-better-workspace
-+# dsh-better-workspace-custom
-+
-+> 本仓库是 [dsh-better-workspace](https://github.com/KannaKuron/dsh-better-workspace) 0.44.1 的自定义 fork，独立打包为 `dsh-better-workspace-custom`，按本地 tarball 安装。上游 npm 包停用即可，两边不会互相覆盖；行 id 仍保留为 `better-workspace`，现有的外观自定义（styling）零迁移。
- 
- [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
- 
-@@ -44,11 +46,11 @@
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/3-appearance-dialog.png" alt="外观自定义弹窗(实时预览)"/></td>
--<td valign="top"><b>外观自定义</b><br/>右键任意一层(工作区分组 / 工作区 / 会话 / 会话分组)→「自定义外观」:颜色(预设色板 + 取色器 + RGB)、发光强度(0..14 拖动条,只作用于文字)、字体粗细、字体阴影开关、**字体描边**(开关 + 0.5–4px 粗细,**新安装默认关闭**——干净主题下描边更像浮凸噪点,配背景图时再打开;描边颜色默认**灰**,可改黑 / 白 / 任意取色,或选「自动」按字体颜色取反差色——浅色字配黑边、深色字配白边,并跟随主题与背景插件的界面明暗。升级安装不受影响:已开启描边的浏览器保持原样)、图标(与 dsh 图标库同族的 69 个,或任意一个 Emoji;图标选择分「默认图标 / Emoji」两个 tab,工作区与工作区分组专属),底部带实时预览。清除自定义一键复原。</td>
-+<td valign="top"><b>外观自定义</b><br/>右键任意一层(工作区分组 / 工作区 / 会话 / 会话分组)→「自定义外观」:颜色(预设色板 + 取色器 + RGB)、字体粗细、字体阴影开关、图标(与 dsh 图标库同族的 69 个,或任意一个 Emoji;图标选择分「默认图标 / Emoji」两个 tab,工作区与工作区分组专属),底部带实时预览。分组行另有一段「分组背景」:色相色阶实时调色,明度 / 纯度 / 背景透明度可跟随全局「分组配色」,也可单独调;另有圆角与「背景选中行深浅(全局)」,预览实时跟随。顶部新增全局开关「颜色只作用于图标和包含线」:开启后自定义颜色只绘制行图标与左侧包含线,文字保持主题默认颜色;开关对所有行生效。清除自定义一键复原。</td>
- </tr>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="外观自定义效果"/></td>
--<td valign="top"><b>改完即见</b><br/>颜色、文字发光、字体粗细、阴影与图标按行应用,和展开状态一起经 dsh 客户端 store 持久化在当前浏览器。</td>
-+<td valign="top"><b>改完即见</b><br/>颜色、字体粗细、阴影与图标按行应用,和展开状态一起经 dsh 客户端 store 持久化在当前浏览器。</td>
- </tr>
- </table>
- 
-@@ -62,7 +64,7 @@
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/4-settings-card.png" alt="插件设置卡片"/></td>
--<td valign="top"><b>设置卡片</b><br/>设置 → 插件 → 插件配置 里新增「更好的工作区」卡片(官方折叠卡片样式),提供<b>单链分组合并</b>开关(如 测试层1 下只有 AI交易 一个工作区时,合并显示为一行 测试层1/AI交易)、<b>状态呼吸灯</b>开关(被折叠藏起的状态灯沿层级向外冒泡呼吸发光,默认开)、<b>行密度</b>三档(紧凑 / 标准 / 宽松,默认=官方行高,v0.34.0 起)与<b>显示会话数</b>开关(行尾会话数角标,默认关=官方,v0.34.0 起);另有<b>默认外观</b>区——颜色 / 发光 / 字体粗细 / 字体阴影 / 字体描边开关 / 描边粗细一次配好,没有单独自定义过的行全部继承(描边新装默认关,其余同「无自定义」);另有一个「隐藏较早会话」时间窗(关闭 / 3 / 7 / 14 / 30 天,纯视图过滤)。设置随当前 DSH profile 持久化;展开状态与外观自定义另经 dsh 客户端 store 持久化在当前浏览器。</td>
-+<td valign="top"><b>设置卡片</b><br/>设置 → 插件 → 插件配置 里新增「更好的工作区」卡片(官方折叠卡片样式),提供<b>单链分组合并</b>开关(如 测试层1 下只有 AI交易 一个工作区时,合并显示为一行 测试层1/AI交易)、<b>状态呼吸灯</b>开关(被折叠藏起的状态灯沿层级向外冒泡呼吸发光,默认开)、<b>行密度</b>三档(紧凑 / 标准 / 宽松,默认=官方行高,v0.34.0 起)与<b>显示会话数</b>开关(行尾会话数角标,默认关=官方,v0.34.0 起);另有<b>默认外观</b>区——颜色 / 字体粗细 / 字体阴影一次配好,没有单独自定义过的行全部继承(同「无自定义」);另有一个「隐藏较早会话」时间窗(关闭 / 3 / 7 / 14 / 30 天,纯视图过滤)。设置随当前 DSH profile 持久化;展开状态与外观自定义另经 dsh 客户端 store 持久化在当前浏览器。</td>
- </tr>
- </table>
- 
-@@ -71,7 +73,7 @@
- - **文件夹式收起**:点工作区行 = 收起/展开该工作区的全部会话(收起后行上保留会话数角标;角标 v0.34.0 起默认隐藏、对齐官方,设置卡「显示会话数」可开);会话分组同样可收起;搜索时自动全部展开。
- - **隐藏较早会话(v0.41.0,PR #21)**:设置卡可选关闭 / 3 / 7 / 14 / 30 天。超过窗口没有更新的会话只是从视图隐藏——不归档、不改写任何会话数据,调回「关闭」立即恢复;当前会话、置顶、运行中 / 等待交互 / 刚完成、带子代理的会话与空白占位始终可见,搜索时显示全部。工作区计数、单列表与未分组视图同步。
- - **拖拽还原原版能力**:工作区行可拖拽——拖到另一工作区行上/下半即调整顺序(写回宿主 registry 序),拖到分组行中带则移动进该分组(改写名称前缀);**工作区分组行同样可拖拽(v0.36.0 起,三带悬停)**——拖到分组行时行分三个落区:上下 **30% 边带**=与该组**排序**(拖完立即重排、刷新后保留),**中带**=整组移入(组成员逐个改写名称前缀,与「重命名分组」同一语义;拖到自身/自己的子孙组上会被拒绝);**组行与工作区行同处一条混合序列(v0.36.5 起)**:一个层级里的行顺序只有一份(组行与裸工作区行交错),工作区可以拖到分组行的边带插到该组前面/后面,分组也可以拖到工作区行前面/后面——不再有「组永远排在裸工作区之前」的限制;拖到**另一层**的边带是**放置**(v0.36.6):工作区离开原组(或进入目标层)并插到落点,「插到第一个」画哪落哪(跨磁盘层不放行——磁盘层是文件系统事实);**拖入黑框统一(v0.36.7)**:工作区行拖到分组行中带 = 改名前缀进组(黑框反馈);组行拖到**它所属的磁盘层工作区行 / 直接父级分组行**中带 = 整组「放入」该容器、排到该层末尾(标题与磁盘位置都不动,同一套黑框视觉)——排序走边带、放入走中带,两类操作视觉上彻底分开;**容器防环(v0.36.9)**:磁盘层的容器工作区不能被拖进它自己的名称组或子工作区——那会把容器改名成自己的子孙(如「工作/用户目录」甚至「<id>/用户目录」),现在整行拒绝、不留任何落点反馈,排序与放入父容器(v0.36.7)不受影响;**平级组嵌套与提升(v0.36.10)**:组行拖到平级组行的**中带**=变成它的**子组**(成员标题落到新组之下,`工作/平行帮` → `工作/Fis管理后台/平行帮`,天然不撞名——旧的并入语义会在双方都有同名子工作区时报 name-conflict、整树不动);组行拖到**另一层工作区行的边带**(同磁盘、不在自己子树内)=**整组提升**到那行所在层并锚定在落点旁(「把平行帮拖到和用户目录、工作平级」);已打开的排序槽不再锁死判定——指针推回行**中带**即可翻成放入黑框,嵌套与排序随时互切;**静止松手兜底**:Chromium 把指针静止约一秒后的松手吞成 dragend 时,按最后悬停的落点补提交(Esc 取消不受影响),不再「松手没反应」;**撑开让位(v0.36.4)**:进入排序边带立刻把目标行撑开一行(工作区行与分组行同一套视觉),判定按**行未撑开时的原始位置**算——指针停在槽空出的新区里保持当前方向不闪烁;槽已打开的行只按原始中线二选一(上半=插在前,下半=插在后,**不会翻成「移入」**),三带里的中带 INTO 只在首次进入时决定,随时可改主意;会话行可拖拽——同组内拖到另一会话上/下即调整顺序,拖到**别组的会话行**会把名字前缀改写到那个组(拖到根层的行 = 移出分组),拖到会话子分组行即移动进该分组,拖到**自己的工作区行**或**树里任何组外的地方**(含空白区域)同样移出分组 —— 拖拽期间工作区行整行高亮、树底部有一条淡虚线提示这个出口;带分组前缀的会话行右键还多一项「移出分组」。显示顺序 = 宿主手动序(分组行 = 父容器下的持久化组序),拖拽结果立即生效。**磁盘层是文件系统事实,不随拖拽改变**:跨磁盘层不放行(边带不接管光标、不画落点线),同磁盘层内按落点锚定。拖拽期间树形保持不变(v0.36.4):单链合并行不再临时展开、归组成功也不自动展开目标组——指针下的行不会突然换人,展开状态只在点击时改变。**会话分组拖拽与批量拖动(v0.44.0,issue #29)**:会话分组行可整组拖动(边带 = 与兄弟组排序、中带 = 变成子分组、拖到工作区行或空白 = 提升回根层,同层只换序不改标题);选中多个会话后拖拽其中任一行,整批一起落进目标分组——拖入会话组与批量「移动到分组…」是同一个提交。
--- **不丢原生能力**:会话行(打开/重命名/分叉/归档;**双击标题**重命名,v0.34.0 起;**右键是唯一菜单入口**——行内「⋯」已退役,悬停只留快捷钮,工作区行同样只留新会话钮,v0.35.1 起)、**官方行样式逐项对齐**(v0.34.0 起:恒定 16px 状态槽——运行转圈不再挤动标题、悬停 800ms 弹官方 HoverCard(标题/路径/时间/状态,可复制)、超长标题悬停匀速滚动、活动链工作区文件夹图标着蓝、拖放指示用官方斜纹图案)、每工作区「新会话」(点 + 总是先展开该工作区,让新会话立刻可见)、当前会话高亮、官方状态灯(蓝色运行环 / 琥珀待交互 / 绿色完成提醒)、**状态呼吸灯**(折叠藏起的状态灯向外冒泡:工作区/分组行图标按状态色呼吸发光——琥珀待交互/绿完成,自定义过发光的标题一起呼吸;运行中只在会话行本层蓝色呼吸,不外渗;可在设置关闭)、**活跃定时任务角标**(有活动 Schedule 的会话显示闹钟图标;v0.23.0 起直接渲染官方 `sidebar.session.row.leading` 座位的占用者,与官方行同源)、未分组会话兜底、界面文案跟随 DSH 的语言设置(内置 21 种语言,含简繁中文)。
-+- **不丢原生能力**:会话行(打开/重命名/分叉/归档;**双击标题**重命名,v0.34.0 起;**右键是唯一菜单入口**——行内「⋯」已退役,悬停只留快捷钮,工作区行同样只留新会话钮,v0.35.1 起)、**官方行样式逐项对齐**(v0.34.0 起:恒定 16px 状态槽——运行转圈不再挤动标题、悬停 800ms 弹官方 HoverCard(标题/路径/时间/状态,可复制)、超长标题悬停匀速滚动、活动链工作区文件夹图标着蓝、拖放指示用官方斜纹图案)、每工作区「新会话」(点 + 总是先展开该工作区,让新会话立刻可见)、当前会话高亮、官方状态灯(蓝色运行环 / 琥珀待交互 / 绿色完成提醒)、**状态呼吸灯**(折叠藏起的状态灯向外冒泡:工作区/分组行图标按状态色呼吸发光——琥珀待交互/绿完成,自定义过阴影的标题一起呼吸;运行中只在会话行本层蓝色呼吸,不外渗;可在设置关闭)、**活跃定时任务角标**(有活动 Schedule 的会话显示闹钟图标;v0.23.0 起直接渲染官方 `sidebar.session.row.leading` 座位的占用者,与官方行同源)、未分组会话兜底、界面文案跟随 DSH 的语言设置(内置 21 种语言,含简繁中文)。
- - **新增项自动配色 + 图标(v0.25.0,默认关闭)**:设置卡里一个开关,打开后**新创建的会话**自动分到一个内置色、**新工作区**再额外分到一个图标,懒得逐个设置的人直接开箱即用。颜色来自**定死的 13 个槽位**,每个槽位配**两色**——浅色主题用深色系、深色主题用亮色系——按「洗牌袋 + 近期回避窗口」抽取:一轮之内绝不重复,跨轮也不会立刻撞上刚出过的 3 个,连续新建几项肉眼可辨。**可读性是真达标**:每个色在**对应主题**背景下的对比度都 **≥4.5**,即 WCAG **正文级 AA**(对比度是脚本真算的,测试逐色断言;浅色主题按比纯白更暗的悬停面、深色主题按最亮的面这种保守取值)。行里存的是**槽位 id(`auto:3`)而不是色值**,所以**切换深浅主题时颜色自动换成同色系的另一套**,既不用重新设置,也不会失配。**只影响打开开关之后新建的项**:你手动设置过外观的行(存的是 hex)永不被覆盖,关闭开关也不回收已分配的样式,同一项不会被二次随机。图标从既有图标候选集里取、按宿主实际导出过滤;**图标只给工作区**——会话行的那个位置是官方状态灯与日程角标,没有图标位。
- - **Emoji 图标与分 tab 选择(v0.42.0,#24)**:外观面板的图标区拆成「默认图标 / Emoji」两个 tab。默认 tab 保留与 dsh 图标库同族的候选;Emoji tab 提供 66 个常用图标,也可直接输入任意 Emoji(最长 24 个 UTF-16 单元,拒绝纯文本),选中即写入实时预览。存的是 `emoji:<字符>` 前缀值,与旧图标名互不干扰;刷新、切主题后照常显示。图标仍只作用于工作区与工作区分组行。
- - **与会话 provider 图标插件共存(v0.42.0,#23)**:补上 `dsh-sidebar-session-provider-icon` 依赖的三处 DOM 契约(会话行 class token、标题 class 顺序、`session:` 行键),对方通过 MutationObserver 注入的 provider 徽标现在能正常出现在会话标题前;不需要对方改代码,也不影响本插件原有行布局。
-@@ -88,12 +90,16 @@
- 
- ## 安装
- 
-+本包不在 npm 上，按本地 tarball 安装：
-+
- ```bash
--dsh plugin --profile web add dsh-better-workspace   # npm 公开包
--# 源码与 Release: https://github.com/KannaKuron/dsh-better-workspace
-+pnpm pack                      # 产出 dsh-better-workspace-custom-<version>.tgz
-+dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
- ```
- 
--纯 JS、零构建、零 npm 依赖(只依赖 dsh 客户端基线模块),安装不触发任何构建脚本。装完**重启 DSH** 即生效。
-+纯 JS、零构建、零 npm 依赖(只依赖 dsh 客户端基线模块)，安装不触发任何构建脚本。tgz 必须留在磁盘上——profile 的依赖指向它，删掉后重新安装会失败。装完刷新页面；若侧栏没变化，**完全退出并重启 DSH**。
-+
-+升级本包：改版本号 → `pnpm pack` → 先移除再安装新 tgz（HMR 下同版本 / 同路径会被 `already-installed` 拒绝）。
- 
- <details>
- <summary>手动挂载(不用 CLI 时)</summary>
-@@ -103,7 +109,7 @@ dsh plugin --profile web add dsh-better-workspace   # npm 公开包
- ```yaml
- - insert:
-     - id: better-workspace
--      name: 'dsh-better-workspace'
-+      name: 'dsh-better-workspace-custom'
- ```
- 
- </details>
-@@ -128,7 +134,7 @@ DSH 的侧边栏浏览区是一个公开插槽 `sidebar.workspaces`(single),官
- - **rc.1 契约**:全局标准 hook 使用 `useSessionStatus` / `useSessionAccess`;会话/工作区行接入官方 `contextMenus`;会话行渲染官方 `sidebar.session.row.trailing` 与 `sidebar.session.row.leading` 座位(leading 是**列表**座位,v0.44.1 起按官方规则渲染**全部**占用者,`inject` 可选的装饰同样渲染);设置只注册官方插件面板的 `plugins.bundle.config` 座位。
- - **rc.2 契约**:官方 `Menu` 已删除 `getAnchorRect`,改用 `anchorRef`(元素锚点)与 `anchorPoint`(坐标锚点)。本插件两处弹层同时发送新旧两套 prop,rc.1 与 rc.2 都能正确定位;`ui-workspace` 删除的 `openWorkspaceMenu` / `openSessionMenu` 注入本插件未使用,`contextMenus.open` 新增的可选 `{button}` 与 `ui-slots` 新增的 `hoc` 座位类型也不影响现有路径。
- - **设置持久化**:插件 Config 只公开 `compactChains` / `statusPulse` / `styling` / `appearance` 四个 volatile 字段;其余视图偏好留在浏览器本地 store,不再尝试写宿主。跨端手动同步已随共享 `settings.yaml` 时代一起移除。
--- **用户数据迁移**:旧快照的 `workspaceTitleSlash` / 缺省 `stroke` 键 / 旧图标名仍按读时分代解析,升级不会改变既有外观与分组;这类兼容只针对**本插件自己的旧数据**,不针对旧宿主。
-+- **用户数据迁移**:旧快照的 `workspaceTitleSlash` / 已退役的 `glow` / `stroke` 键 / 旧图标名仍按读时分代解析,升级不会改变既有外观与分组;这类兼容只针对**本插件自己的旧数据**,不针对旧宿主。
- 
- ## 限制与路线图
- 
-diff --git a/README_EN.md b/README_EN.md
-index c64df47..4039e9d 100644
---- a/README_EN.md
-+++ b/README_EN.md
-@@ -1,4 +1,6 @@
--# dsh-better-workspace
-+# dsh-better-workspace-custom
-+
-+> A customized fork of [dsh-better-workspace](https://github.com/KannaKuron/dsh-better-workspace) 0.44.1, shipped as its own package (`dsh-better-workspace-custom`) and installed from a local tarball. Disable the upstream npm package; the two never overwrite each other. The plugin row id stays `better-workspace`, so existing appearance customizations carry over unchanged.
- 
- [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
- 
-@@ -44,11 +46,11 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/3-appearance-dialog.png" alt="Appearance dialog with live preview"/></td>
--<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), glow strength (0–14 slider, text only), font weight, font shadow, a <b>text outline</b> (toggle + 0.5–4px width, <b>off by default on fresh installs</b> — on a clean theme the rim reads as embossed noise, so turn it on when a background image needs it; its color is gray by default, with black / white / any-color picker and an Auto mode that derives the contrasting pole from the row's font color — light text gets a black rim, dark text a white one — following the theme or a background plugin's light/dark switch. Upgraded installs keep the outline they had), an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. Reset returns to default in one click.</td>
-+<td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) → Customize: color (swatches + picker + RGB), font weight, font shadow, an icon grid (69 icons from the dsh primitives family or any emoji, split into Default / Emoji tabs; workspace &amp; folder rows only), with a live preview at the bottom. Folder rows get an extra <b>Group background</b> section: a live hue strip, global-following lightness / saturation / background opacity (or per-group values), radius, and a global active-row depth dial; the preview follows live. A new global switch, <b>Color icons and rails only</b>, paints custom colors on row icons and the left rail while labels keep the theme default; it applies to every row. Reset returns to default in one click.</td>
- </tr>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="Custom appearance result"/></td>
--<td valign="top"><b>Applied immediately</b><br/>Color, text glow, font weight, shadow and icon apply per row and persist, together with expansion state, via the dsh client store in the current browser.</td>
-+<td valign="top"><b>Applied immediately</b><br/>Color, font weight, shadow and icon apply per row and persist, together with expansion state, via the dsh client store in the current browser.</td>
- </tr>
- </table>
- 
-@@ -62,7 +64,7 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
- <table>
- <tr>
- <td align="center" width="58%"><img src="docs/screenshots/4-settings-card.png" alt="Settings card"/></td>
--<td valign="top"><b>Settings card</b><br/>Settings → Plugins → Configuration adds a “Better Workspaces” card (official accordion style) with a <b>single-child-chain merge</b> toggle (e.g. level1 containing only AI trade renders as one row level1/AI trade) and a <b>status breathing light</b> toggle (status dots hidden by collapse bubble outward as breathing glows; on by default); a <b>default appearance</b> section configures color / glow / weight / shadow / outline toggle / outline width once for every row that was never customized (the outline ships off on fresh installs, the rest matches “no customization”); a <b>Hide older sessions</b> window (off / 3 / 7 / 14 / 30 days, a pure view filter) is right below. Settings persist for the current DSH profile; expansion state and styling additionally persist via the dsh client store in the browser.</td>
-+<td valign="top"><b>Settings card</b><br/>Settings → Plugins → Configuration adds a “Better Workspaces” card (official accordion style) with a <b>single-child-chain merge</b> toggle (e.g. level1 containing only AI trade renders as one row level1/AI trade) and a <b>status breathing light</b> toggle (status dots hidden by collapse bubble outward as breathing glows; on by default); a <b>default appearance</b> section configures color / weight / shadow once for every row that was never customized (matches “no customization”); a <b>Hide older sessions</b> window (off / 3 / 7 / 14 / 30 days, a pure view filter) is right below. Settings persist for the current DSH profile; expansion state and styling additionally persist via the dsh client store in the browser.</td>
- </tr>
- </table>
- 
-@@ -71,7 +73,7 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
- - **Folder-style collapse**: clicking a workspace row collapses/expands all of its sessions (the row keeps a session counter when collapsed); session groups collapse too; search force-expands everything.
- - **Hide older sessions (v0.41.0, PR #21)**: the settings card offers Off / 3 / 7 / 14 / 30 days. Sessions not updated within the window are hidden from the view only — nothing is archived and no session data is rewritten; choosing Off restores them immediately. The current session, pinned sessions, running / waiting / just-completed sessions, sessions with subagents, and blank placeholders always stay visible, and a search shows everything. Workspace counts, the flat list and the Ungrouped bucket follow the same window.
- - **Native drag restored**: drag a workspace row above/below another to reorder (writes back the host registry order) or onto a folder row to move it into that group (rewrites the title prefix); drag session rows to reorder inside their group, onto a row of ANOTHER group to move into that group (onto a root-level row to leave the group), onto a session-group row to move into it, or onto their OWN workspace row / anywhere outside a group (empty space included) to leave it — the workspace row highlights and the tree shows a faint dashed hint while such a drag is in flight; a grouped session row also offers "Move out of group" in its context menu. Display order = host manual order, drag results are visible immediately. **The disk layer is a filesystem fact and never changes through dragging**: a cross-level drop only re-groups the name prefix (the workspace lands at the end of its own disk level), same-level drops take the anchor order. While dragging a workspace, merged single-chain rows (e.g. work/A) temporarily re-expand into folder rows — every level of the path becomes a drop target, and chains merge back when the drag ends. **Session-group drags and batch drags (v0.44.0, issue #29)**: a session group can be dragged as a whole (outer bands sort it among its siblings, the middle band nests it, dropping on its workspace row or empty space lifts it), and dragging one of several selected sessions carries the entire selection into the target group — dragging into a session group and the batch “Move to group…” share one commit.
--- **Native capabilities kept**: open/rename/fork/archive sessions, per-workspace new-session (the + button always expands the workspace first so the new session is immediately visible), current-session highlight, official status dots (blue running ring / amber pending / green done), **status breathing lights** (dots hidden by collapse bubble outward: workspace/folder rows breathe on their icon in the status color — amber pending / green done, custom-glow labels breathe along; running breathes blue only on the session row itself and never relays; off-able in settings), **active-schedule badge** (alarm clock icon for sessions with active Schedule records; since v0.23.0 it renders the occupant of the shipped `sidebar.session.row.leading` seat, so it is the same mark the official row would show), ungrouped-session fallback, UI copy in 21 languages following the DSH language preference (Simplified and Traditional Chinese included).
-+- **Native capabilities kept**: open/rename/fork/archive sessions, per-workspace new-session (the + button always expands the workspace first so the new session is immediately visible), current-session highlight, official status dots (blue running ring / amber pending / green done), **status breathing lights** (dots hidden by collapse bubble outward: workspace/folder rows breathe on their icon in the status color — amber pending / green done, custom-shadow labels breathe along; running breathes blue only on the session row itself and never relays; off-able in settings), **active-schedule badge** (alarm clock icon for sessions with active Schedule records; since v0.23.0 it renders the occupant of the shipped `sidebar.session.row.leading` seat, so it is the same mark the official row would show), ungrouped-session fallback, UI copy in 21 languages following the DSH language preference (Simplified and Traditional Chinese included).
- - **Auto color + icon for new items (v0.25.0, off by default)**: one switch in the plugin settings card. Turn it on and every newly created session gets a built-in color while every new workspace additionally gets an icon — for anyone who would rather not style rows one by one. Colors come from **13 fixed slots**, each shipping **two colors** — a darker one for the light theme, a lighter one for the dark theme — drawn with a shuffle bag plus a recent-draw window: nothing repeats inside a cycle, a refill never starts with the last three colors, and items added in a row look clearly different. **The readability claim is real**: every entry keeps contrast **≥ 4.5** on its own theme's background, i.e. WCAG **normal-text AA** (computed by script and asserted per color in the test suite, measured against conservative surfaces: a hovered row darker than pure white in the light theme, the brightest surface in the dark theme). A row stores the **slot id (`auto:3`), not a hex**, so **switching between light and dark repaints it with the matching sibling color** — nothing to reconfigure and no mismatch. **Only items created after you turn it on are touched**: rows you styled by hand (stored as hex) are never overwritten, turning it off does not undo assignments, and an item is never randomized twice. Icons come from the existing icon candidate set, filtered by what the host actually exports — and **workspaces only**: the session row's cell belongs to the official status dot and schedule mark, so it has no icon slot.
- - **Emoji icons with tabs (v0.42.0, #24)**: the icon section of the appearance panel is split into **Default** and **Emoji** tabs. Default keeps the dsh-primitives candidates; Emoji offers 66 common glyphs plus a free-form field for any emoji (up to 24 UTF-16 units, plain text rejected), applied live to the preview. Values are stored as `emoji:<char>`, so they never collide with icon names, and survive reloads and theme switches. Icons still apply to workspace and workspace-folder rows only.
- - **Coexists with session-provider icon plugins (v0.42.0, #23)**: three DOM contracts expected by `dsh-sidebar-session-provider-icon` are now preserved (session-row class token, title class order, and the `session:` row key), so its MutationObserver-injected provider badge appears before session titles. The other plugin needs no change, and the existing row layout is unaffected.
-@@ -81,11 +83,14 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
- 
- ## Install
- 
-+This package is not published to npm; install it from a local tarball:
-+
- ```bash
--dsh plugin --profile web add dsh-better-workspace
-+pnpm pack                      # produces dsh-better-workspace-custom-<version>.tgz
-+dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
- ```
- 
--Plain JavaScript, zero build, zero npm dependencies (dsh client baseline modules only). Restart DSH after installing.
-+Plain JavaScript, zero build, zero npm dependencies (dsh client baseline modules only). Keep the tgz on disk — the profile dependency points at it. Refresh the page after installing; if the sidebar does not change, quit DSH completely and start it again.
- 
- ## How it works
- 
-@@ -105,7 +110,7 @@ Same `dsh-better-*` family, zero overlap: [dsh-better-sidebar](https://github.co
- - **rc.1 contract**: the global standard hooks are `useSessionStatus` / `useSessionAccess`; session/workspace rows use the shipped `contextMenus`; session rows render the shipped `sidebar.session.row.trailing` and `sidebar.session.row.leading` seats (leading is a **list** seat, so since v0.44.1 every occupant renders, including decorations registered without `inject`); settings register only the official `plugins.bundle.config` seat.
- - **rc.2 contract**: the shipped `Menu` dropped `getAnchorRect` in favour of `anchorRef` (element anchor) and `anchorPoint` (coordinate anchor). Both popovers send the old and new props, so positioning works on rc.1 and rc.2 alike; the `openWorkspaceMenu` / `openSessionMenu` injections removed from `ui-workspace` were never used here, and the optional `{button}` argument on `contextMenus.open` plus the new `hoc` slot kind leave the existing paths untouched.
- - **Settings persistence**: the plugin Config exposes only four volatile fields — `compactChains` / `statusPulse` / `styling` / `appearance`; other view preferences stay in the browser-local store and are never written to the host. Manual cross-device sync is gone with the shared `settings.yaml` era.
--- **User-data migration**: old snapshots with `workspaceTitleSlash`, a missing `stroke` key, or retired icon names are still read with per-era defaults, so upgrading never changes existing grouping or appearance. This compatibility covers **this plugin's own old data only**, not old hosts.
-+- **User-data migration**: old snapshots with `workspaceTitleSlash`, retired `glow` / `stroke` keys, or retired icon names are still read with per-era defaults, so upgrading never changes existing grouping or appearance. This compatibility covers **this plugin's own old data only**, not old hosts.
- 
- ## Limitations / roadmap
- 
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..4ced6b1 100644
+index 9d21dbd..5098867 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -999,7 +847,7 @@ index 9d21dbd..4ced6b1 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4613,113 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4613,122 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -1082,11 +930,17 @@ index 9d21dbd..4ced6b1 100644
 +        const t = groupToneOf(entry)
 +        if (t.opacity <= 0) return null
 +        const hue = t.hue === null ? 0 : t.hue
-+        const hsl = (alpha) => 'hsl(' + hue + ' ' + t.saturation + '% ' + t.lightness + '% / ' + (alpha / 100) + ')'
++        const hsl = (alpha, lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
++          + Math.max(0, Math.min(100, t.lightness + lift)) + '% / ' + (alpha / 100) + ')'
++        // Selection must read as "raised", not "sunken": the old formula added
++        // alpha on top of an already dark fill, which deepened the whole group
++        // until it looked black. Lift the lightness instead and keep the same
++        // opacity, so the active group is a lighter rung of the same hue.
++        const lift = t.activeAlpha * 0.6
 +        const radius = Number(entry.radius)
 +        return {
-+          '--bw-group-bg': hsl(t.opacity),
-+          '--bw-group-bg-active': hsl(Math.min(100, t.opacity + t.activeAlpha)),
++          '--bw-group-bg': hsl(t.opacity, 0),
++          '--bw-group-bg-active': hsl(t.opacity, lift),
 +          borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
 +        }
 +      }
@@ -1097,14 +951,17 @@ index 9d21dbd..4ced6b1 100644
 +        if (!entry || typeof entry.bg !== 'string' || entry.bg === '' || entry.bgOn === false) return null
 +        const t = groupToneOf(entry)
 +        const hue = t.hue === null ? 0 : t.hue
-+        const lit = Math.max(0, Math.min(100, t.lightness + 10))
-+        const headAt = (opacity) => 'hsl(' + hue + ' ' + t.saturation + '% ' + lit + '% / '
-+          + (Math.max(0, Math.min(100, opacity)) / 100) + ')'
++        const base = Math.max(0, Math.min(100, t.lightness + 10))
++        // Same rule as the box: the ladder moves brightness, never opacity, so
++        // hover/selection never turn the header denser and darker.
++        const headAt = (lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
++          + Math.max(0, Math.min(100, base + lift)) + '% / '
++          + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
 +        return {
-+          '--bw-group-head-base': headAt(t.headOpacity),
-+          '--bw-group-head-hover': headAt(t.headOpacity + 4),
-+          '--bw-group-head-active': headAt(t.headOpacity + 6),
-+          '--bw-group-head-active-hover': headAt(t.headOpacity + 10),
++          '--bw-group-head-base': headAt(0),
++          '--bw-group-head-hover': headAt(3),
++          '--bw-group-head-active': headAt(6),
++          '--bw-group-head-active-hover': headAt(9),
 +        }
 +      }
 +      // Hover fill for a workspace block follows the ENCLOSING group's tone.
@@ -1122,7 +979,7 @@ index 9d21dbd..4ced6b1 100644
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +4982,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +4991,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -1131,7 +988,7 @@ index 9d21dbd..4ced6b1 100644
              }
            }
          }
-@@ -6884,7 +7053,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7062,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -1140,7 +997,7 @@ index 9d21dbd..4ced6b1 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7102,32 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7111,32 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1176,7 +1033,7 @@ index 9d21dbd..4ced6b1 100644
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7161,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7170,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1200,7 +1057,7 @@ index 9d21dbd..4ced6b1 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7180,10 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7189,10 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1212,7 +1069,7 @@ index 9d21dbd..4ced6b1 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7193,28 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7202,28 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1248,7 +1105,7 @@ index 9d21dbd..4ced6b1 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8171,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8180,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1271,7 +1128,7 @@ index 9d21dbd..4ced6b1 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8226,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8235,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1301,7 +1158,7 @@ index 9d21dbd..4ced6b1 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8340,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8349,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1310,7 +1167,7 @@ index 9d21dbd..4ced6b1 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8356,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8365,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1328,7 +1185,7 @@ index 9d21dbd..4ced6b1 100644
          }
        }
  
-@@ -8260,10 +8475,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8484,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1341,7 +1198,7 @@ index 9d21dbd..4ced6b1 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8487,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8496,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1350,7 +1207,7 @@ index 9d21dbd..4ced6b1 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8498,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8507,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1359,7 +1216,7 @@ index 9d21dbd..4ced6b1 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8507,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8516,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1373,7 +1230,7 @@ index 9d21dbd..4ced6b1 100644
          }
        }
  
-@@ -8305,7 +8520,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8529,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1382,7 +1239,7 @@ index 9d21dbd..4ced6b1 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8703,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8712,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1391,7 +1248,7 @@ index 9d21dbd..4ced6b1 100644
            return undefined
          }
        }
-@@ -8565,12 +8780,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8789,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1406,7 +1263,7 @@ index 9d21dbd..4ced6b1 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8795,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8804,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1415,7 +1272,7 @@ index 9d21dbd..4ced6b1 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8866,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8875,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -1997,3 +1854,62 @@ index 21b7b2c..6490744 100644
        '.bw-preview-icon svg{width:18px;height:18px}',
        '.bw-preview-label{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;padding:3px;margin:-3px}',
        '.bw-pulse{animation:bw-breathe 1.8s ease-in-out infinite}',
+diff --git a/src/index.js b/src/index.js
+index dbba78e..9d01bc0 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1,5 +1,5 @@
+ /**
+- * dsh-better-workspace — host half (plain JavaScript, no build step).
++ * dsh-better-workspace-custom — host half (plain JavaScript, no build step).
+  *
+  * The feature lives in the client half (src/client.js): the hierarchy tree,
+  * the add-workspace flow, and view state (persisted in the browser through the
+@@ -8,7 +8,7 @@
+  */
+ import { registerTitleSource } from './title-source.js'
+ 
+-export const name = 'dsh-better-workspace'
++export const name = 'dsh-better-workspace-custom'
+ 
+ /**
+  * The schemastery module, resolved LAZILY: it is a PEER, so a profile whose
+@@ -28,7 +28,7 @@ try {
+ } catch (error) {
+   Schema = null
+   console.warn(
+-    '[dsh-better-workspace] @deepseek-ai/schemastery is not resolvable here; the row Config surface is absent'
++    '[dsh-better-workspace-custom] @deepseek-ai/schemastery is not resolvable here; the row Config surface is absent'
+     + ' (the browser features do not depend on it): ' + (error && error.message || String(error)),
+   )
+ }
+@@ -57,6 +57,6 @@ export async function apply(ctx) {
+     ? (msg) => ctx.logger.info(msg)
+     : (msg) => console.log(msg)
+   const registered = await registerTitleSource(ctx, log)
+-  log('[dsh-better-workspace] host half loaded; UI runs in the browser (client half)'
++  log('[dsh-better-workspace-custom] host half loaded; UI runs in the browser (client half)'
+     + (registered ? '; session title provenance projection registered' : '; title provenance unavailable'))
+ }
+diff --git a/src/title-source.js b/src/title-source.js
+index 82001c6..075db3e 100644
+--- a/src/title-source.js
++++ b/src/title-source.js
+@@ -50,7 +50,7 @@ export async function registerTitleSource(ctx, log = () => {}) {
+   try {
+     ({ z } = await import('zod'))
+   } catch (error) {
+-    log('[dsh-better-workspace] zod is not resolvable; session title provenance falls back to display heuristics: '
++    log('[dsh-better-workspace-custom] zod is not resolvable; session title provenance falls back to display heuristics: '
+       + (error && error.message || String(error)))
+     return false
+   }
+@@ -58,7 +58,7 @@ export async function registerTitleSource(ctx, log = () => {}) {
+     await ctx.sessionProjections.register(titleSourceProjection(z))
+     return true
+   } catch (error) {
+-    log('[dsh-better-workspace] title provenance projection was not registered; '
++    log('[dsh-better-workspace-custom] title provenance projection was not registered; '
+       + 'session titles fall back to display heuristics: ' + (error && error.message || String(error)))
+     return false
+   }
