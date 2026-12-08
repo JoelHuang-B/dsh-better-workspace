@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..eea6816 100644
+index 9d21dbd..da7f525 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -888,7 +888,7 @@ index 9d21dbd..eea6816 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4620,123 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4620,133 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -985,6 +985,13 @@ index 9d21dbd..eea6816 100644
 +          borderRadius: (Number.isFinite(radius) && radius > 0 ? radius : 8) + 'px',
 +        }
 +      }
++      // One shared rung for "selected": the workspace block and the group
++      // header must read as the same brightness, so both derive from the same
++      // lift/alpha. The header boosts saturation only, which keeps it the
++      // purer swatch without making it brighter than the block beneath it.
++      const WS_ACTIVE_LIFT = 24
++      const WS_ACTIVE_ALPHA = 22
++      const HEAD_ACTIVE_SAT = 25
 +      // The header sits above the box fill: same hue, a lighter rung of the
 +      // ladder (+10) and its own opacity ladder.
 +      const groupHeadStyleOf = (key) => {
@@ -998,11 +1005,13 @@ index 9d21dbd..eea6816 100644
 +        const headAt = (lift) => 'hsl(' + hue + ' ' + t.saturation + '% '
 +          + Math.max(0, Math.min(100, base + lift)) + '% / '
 +          + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
++        const active = groupFillOf(key, WS_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
++        const activeHover = groupFillOf(key, WS_ACTIVE_LIFT + 3, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
 +        return {
 +          '--bw-group-head-base': headAt(0),
 +          '--bw-group-head-hover': headAt(3),
-+          '--bw-group-head-active': headAt(6),
-+          '--bw-group-head-active-hover': headAt(9),
++          '--bw-group-head-active': active || headAt(6),
++          '--bw-group-head-active-hover': activeHover || headAt(9),
 +        }
 +      }
 +      // Hover fill for a workspace block follows the ENCLOSING group's tone.
@@ -1010,18 +1019,19 @@ index 9d21dbd..eea6816 100644
 +      // wash over the red box; the block lives on that surface, so it must
 +      // lighten the surface's own hue. Falls back to the workspace accent
 +      // when the block is not inside a styled group.
-+      const groupFillOf = (key, lift, alpha) => {
++      const groupFillOf = (key, lift, alpha, satBoost) => {
 +        if (!groupBoxStyleOf(key)) return null
 +        const t = groupToneOf(styleEntry(key))
 +        const hue = t.hue === null ? 0 : t.hue
-+        return 'hsl(' + hue + ' ' + t.saturation + '% '
++        const sat = Math.max(0, Math.min(100, t.saturation + (Number(satBoost) || 0)))
++        return 'hsl(' + hue + ' ' + sat + '% '
 +          + Math.min(100, t.lightness + lift) + '% / ' + alpha + '%)'
 +      }
 +      const groupHoverTintOf = (key) => groupFillOf(key, 20, 14)
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +4999,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +5009,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -1030,7 +1040,7 @@ index 9d21dbd..eea6816 100644
              }
            }
          }
-@@ -6884,7 +7070,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7080,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -1039,7 +1049,7 @@ index 9d21dbd..eea6816 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7119,46 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7129,46 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1068,10 +1078,10 @@ index 9d21dbd..eea6816 100644
 +        // it sits on. A plain white wash over a dark tinted box reads as dirty
 +        // grey, so derive the active fill from the enclosing group tone too.
 +        const wsActiveTint = wsActive
-+          ? (groupKey && groupFillOf(groupKey, 34, 28))
++          ? (groupKey && groupFillOf(groupKey, WS_ACTIVE_LIFT, WS_ACTIVE_ALPHA))
 +            || (wsColor
-+              ? 'color-mix(in srgb, ' + wsColor + ' 22%, transparent)'
-+              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)')
++              ? 'color-mix(in srgb, ' + wsColor + ' 18%, transparent)'
++              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 12%, transparent)')
 +          : null
 +        // One flat rung for the whole block: the name row must not carry a
 +        // brighter tier of its own, otherwise the title looks lit while the
@@ -1089,7 +1099,7 @@ index 9d21dbd..eea6816 100644
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7192,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7202,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1113,7 +1123,7 @@ index 9d21dbd..eea6816 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7211,15 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7221,15 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1130,7 +1140,7 @@ index 9d21dbd..eea6816 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7229,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7239,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1167,7 +1177,7 @@ index 9d21dbd..eea6816 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8208,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8218,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1190,7 +1200,7 @@ index 9d21dbd..eea6816 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8263,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8273,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1220,7 +1230,7 @@ index 9d21dbd..eea6816 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8377,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8387,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1229,7 +1239,7 @@ index 9d21dbd..eea6816 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8393,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8403,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1247,7 +1257,7 @@ index 9d21dbd..eea6816 100644
          }
        }
  
-@@ -8260,10 +8512,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8522,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1260,7 +1270,7 @@ index 9d21dbd..eea6816 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8524,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8534,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1269,7 +1279,7 @@ index 9d21dbd..eea6816 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8535,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8545,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1278,7 +1288,7 @@ index 9d21dbd..eea6816 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8544,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8554,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1292,7 +1302,7 @@ index 9d21dbd..eea6816 100644
          }
        }
  
-@@ -8305,7 +8557,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8567,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1301,7 +1311,7 @@ index 9d21dbd..eea6816 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8740,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8750,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1310,7 +1320,7 @@ index 9d21dbd..eea6816 100644
            return undefined
          }
        }
-@@ -8565,12 +8817,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8827,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1325,7 +1335,7 @@ index 9d21dbd..eea6816 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8832,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8842,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1334,7 +1344,7 @@ index 9d21dbd..eea6816 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8903,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8913,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -1802,7 +1812,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..099237b 100644
+index 21b7b2c..6f8854e 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1844,7 +1854,7 @@ index 21b7b2c..099237b 100644
 +      '.bw-session-row:not(.bw-row-current):hover,.bw-session-row:not(.bw-row-current).menu-open{background:transparent}',
 +      '.bw-session-row:not(.bw-row-current):hover::before,.bw-session-row:not(.bw-row-current).menu-open::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 3%,transparent);z-index:-1;pointer-events:none}',
 +      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current{background:transparent!important}',
-+      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 13%,transparent)}',
++      '.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 10%,transparent)}',
 +      '.bw-group-box > .bw-row:first-child{border-radius:8px 8px 0 0}',
 +      '.bw-group-box{transition:box-shadow .16s ease}',
 +      '.bw-group-box[data-group-active="1"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 30%,transparent)}',
@@ -1853,7 +1863,7 @@ index 21b7b2c..099237b 100644
 +      '.bw-group-box[data-group-active="1"] > .bw-group-head{background-color:var(--bw-group-head-active)}',
 +      '.bw-group-box[data-group-active="1"] > .bw-group-head:hover{background-color:var(--bw-group-head-active-hover)}',
 +      '.bw-session-row.bw-row-current{background:transparent}',
-+      '.bw-session-row.bw-row-current::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 12%,transparent);z-index:-1;pointer-events:none}',
++      '.bw-session-row.bw-row-current::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--bw-session-rail-left,16px) + 6px);right:3px;border-radius:var(--dsw-radius-md,8px);background:color-mix(in srgb,var(--dsw-alias-label-primary,#fff) 10%,transparent);z-index:-1;pointer-events:none}',
        '.bw-row{display:flex;align-items:center;gap:6px;height:var(--bw-row-h,34px);padding:0 8px;padding-inline-start:calc(8px + var(--bw-indent,0px));border-radius:var(--dsw-radius-md,8px);cursor:pointer;user-select:none;font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);position:relative;transition:height .15s ease-out,padding .15s ease-out}',
        '.bw-drop-before::before{content:"";position:absolute;z-index:1;left:0;right:4px;top:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
        '.bw-drop-after::after{content:"";position:absolute;z-index:1;left:0;right:4px;bottom:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
