@@ -4,9 +4,12 @@ A standalone fork of the [DeepSeek Harness](https://www.npmjs.com/package/@deeps
 
 [简体中文](README.md) | English
 
-![Sidebar tree](docs/screenshots/1-workspace-tree.png)
-
-![Appearance dialog](docs/screenshots/3-appearance-dialog.png)
+<table>
+<tr>
+<td width="36%" valign="top"><img src="docs/screenshots/1-workspace-tree.png" alt="Sidebar tree" width="100%"/></td>
+<td width="64%" valign="top"><img src="docs/screenshots/3-appearance-dialog.png" alt="Appearance dialog" width="100%"/></td>
+</tr>
+</table>
 
 ## What it does
 
