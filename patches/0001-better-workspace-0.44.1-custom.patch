@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..f1be761 100644
+index 9d21dbd..2dcb53c 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -1070,7 +1070,7 @@ index 9d21dbd..f1be761 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7202,10 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7202,15 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1078,11 +1078,16 @@ index 9d21dbd..f1be761 100644
 +        const groupActive = pathHoldsCurrent(currentWsPath, node.path) || nodeHoldsCurrent(node)
 +        const boxStyle = groupBoxStyleOf('folder:' + idPath)
 +        const headStyle = boxStyle ? groupHeadStyleOf('folder:' + idPath) : null
++        // Collapsed groups show the header alone: its extra ladder rung would
++        // read as a second, lighter card floating inside the group fill. Let
++        // the box colour show through instead, so the closed group is one
++        // solid surface. Hover/active rungs stay for feedback.
++        if (headStyle && !expanded) headStyle['--bw-group-head-base'] = 'transparent'
 +        const header = E(FolderRow, {
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7215,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7220,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1119,7 +1124,7 @@ index 9d21dbd..f1be761 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8194,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8199,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1142,7 +1147,7 @@ index 9d21dbd..f1be761 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8249,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8254,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1172,7 +1177,7 @@ index 9d21dbd..f1be761 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8363,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8368,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1181,7 +1186,7 @@ index 9d21dbd..f1be761 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8379,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8384,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1199,7 +1204,7 @@ index 9d21dbd..f1be761 100644
          }
        }
  
-@@ -8260,10 +8498,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8503,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1212,7 +1217,7 @@ index 9d21dbd..f1be761 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8510,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8515,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1221,7 +1226,7 @@ index 9d21dbd..f1be761 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8521,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8526,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1230,7 +1235,7 @@ index 9d21dbd..f1be761 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8530,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8535,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1244,7 +1249,7 @@ index 9d21dbd..f1be761 100644
          }
        }
  
-@@ -8305,7 +8543,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8548,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1253,7 +1258,7 @@ index 9d21dbd..f1be761 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8726,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8731,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1262,7 +1267,7 @@ index 9d21dbd..f1be761 100644
            return undefined
          }
        }
-@@ -8565,12 +8803,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8808,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1277,7 +1282,7 @@ index 9d21dbd..f1be761 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8818,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8823,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1286,7 +1291,7 @@ index 9d21dbd..f1be761 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8889,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8894,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -1754,7 +1759,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..1fff7c8 100644
+index 21b7b2c..fa5136a 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1777,7 +1782,7 @@ index 21b7b2c..1fff7c8 100644
        '.bw-rows-exits{position:fixed;inset:0;contain:strict;overflow:clip;pointer-events:none}',
        '.bw-tree[data-bw-density="compact"]{--bw-row-h:28px;--bw-session-h:26px}',
        '.bw-tree[data-bw-density="roomy"]{--bw-row-h:40px;--bw-session-h:38px}',
-+      '.bw-group-box{box-sizing:border-box;margin:2px 0;padding:0 2px 2px 0;border-radius:8px;background-color:var(--bw-group-bg,transparent)}',
++      '.bw-group-box{box-sizing:border-box;margin:0 0 2px;padding:0 0 2px;border-radius:8px;background-color:var(--bw-group-bg,transparent)}',
 +      '.bw-group-box[data-group-active="1"]{background-color:var(--bw-group-bg-active,var(--bw-group-bg,transparent))}',
 +      '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px}',
 +      '.bw-ws-block.bw-ws-hover-tint{transition:background-color .16s ease}',
