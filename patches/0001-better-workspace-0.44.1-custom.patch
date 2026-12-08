@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..a91aa22 100644
+index 9d21dbd..9802ab1 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -649,7 +649,7 @@ index 9d21dbd..a91aa22 100644
                ICON_PICKER_CHOICES.map((mode) => E('button', {
                  key: mode,
                  type: 'button',
-@@ -3260,16 +3184,14 @@ window.__ModuleLoader__.load({
+@@ -3260,19 +3184,18 @@ window.__ModuleLoader__.load({
                }, mode === 'none' ? E('span', { className: 'bw-icon-none' }) : iconOf(mode, false))),
              ),
          ) : null,
@@ -665,11 +665,15 @@ index 9d21dbd..a91aa22 100644
                fontWeight: weight > 0 ? weight : undefined,
 -              textShadow: previewShadows.length > 0 ? previewShadows.join(',') : undefined,
 -              ...(previewStroke || null),
-+              ...(color ? { '--bw-preview-icon-color': color } : null),
++              ...(color ? { '--bw-preview-icon-color': color, '--bw-preview-rail-color': color } : null),
              },
            },
              allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
-@@ -3285,14 +3207,19 @@ window.__ModuleLoader__.load({
++            E('span', { className: 'bw-preview-rail' }),
+             E('span', { className: 'bw-preview-label' }, t('custom.preview.sample')),
+           ),
+         ),
+@@ -3285,14 +3208,19 @@ window.__ModuleLoader__.load({
       * solid icon) clears the row's entry instead of pinning a redundant copy;
       * Reset removes the entry outright.
       */
@@ -690,7 +694,7 @@ index 9d21dbd..a91aa22 100644
        // The seed reads the CURRENT initial through a ref, and the effect keys
        // on the edited row (seedKey) instead of the initial object: the owner
        // rebuilds that object on every render, and a running Session re-renders
-@@ -3301,28 +3228,78 @@ window.__ModuleLoader__.load({
+@@ -3301,28 +3229,78 @@ window.__ModuleLoader__.load({
        // default" report). Only opening the dialog or switching rows re-seeds.
        const initialRef = React.useRef(initial)
        initialRef.current = initial
@@ -775,21 +779,23 @@ index 9d21dbd..a91aa22 100644
        return E(ui.Modal, {
          open: true,
          onClose,
-@@ -3337,6 +3314,160 @@ window.__ModuleLoader__.load({
+@@ -3337,6 +3315,162 @@ window.__ModuleLoader__.load({
          ),
        },
          E('div', { className: 'bw-modal-body' },
 +          E('div', { className: 'bw-field bw-field-preview' },
 +            E('div', {
-+              className: cls('bw-group-preview', !allowGroupTone && 'bw-preview'),
-+              style: allowGroupTone
-+                ? {
++              className: allowGroupTone ? 'bw-group-preview' : 'bw-preview',
++              style: {
++                ...(allowGroupTone ? {
 +                  background: previewColor || undefined,
 +                  borderRadius: tone.radius + 'px',
-+                }
-+                : undefined,
++                } : null),
++                ...(resolveColorValue(draft.color || '') ? { '--bw-preview-rail-color': resolveColorValue(draft.color || '') } : null),
++              },
 +            },
 +              E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
++              E('span', { className: 'bw-preview-rail' }),
 +              E('span', {
 +                className: 'bw-preview-label',
 +                style: {
@@ -936,7 +942,7 @@ index 9d21dbd..a91aa22 100644
            E(AppearanceControls, {
              value: draft,
              // patch.icon must WIN: the trailing fallback only fills the
-@@ -3344,6 +3475,7 @@ window.__ModuleLoader__.load({
+@@ -3344,6 +3478,7 @@ window.__ModuleLoader__.load({
              // (issue #9: the old spelling made the icon grid a no-op).
              onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
              allowIcon,
@@ -944,7 +950,7 @@ index 9d21dbd..a91aa22 100644
              t,
            }),
          ),
-@@ -3385,8 +3517,7 @@ window.__ModuleLoader__.load({
+@@ -3385,8 +3520,7 @@ window.__ModuleLoader__.load({
          ? workspaceGroupModeOf(useStore(s => s.workspaceGroupMode), useStore(s => s.workspaceTitleSlash))
          : 'disk'
        // Default appearance: the base every row inherits unless it carries its
@@ -954,7 +960,7 @@ index 9d21dbd..a91aa22 100644
        const appearance = readAppearance(prefs.appearance)
        const setPref = (key, value) => {
          if (actions && typeof actions.setPref === 'function') actions.setPref(key, value)
-@@ -3954,13 +4085,24 @@ window.__ModuleLoader__.load({
+@@ -3954,13 +4088,24 @@ window.__ModuleLoader__.load({
        const activeContextMenu = useActiveContextMenu(contextMenuFaceOf)
  
        if (typeof useWorkspaces !== 'function' || typeof useSessions !== 'function') {
@@ -981,7 +987,7 @@ index 9d21dbd..a91aa22 100644
  
        const storedItems = useWorkspaces(s => s.items)
        // Official rc.2 first-use naming (see withDisplayTitles): every surface
-@@ -4042,6 +4184,9 @@ window.__ModuleLoader__.load({
+@@ -4042,6 +4187,9 @@ window.__ModuleLoader__.load({
        // Auto color + icon for new items (v0.24.0). Default OFF: absent key =
        // off, so every existing snapshot keeps its behavior untouched.
        const autoStyle = prefsMap.autoStyle === true
@@ -991,7 +997,7 @@ index 9d21dbd..a91aa22 100644
        // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
        // stored `auto:N` token reads the live theme, but a read alone never
        // repaints — without this subscription the rows kept the light pool after
-@@ -4285,47 +4430,8 @@ window.__ModuleLoader__.load({
+@@ -4285,47 +4433,8 @@ window.__ModuleLoader__.load({
          }
        }, [list ? list.byId : null])
  
@@ -1040,7 +1046,7 @@ index 9d21dbd..a91aa22 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4636,129 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4639,129 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -1180,7 +1186,7 @@ index 9d21dbd..a91aa22 100644
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +5021,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +5024,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -1189,7 +1195,7 @@ index 9d21dbd..a91aa22 100644
              }
            }
          }
-@@ -6884,7 +7092,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7095,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -1198,7 +1204,7 @@ index 9d21dbd..a91aa22 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7141,46 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7144,46 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1248,7 +1254,7 @@ index 9d21dbd..a91aa22 100644
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7214,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7217,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1272,7 +1278,7 @@ index 9d21dbd..a91aa22 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7233,16 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7236,16 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1290,7 +1296,7 @@ index 9d21dbd..a91aa22 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7252,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7255,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1327,7 +1333,7 @@ index 9d21dbd..a91aa22 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,6 +8231,15 @@ window.__ModuleLoader__.load({
+@@ -7969,6 +8234,15 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1343,7 +1349,7 @@ index 9d21dbd..a91aa22 100644
            onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
            onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
            onClose: () => setCustomize(null),
-@@ -8011,25 +8282,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8285,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1373,7 +1379,7 @@ index 9d21dbd..a91aa22 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8396,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8399,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1382,7 +1388,7 @@ index 9d21dbd..a91aa22 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8412,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8415,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1400,7 +1406,7 @@ index 9d21dbd..a91aa22 100644
          }
        }
  
-@@ -8260,10 +8531,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8534,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1413,7 +1419,7 @@ index 9d21dbd..a91aa22 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8543,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8546,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1422,7 +1428,7 @@ index 9d21dbd..a91aa22 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8554,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8557,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1431,7 +1437,7 @@ index 9d21dbd..a91aa22 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8563,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8566,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1445,7 +1451,7 @@ index 9d21dbd..a91aa22 100644
          }
        }
  
-@@ -8305,7 +8576,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8579,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1454,7 +1460,7 @@ index 9d21dbd..a91aa22 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8759,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8762,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1463,7 +1469,7 @@ index 9d21dbd..a91aa22 100644
            return undefined
          }
        }
-@@ -8565,12 +8836,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8839,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1478,7 +1484,7 @@ index 9d21dbd..a91aa22 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8851,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8854,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1487,7 +1493,7 @@ index 9d21dbd..a91aa22 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8922,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8925,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -2102,7 +2108,7 @@ index 4f2e80b..32581e8 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..b345424 100644
+index 21b7b2c..3c9d2eb 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -2249,7 +2255,7 @@ index 21b7b2c..b345424 100644
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
        '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
        '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
-@@ -287,11 +346,8 @@ window.__ModuleLoader__.load({
+@@ -287,12 +346,10 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',
@@ -2260,8 +2266,10 @@ index 21b7b2c..b345424 100644
 -      '.bw-preview-icon{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--dsw-alias-label-primary,#e6e6e6)}',
 +      '.bw-preview-icon{flex:none;display:grid;place-items:center;width:20px;height:20px;color:var(--bw-preview-icon-color,var(--dsw-alias-label-primary,#e6e6e6))}',
        '.bw-preview-icon svg{width:18px;height:18px}',
++      '.bw-preview-rail{flex:none;width:2px;height:18px;border-radius:1px;background:var(--bw-preview-rail-color,var(--dsw-alias-label-tertiary,#9a9a9a));opacity:.9}',
        '.bw-preview-label{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;padding:3px;margin:-3px}',
        '.bw-pulse{animation:bw-breathe 1.8s ease-in-out infinite}',
+       '@keyframes bw-breathe{0%,100%{filter:drop-shadow(0 0 1px var(--bw-pulse-color));opacity:.55}50%{filter:drop-shadow(0 0 6px var(--bw-pulse-color));opacity:1}}',
 diff --git a/src/index.js b/src/index.js
 index dbba78e..9d01bc0 100644
 --- a/src/index.js

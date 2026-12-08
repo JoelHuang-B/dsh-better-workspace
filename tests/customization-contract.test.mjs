@@ -30,6 +30,7 @@ const cases = [
   ['group tone sliders collapse behind a toggle', js.includes('setToneOpen') && js.includes("t('custom.less')")],
   ['21 locales carry the text tone and disclosure labels', (locales.match(/'custom\.textHue':/g) || []).length === 21 && (locales.match(/'custom\.more':/g) || []).length === 21 && (locales.match(/'custom\.less':/g) || []).length === 21],
   ['the live preview leads the dialog body', previewAt > dialogBody && previewAt - dialogBody < 500],
+  ['the preview shows the session rail', js.includes('bw-preview-rail') && css.includes('.bw-preview-rail') && js.includes('--bw-preview-rail-color')],
   ['the font shadow option is gone', !js.includes("t('custom.shadow')") && !js.includes('shadow: src.shadow')],
   ['the emoji picker is gone', !js.includes("t('custom.icon.emoji')") && !js.includes('bw-emoji-panel')],
   ['replay patch covers the five shipped files', (patch.match(/^--- a\//gm) || []).length === 5],

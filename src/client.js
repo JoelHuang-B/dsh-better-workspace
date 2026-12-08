@@ -3191,10 +3191,11 @@ window.__ModuleLoader__.load({
             style: {
               ...(textColor ? { color: textColor } : null),
               fontWeight: weight > 0 ? weight : undefined,
-              ...(color ? { '--bw-preview-icon-color': color } : null),
+              ...(color ? { '--bw-preview-icon-color': color, '--bw-preview-rail-color': color } : null),
             },
           },
             allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
+            E('span', { className: 'bw-preview-rail' }),
             E('span', { className: 'bw-preview-label' }, t('custom.preview.sample')),
           ),
         ),
@@ -3316,15 +3317,17 @@ window.__ModuleLoader__.load({
         E('div', { className: 'bw-modal-body' },
           E('div', { className: 'bw-field bw-field-preview' },
             E('div', {
-              className: cls('bw-group-preview', !allowGroupTone && 'bw-preview'),
-              style: allowGroupTone
-                ? {
+              className: allowGroupTone ? 'bw-group-preview' : 'bw-preview',
+              style: {
+                ...(allowGroupTone ? {
                   background: previewColor || undefined,
                   borderRadius: tone.radius + 'px',
-                }
-                : undefined,
+                } : null),
+                ...(resolveColorValue(draft.color || '') ? { '--bw-preview-rail-color': resolveColorValue(draft.color || '') } : null),
+              },
             },
               E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
+              E('span', { className: 'bw-preview-rail' }),
               E('span', {
                 className: 'bw-preview-label',
                 style: {
