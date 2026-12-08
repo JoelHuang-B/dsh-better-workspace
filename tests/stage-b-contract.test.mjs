@@ -17,6 +17,7 @@ const cases = [
   ['active workspace card floats inside its group', css.includes('.bw-group-box>.bw-ws-block::before{inset:0;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}') && css.includes('.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}')],
   ['active workspace card tucks its top corners under the group header', css.includes('border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)')],
   ['workspace blocks keep their spacing while the card fills the group', css.includes('.bw-group-box>.bw-ws-block+.bw-ws-block{margin-top:6px}')],
+  ['later workspace cards keep their rounded top corners', css.includes('.bw-group-box>.bw-ws-block+.bw-ws-block::before{border-radius:var(--dsw-radius-md,8px)}')],
   ['active workspace fill is a CSS variable, not a block background', js.includes("'--bw-ws-active-tint': wsActiveTint") && !js.includes('backgroundColor: wsActiveTint')],
   ['workspace hover fill rides the same card layer', css.includes('.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}')],
   ['active workspace name row shares the block fill', css.includes('.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}')],
