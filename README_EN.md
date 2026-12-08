@@ -49,21 +49,18 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
 <td valign="top"><b>Appearance customization</b><br/>Right-click any row (workspace folder / workspace / session / session group) &rarr; Customize: color (swatches + picker + RGB), text color (theme default white unless overridden), font weight, and an icon grid (69 icons from the dsh primitives family; workspace &amp; folder rows only), with a live preview at the top. Custom colors always paint row icons and the left rail only; labels use the theme default or the row's own text color. Folder rows get an extra <b>Group background</b> section: a live hue strip, global-following lightness / saturation / background opacity (or per-group values), radius, and a global active-row depth dial; the preview follows live. Reset returns to default in one click.</td>
 </tr>
 <tr>
-<td align="center" width="58%"><img src="docs/screenshots/2-customized-tree.png" alt="Custom appearance result"/></td>
 <td valign="top"><b>Applied immediately</b><br/>Color, font weight, shadow and icon apply per row and persist, together with expansion state, via the dsh client store in the current browser.</td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td align="center" width="58%"><img src="docs/screenshots/5-context-menu.png" alt="Context menu"/></td>
 <td valign="top"><b>Context menu everywhere</b><br/>Actions live in the right-click menu: workspace rows — rename / show in folder / delete workspace / <b>filter sessions</b> (archived visibility, since v0.40.0) / customize; folder rows — rename group (updates all descendant workspaces) / customize; session &amp; session-group rows — rename / fork / archive / customize; session rows also get <b>Copy Session ID</b> (v0.30.0, mirroring dsh 0.2.1-alpha.5's fifth official menu entry — the clipboard write rides the host primitive, with a notice either way).<br/><b>Since v0.38.0 the shared host context menu owns session/workspace rows</b>: official entries and this plugin's extras (move to group / move out / customize / default preset, after a separator) share one popup, and future official entries appear automatically; group rows keep the plugin menu.<br/><b>Since v0.40.0 workspace rows add a “Filter sessions” submenu</b>: Follow global (default) / Hide archived / All conversations (show archived) / Archived only. The pick changes only that workspace, never the global filter, and every other workspace stays as it is.<br/><b>Since v0.40.2 the official workspace “Rename / Delete workspace” requests are consumed by this plugin's local dialogs</b>: once the custom sidebar shadows the shipped browser, the official dialogs never mount, so those menu items used to do nothing; confirm, cancel and failure all settle the request.<br/><b>Since v0.44.0 session rows add “Select session / Deselect”</b> (issue #29): once a selection is open a checkbox appears at the row start, clicking the row body toggles membership instead of opening it, and a batch bar appears at the top — “N sessions selected / Move to group… / Clear selection”. The batch commits through the same group dialog (an empty name unstacks the whole batch), and dragging any selected row carries the whole bag into the target group.</td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td align="center" width="58%"><img src="docs/screenshots/4-settings-card.png" alt="Settings card"/></td>
 <td valign="top"><b>Settings card</b><br/>Settings → Plugins → Configuration adds a “Better Workspaces” card (official accordion style) with a <b>single-child-chain merge</b> toggle (e.g. level1 containing only AI trade renders as one row level1/AI trade) and a <b>status breathing light</b> toggle (status dots hidden by collapse bubble outward as breathing glows; on by default); a <b>default appearance</b> section configures color / weight / shadow once for every row that was never customized (matches “no customization”); a <b>Hide older sessions</b> window (off / 3 / 7 / 14 / 30 days, a pure view filter) is right below. Settings persist for the current DSH profile; expansion state and styling additionally persist via the dsh client store in the browser.</td>
 </tr>
 </table>
