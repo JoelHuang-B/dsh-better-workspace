@@ -27,6 +27,7 @@ const cases = [
   ['group header CSS variables are wired', ['--bw-group-head-base', '--bw-group-head-hover', '--bw-group-head-active', '--bw-group-head-active-hover'].every((s) => css.includes(s))],
   ['session rail stops two thirds down the last row', css.includes('bottom:calc(var(--bw-session-h,32px) / 3)')],
   ['running lamp rides the trailing edge and yields to the hover strip', js.includes("'bw-row-run'") && css.includes('.bw-row-run{') && css.includes(':has(.bw-row-actions) .bw-row-run')],
+  ['empty leading cell collapses to the rail gap', css.includes('.bw-row-icon-empty{width:8px}') && js.includes("!markNode && 'bw-row-icon-empty'")],
   ['all 21 locales expose colorIconRailOnly', (locales.match(/'custom\.colorIconRailOnly':/g) || []).length === 21],
 ];
 
