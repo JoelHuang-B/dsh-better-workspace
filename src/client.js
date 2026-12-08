@@ -7146,7 +7146,9 @@ window.__ModuleLoader__.load({
           key: 'wsblock-' + workspace.workspaceId,
           className: cls('bw-ws-block', wsActive && 'bw-ws-active', wsHoverTint && 'bw-ws-hover-tint'),
           style: {
-            ...(wsActiveTint ? { backgroundColor: wsActiveTint } : null),
+            // Painted by .bw-ws-block::before so the fill can float inside the
+            // group with a small gap instead of being welded to its edges.
+            ...(wsActiveTint ? { '--bw-ws-active-tint': wsActiveTint } : null),
             ...(wsHoverTint ? { '--bw-ws-hover-tint': wsHoverTint } : null),
           },
         }, ...rows)]

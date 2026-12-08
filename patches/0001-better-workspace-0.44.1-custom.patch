@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..a48dd8a 100644
+index 9d21dbd..01b6f76 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -998,7 +998,7 @@ index 9d21dbd..a48dd8a 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7112,44 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7112,46 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1039,14 +1039,16 @@ index 9d21dbd..a48dd8a 100644
 +          key: 'wsblock-' + workspace.workspaceId,
 +          className: cls('bw-ws-block', wsActive && 'bw-ws-active', wsHoverTint && 'bw-ws-hover-tint'),
 +          style: {
-+            ...(wsActiveTint ? { backgroundColor: wsActiveTint } : null),
++            // Painted by .bw-ws-block::before so the fill can float inside the
++            // group with a small gap instead of being welded to its edges.
++            ...(wsActiveTint ? { '--bw-ws-active-tint': wsActiveTint } : null),
 +            ...(wsHoverTint ? { '--bw-ws-hover-tint': wsHoverTint } : null),
 +          },
 +        }, ...rows)]
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7183,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7185,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1070,7 +1072,7 @@ index 9d21dbd..a48dd8a 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7202,15 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7204,15 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1087,7 +1089,7 @@ index 9d21dbd..a48dd8a 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7220,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7222,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1124,7 +1126,7 @@ index 9d21dbd..a48dd8a 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8199,22 @@ window.__ModuleLoader__.load({
+@@ -7969,9 +8201,22 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1147,7 +1149,7 @@ index 9d21dbd..a48dd8a 100644
            t,
          }),
          E(ui.Modal, {
-@@ -8011,25 +8254,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8256,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1177,7 +1179,7 @@ index 9d21dbd..a48dd8a 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8368,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8370,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1186,7 +1188,7 @@ index 9d21dbd..a48dd8a 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8384,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8386,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1204,7 +1206,7 @@ index 9d21dbd..a48dd8a 100644
          }
        }
  
-@@ -8260,10 +8503,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8505,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1217,7 +1219,7 @@ index 9d21dbd..a48dd8a 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8515,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8517,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1226,7 +1228,7 @@ index 9d21dbd..a48dd8a 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8526,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8528,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1235,7 +1237,7 @@ index 9d21dbd..a48dd8a 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8535,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8537,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1249,7 +1251,7 @@ index 9d21dbd..a48dd8a 100644
          }
        }
  
-@@ -8305,7 +8548,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8550,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1258,7 +1260,7 @@ index 9d21dbd..a48dd8a 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8731,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8733,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1267,7 +1269,7 @@ index 9d21dbd..a48dd8a 100644
            return undefined
          }
        }
-@@ -8565,12 +8808,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8810,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1282,7 +1284,7 @@ index 9d21dbd..a48dd8a 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8823,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8825,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1291,7 +1293,7 @@ index 9d21dbd..a48dd8a 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8894,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8896,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -1759,7 +1761,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..bd2b1f2 100644
+index 21b7b2c..fa6dcbb 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1778,18 +1780,21 @@ index 21b7b2c..bd2b1f2 100644
    chunk: 'client.styles.js',
    factory: () => {
      const CSS_TEXT = [
-@@ -50,6 +50,30 @@ window.__ModuleLoader__.load({
+@@ -50,6 +50,33 @@ window.__ModuleLoader__.load({
        '.bw-rows-exits{position:fixed;inset:0;contain:strict;overflow:clip;pointer-events:none}',
        '.bw-tree[data-bw-density="compact"]{--bw-row-h:28px;--bw-session-h:26px}',
        '.bw-tree[data-bw-density="roomy"]{--bw-row-h:40px;--bw-session-h:38px}',
 +      '.bw-group-box{box-sizing:border-box;margin:0 0 2px;padding:0 0 2px;border-radius:8px;overflow:hidden;background-color:var(--bw-group-bg,transparent)}',
 +      '.bw-group-box[data-group-active="1"]{background-color:var(--bw-group-bg-active,var(--bw-group-bg,transparent))}',
 +      '.bw-group-box[data-collapsed="1"]{padding:0}',
-+      '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px}',
++      '.bw-ws-block{box-sizing:border-box;margin:2px 0;border-radius:8px;position:relative;isolation:isolate}',
++      '.bw-ws-block::before{content:"";position:absolute;inset:0;border-radius:inherit;background-color:transparent;z-index:-1;pointer-events:none;transition:background-color .16s ease}',
 +      '.bw-group-box>.bw-ws-block{margin:0;border-radius:0}',
-+      '.bw-group-box>.bw-ws-block.bw-ws-active{border-radius:8px}',
-+      '.bw-ws-block.bw-ws-hover-tint{transition:background-color .16s ease}',
-+      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover{background-color:var(--bw-ws-hover-tint)!important}',
++      // Inside a group the selected block is a card with a little air around
++      // it: the rows keep their exact layout, only the painted fill is inset.
++      '.bw-group-box>.bw-ws-block::before{inset:3px;border-radius:var(--dsw-radius-md,8px)}',
++      '.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}',
++      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
 +      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:transparent}',
 +      '.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}',
 +      '.bw-session-row{isolation:isolate}',
@@ -1809,7 +1814,7 @@ index 21b7b2c..bd2b1f2 100644
        '.bw-row{display:flex;align-items:center;gap:6px;height:var(--bw-row-h,34px);padding:0 8px;padding-inline-start:calc(8px + var(--bw-indent,0px));border-radius:var(--dsw-radius-md,8px);cursor:pointer;user-select:none;font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);position:relative;transition:height .15s ease-out,padding .15s ease-out}',
        '.bw-drop-before::before{content:"";position:absolute;z-index:1;left:0;right:4px;top:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
        '.bw-drop-after::after{content:"";position:absolute;z-index:1;left:0;right:4px;bottom:-7px;height:12px;pointer-events:none;background:linear-gradient(55deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 0/5px 7px no-repeat,linear-gradient(125deg,transparent 0,var(--dsw-alias-state-business-primary,#5b8def) 50%,transparent 100%) 0 5px/5px 7px no-repeat,linear-gradient(var(--dsw-alias-state-business-primary,#5b8def),var(--dsw-alias-state-business-primary,#5b8def)) 4px 5px/calc(100% - 4px) 2px no-repeat}',
-@@ -130,7 +154,7 @@ window.__ModuleLoader__.load({
+@@ -130,7 +157,7 @@ window.__ModuleLoader__.load({
        '.bw-row-current{background:color-mix(in srgb,#000 18%,transparent)}',
        'body:not([data-ds-dark-theme]) .bw-row-current{background:color-mix(in srgb,#fff 20%,transparent)}',
        '',
@@ -1818,7 +1823,7 @@ index 21b7b2c..bd2b1f2 100644
        '.bw-chevron{flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-caption,#adb2b8)}',
        '.bw-chevron-open .bw-arrow{transform:rotate(90deg)}',
        '.bw-container-row .bw-chevron{display:none}',
-@@ -138,7 +162,7 @@ window.__ModuleLoader__.load({
+@@ -138,7 +165,7 @@ window.__ModuleLoader__.load({
        '.bw-container-row:hover .bw-folder-cell,.bw-container-row.menu-open .bw-folder-cell{display:none}',
        '.bw-arrow{flex:none;display:inline-flex;transition:transform 150ms var(--ds-ease-in-out,ease-in-out)}',
        '@media (prefers-reduced-motion:reduce){.bw-arrow{transition:none}}',
@@ -1827,7 +1832,7 @@ index 21b7b2c..bd2b1f2 100644
        // Hero picker rows (v0.22.0): hierarchy rides the row itself — an
        // indentation gutter, a folder chevron or workspace glyph, and the
        // trailing check. The row mirrors the primitives menu cell (same hover
-@@ -168,10 +192,7 @@ window.__ModuleLoader__.load({
+@@ -168,10 +195,7 @@ window.__ModuleLoader__.load({
        '.bw-row-count{flex:none;display:none;font-size:12px;color:var(--dsw-alias-label-quaternary,#8a8a8a)}',
        '.bw-tree[data-bw-count] .bw-row-count{display:inline}',
        '.bw-row-time{flex:none;font-size:10px;line-height:16px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
@@ -1839,7 +1844,7 @@ index 21b7b2c..bd2b1f2 100644
        '.bw-row-trailing{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
        '.bw-row-actions{flex:none;display:none;align-items:center;gap:15px}',
        '.bw-row:hover .bw-row-actions,.bw-row.menu-open .bw-row-actions{display:flex}',
-@@ -181,6 +202,8 @@ window.__ModuleLoader__.load({
+@@ -181,6 +205,8 @@ window.__ModuleLoader__.load({
        '.bw-overflow-row{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,#9a9a9a);font-size:12px;cursor:pointer;padding:4px 6px;font-family:inherit}',
        '.bw-overflow-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
        '.bw-dot{flex:none;width:6px;height:6px;border-radius:50%;background:transparent}',
@@ -1848,7 +1853,7 @@ index 21b7b2c..bd2b1f2 100644
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-@@ -204,9 +227,17 @@ window.__ModuleLoader__.load({
+@@ -204,9 +230,17 @@ window.__ModuleLoader__.load({
        '.bw-toast-close{flex:none;width:20px;height:20px;border:none;background:transparent;color:inherit;border-radius:var(--dsw-radius-xs,4px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.75}',
        '.bw-toast-close:hover{opacity:1;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.15))}',
        '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
@@ -1867,7 +1872,7 @@ index 21b7b2c..bd2b1f2 100644
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
        '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
        '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
-@@ -287,11 +318,8 @@ window.__ModuleLoader__.load({
+@@ -287,11 +321,8 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',
