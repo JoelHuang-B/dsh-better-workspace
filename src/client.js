@@ -3117,7 +3117,7 @@ window.__ModuleLoader__.load({
               }),
             }),
             E('span', { className: 'bw-range-value bw-hue-value' },
-              t('custom.textHue') + ' ' + (textHue === null ? 0 : textHue) + '°'),
+              t('custom.groupHue') + ' ' + (textHue === null ? 0 : textHue) + '°'),
             E('button', {
               type: 'button',
               className: cls('bw-seg-btn', textHue === null && 'bw-seg-btn-active'),
