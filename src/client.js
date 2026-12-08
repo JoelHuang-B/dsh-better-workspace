@@ -1,5 +1,5 @@
 /**
- * dsh-better-workspace — client half (plain JavaScript, no build step).
+ * dsh-better-workspace-custom — client half (plain JavaScript, no build step).
  *
  * Registrations:
  *  1. sidebar.workspaces (priority -1): replaces the shipped workspace
@@ -18,7 +18,7 @@
  * @deepseek-ai/dsh-client-ui-primitives.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-better-workspace',
+  id: 'dsh-better-workspace-custom',
   factory: (require) => {
     const React = require('react')
     const storeKit = require('@deepseek-ai/dsh-client-store')
@@ -1503,10 +1503,10 @@ window.__ModuleLoader__.load({
       if (!scope || typeof scope.set !== 'function') return
       try {
         Promise.resolve(scope.set(field, value)).catch((error) => {
-          console.warn('[dsh-better-workspace] host settings write failed: ' + field, error)
+          console.warn('[dsh-better-workspace-custom] host settings write failed: ' + field, error)
         })
       } catch (error) {
-        console.warn('[dsh-better-workspace] host settings write threw: ' + field, error)
+        console.warn('[dsh-better-workspace-custom] host settings write threw: ' + field, error)
       }
     }
     const HAS_USE_SYNC_EXTERNAL_STORE = typeof React.useSyncExternalStore === 'function'
@@ -2071,7 +2071,7 @@ window.__ModuleLoader__.load({
         return { failed: true }
       }
       componentDidCatch(error, info) {
-        console.error('[dsh-better-workspace] render error (region degraded to empty)', error, info)
+        console.error('[dsh-better-workspace-custom] render error (region degraded to empty)', error, info)
       }
       render() {
         return this.state.failed ? null : this.props.children
@@ -3775,7 +3775,7 @@ window.__ModuleLoader__.load({
       const activeContextMenu = useActiveContextMenu(contextMenuFaceOf)
 
       if (typeof useWorkspaces !== 'function' || typeof useSessions !== 'function') {
-        console.error('[dsh-better-workspace] standard snapshot hooks missing; browser renders nothing')
+        console.error('[dsh-better-workspace-custom] standard snapshot hooks missing; browser renders nothing')
         return null
       }
       // useSessionAccess is a GLOBAL standard hook on rc.1. Shipped seat
@@ -4691,7 +4691,7 @@ window.__ModuleLoader__.load({
               setCtx(null)
               return
             } catch (error) {
-              console.warn('[dsh-better-workspace] official context menu open failed; using local menu', error)
+              console.warn('[dsh-better-workspace-custom] official context menu open failed; using local menu', error)
             }
           }
         }
@@ -7923,25 +7923,25 @@ window.__ModuleLoader__.load({
       try {
         localeTables = await require.async('./client.locales.js')
       } catch (localeChunkError) {
-        console.warn('[dsh-better-workspace] locale chunk failed to load', localeChunkError)
+        console.warn('[dsh-better-workspace-custom] locale chunk failed to load', localeChunkError)
       }
       try {
         const styles = await require.async('./client.styles.js')
         if (styles && typeof styles.CSS_TEXT === 'string') CSS_TEXT = styles.CSS_TEXT
       } catch (styleChunkError) {
-        console.warn('[dsh-better-workspace] style chunk failed to load', styleChunkError)
+        console.warn('[dsh-better-workspace-custom] style chunk failed to load', styleChunkError)
       }
 
       const slots = ctx.get('slots')
       if (slots === undefined || typeof slots.register !== 'function') {
-        console.error('[dsh-better-workspace] slots service unavailable; plugin idle')
+        console.error('[dsh-better-workspace-custom] slots service unavailable; plugin idle')
         return
       }
       const sessions = ctx.get('sessions')
       const workspaces = ctx.get('workspaces')
       const uiWorkspace = ctx.get('uiWorkspace')
       if (!sessions || !workspaces || !uiWorkspace) {
-        console.error('[dsh-better-workspace] required services missing', {
+        console.error('[dsh-better-workspace-custom] required services missing', {
           sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
         })
         return
@@ -8037,7 +8037,7 @@ window.__ModuleLoader__.load({
         }
         if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
       } catch (presetFaceError) {
-        console.warn('[dsh-better-workspace] agent-preset face unavailable', presetFaceError)
+        console.warn('[dsh-better-workspace-custom] agent-preset face unavailable', presetFaceError)
         presetFace = null
       }
       if (!presetFace && ctx && typeof ctx.inject === 'function') {
@@ -8053,14 +8053,14 @@ window.__ModuleLoader__.load({
               const agentPresets = fctx && fctx['remote.agentPresets']
               if (presetFaceReady(agentPresets)) {
                 presetFace = buildPresetFace(agentPresets)
-                console.info('[dsh-better-workspace] agent-preset face ready (late arrival)')
+                console.info('[dsh-better-workspace-custom] agent-preset face ready (late arrival)')
               }
             } catch (lateError) {
-              console.warn('[dsh-better-workspace] agent-preset late face failed', lateError)
+              console.warn('[dsh-better-workspace-custom] agent-preset late face failed', lateError)
             }
           })
         } catch (injectError) {
-          console.warn('[dsh-better-workspace] agent-preset soft inject failed', injectError)
+          console.warn('[dsh-better-workspace-custom] agent-preset soft inject failed', injectError)
         }
       }
 
@@ -8172,10 +8172,10 @@ window.__ModuleLoader__.load({
           ctx.effect(() => {
             const disposers = []
             try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
-              console.warn('[dsh-better-workspace] session context menu registration failed', registerError)
+              console.warn('[dsh-better-workspace-custom] session context menu registration failed', registerError)
             }
             try { disposers.push(menus.register(workspaceExtras)) } catch (registerError) {
-              console.warn('[dsh-better-workspace] workspace context menu registration failed', registerError)
+              console.warn('[dsh-better-workspace-custom] workspace context menu registration failed', registerError)
             }
             return () => {
               for (const dispose of disposers) {
@@ -8184,7 +8184,7 @@ window.__ModuleLoader__.load({
             }
           }, 'better-workspace: context menu contributions')
         } catch (effectError) {
-          console.warn('[dsh-better-workspace] context menu effect failed', effectError)
+          console.warn('[dsh-better-workspace-custom] context menu effect failed', effectError)
         }
       }
       const adoptContextMenus = (candidate) => {
@@ -8195,7 +8195,7 @@ window.__ModuleLoader__.load({
         if (changed) notifyMenuFace()
       }
       try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
-        console.warn('[dsh-better-workspace] context menu probe failed', contextMenuProbeError)
+        console.warn('[dsh-better-workspace-custom] context menu probe failed', contextMenuProbeError)
       }
       if (!contextMenus && ctx && typeof ctx.inject === 'function') {
         // Late arrival: the shared menu service mounts after this bundle on
@@ -8204,11 +8204,11 @@ window.__ModuleLoader__.load({
         try {
           ctx.inject(['contextMenus'], (fctx) => {
             try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
-              console.warn('[dsh-better-workspace] context menu late face failed', lateError)
+              console.warn('[dsh-better-workspace-custom] context menu late face failed', lateError)
             }
           })
         } catch (injectError) {
-          console.warn('[dsh-better-workspace] context menu soft inject failed', injectError)
+          console.warn('[dsh-better-workspace-custom] context menu soft inject failed', injectError)
         }
       }
 
@@ -8217,7 +8217,7 @@ window.__ModuleLoader__.load({
           try {
             return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
           } catch (localeError) {
-            console.warn('[dsh-better-workspace] dictionary registration failed', localeError)
+            console.warn('[dsh-better-workspace-custom] dictionary registration failed', localeError)
             return () => {}
           }
         }, 'better-workspace: dictionaries')
@@ -8400,7 +8400,7 @@ window.__ModuleLoader__.load({
         try {
           return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
         } catch (registerError) {
-          console.warn('[dsh-better-workspace] register skipped for ' + slotKey, registerError)
+          console.warn('[dsh-better-workspace-custom] register skipped for ' + slotKey, registerError)
           return undefined
         }
       }
@@ -8477,12 +8477,12 @@ window.__ModuleLoader__.load({
                 prefsScopeRef = forms.get('better-workspace')
               }
             } catch (error) {
-              console.warn('[dsh-better-workspace] configForms acquisition failed', error)
+              console.warn('[dsh-better-workspace-custom] configForms acquisition failed', error)
             }
           })
         }
       } catch (error) {
-        console.warn('[dsh-better-workspace] configForms wiring failed', error)
+        console.warn('[dsh-better-workspace-custom] configForms wiring failed', error)
       }
 
       // Third-party configuration lives on the Plugins panel's bundle page:
@@ -8492,7 +8492,7 @@ window.__ModuleLoader__.load({
         'plugins.bundle.config',
         {
           name: 'plugins.bundle.config',
-          key: 'dsh-better-workspace',
+          key: 'dsh-better-workspace-custom',
           locale: NS,
           store: viewStore,
           // Issue #13: the settings card reads/writes through our PRIVATE store
@@ -8563,7 +8563,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      name: 'dsh-better-workspace',
+      name: 'dsh-better-workspace-custom',
       // The list stays at the five services guaranteed on this host
       // generation (a hard inject of anything optional pends this whole
       // bundle forever). 'remote' + 'remote.agentPresets' are acquired SOFTLY

@@ -1,4 +1,6 @@
-# dsh-better-workspace
+# dsh-better-workspace-custom
+
+> A customized fork of [dsh-better-workspace](https://github.com/KannaKuron/dsh-better-workspace) 0.44.1, shipped as its own package (`dsh-better-workspace-custom`) and installed from a local tarball. Disable the upstream npm package; the two never overwrite each other. The plugin row id stays `better-workspace`, so existing appearance customizations carry over unchanged.
 
 [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 
@@ -81,11 +83,14 @@ Session titles nest on `/` too (e.g. `test1/plugin maintenance`). Session groups
 
 ## Install
 
+This package is not published to npm; install it from a local tarball:
+
 ```bash
-dsh plugin --profile web add dsh-better-workspace
+pnpm pack                      # produces dsh-better-workspace-custom-<version>.tgz
+dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
 ```
 
-Plain JavaScript, zero build, zero npm dependencies (dsh client baseline modules only). Restart DSH after installing.
+Plain JavaScript, zero build, zero npm dependencies (dsh client baseline modules only). Keep the tgz on disk — the profile dependency points at it. Refresh the page after installing; if the sidebar does not change, quit DSH completely and start it again.
 
 ## How it works
 

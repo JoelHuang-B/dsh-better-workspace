@@ -1,14 +1,29 @@
 # 本地维护说明
 
-这是 `dsh-better-workspace` 0.44.1 的重建 fork。插件更新会覆盖 `node_modules` 里的安装包，因此所有改动都以**相对 pristine 0.44.1 的补丁**保存。
+本目录是 `dsh-better-workspace@0.44.1` 的自定义 fork，自成一个包：**`dsh-better-workspace-custom`**（版本 `0.44.1-custom.N`）。它按本地 tarball 装进 profile，与上游 npm 包互不覆盖；上游包只停用、不参与运行。
+
+两条流程要分清：
+
+- **部署**：改源码 → 升 `version` → `bash tools/pack.sh` → 安装 tgz。
+- **重建**：上游发新版时，用 pristine 重放补丁，再套身份改名，最后人工合并差异。
 
 ## 组成
 
-- `src/client.js`、`src/client.styles.js`、`src/client.locales.js`：运行时代码
-- `patches/0001-better-workspace-0.44.1-custom.patch`：对 pristine 0.44.1 的可重放补丁（5 个文件）
+- `src/index.js`：Host 半侧（行入口 + Config + title-source 注册）
+- `src/client.js` / `client.styles.js` / `client.locales.js`：浏览器半侧；三处 `__ModuleLoader__.load({ id })` 必须等于包名 `dsh-better-workspace-custom`
+- `cordis.patch.yml`：bundle patch，行 id 固定 `better-workspace`
+- `patches/0001-better-workspace-0.44.1-custom.patch`：相对 pristine 0.44.1 的可重放补丁（5 个文件）
 - `tests/`：源码契约测试
-- `tools/preflight.py`：语法、测试、功能与补丁检查
-- `tools/apply-rebuild.sh`：备份并安装到 DSH 的脚本
+- `tools/preflight.py`：语法、测试、身份与补丁检查
+- `tools/pack.sh`：跑检查、打包、打印内容与 sha256
+- `tools/rename-identity.mjs`：把补丁重放出来的上游源码改成自定义包身份
+- `tools/apply-rebuild.sh`：从 pristine 重放到 `src/`，只写本仓库
+
+## 行 id 与配置
+
+`cordis.patch.yml` 的行 id 固定为 `better-workspace`，不要改。
+
+profile 的 `cordis.patch.yml` 以**行 id** 为键持久化整段 `styling` / `appearance` 配置，设置卡也按这个 id 取 `forms.get('better-workspace')`。改成新包名会让已有外观全部失配。包名只影响：`package.json`、`dsh.plugin.json`、`cordis.patch.yml` 的行 `name`、`src/index.js` 导出名、三个 client module id、设置卡注册的 `key`。
 
 ## 日常验证
 
@@ -17,41 +32,43 @@ npm test
 python tools/preflight.py
 ```
 
-对 pristine 包和当前安装包做完整检查：
+对 pristine 和当前安装包做完整检查：
 
 ```bash
 python tools/preflight.py \
   --pristine <解包后的 0.44.1 包目录> \
-  --installed "$HOME/.dsh/profiles/desktop/node_modules/dsh-better-workspace"
+  --installed "$HOME/.dsh/profiles/desktop/node_modules/dsh-better-workspace-custom"
 ```
 
-## 重新安装
+## 部署 / 升级
 
 ```bash
-bash tools/apply-rebuild.sh
-# 或指定目标
-bash tools/apply-rebuild.sh /path/to/dsh-better-workspace
+bash tools/pack.sh
 ```
 
-脚本会：
+在 Plugins 页（或 `plugin_manager`）里：
 
-1. 校验目标是 `dsh-better-workspace@0.44.1`
-2. 先 `patch --dry-run`
-3. 整包备份为 `<target>.installed-backup-<timestamp>`
-4. 应用补丁并跑三个 `node --check`
+1. `remove_bundle` 旧的 `dsh-better-workspace-custom`（HMR 下同一路径/版本会被 `already-installed` 拒绝，升级必须先移除）
+2. `install_bundle` 指向 `dist/dsh-better-workspace-custom-<version>.tgz`
+3. 刷新页面；侧栏没变化就**完全退出所有 DSH NEXT 进程**（含托盘/后台）再启动
 
-安装后必须**完全退出所有 DSH NEXT 进程**（包括托盘/后台）再启动；刷新页面不会重建插件 bundle。
+tgz 是 profile 的依赖，**不能删**。
 
 ## 回滚
 
+装新版本前先备份（本仓库 `.backups/<时间戳>/` 已含迁移前的一份）：profile 的 `package.json`、`cordis.patch.yml`、`pnpm-lock.yaml`，以及整个安装包目录。回滚就是覆盖回去：
+
 ```bash
-rm -rf "<target>"
-mv "<target>.installed-backup-<timestamp>" "<target>"
+cp .backups/<ts>/package.json .backups/<ts>/cordis.patch.yml .backups/<ts>/pnpm-lock.yaml "$HOME/.dsh/profiles/desktop/"
+rm -rf "$HOME/.dsh/profiles/desktop/node_modules/dsh-better-workspace-custom"
+cp -r .backups/<ts>/installed-package "$HOME/.dsh/profiles/desktop/node_modules/dsh-better-workspace-custom"
 ```
+
+更快的退路：在 Plugins 页重新启用上游 `dsh-better-workspace`、停用本包（行 name 会被上游 patch 改回上游包名，自定义外观仍按 `better-workspace` 生效）。
 
 ## 补丁基线
 
-补丁按 npm `dsh-better-workspace@0.44.1` 生成。升级插件版本后不要硬套；先解包新版本，重新基于它生成补丁并重跑契约测试。pristine 0.44.1 的三个源文件哈希：
+补丁按 npm `dsh-better-workspace@0.44.1` 生成，重放后必须再跑 `tools/rename-identity.mjs`，否则 module id 会指回上游包名、client 半侧加载不到。上游升级不要硬套补丁：先解包新版本、重新生成补丁、重跑契约测试，再人工合并。pristine 0.44.1 的三个源文件哈希：
 
 ```
 c9563199b6e4ac4591c7ed9170176759c69b8040e58b6d9f1165eede0d8540ef  src/client.js

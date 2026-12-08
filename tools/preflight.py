@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Validate the rebuilt dsh-better-workspace source tree.
+"""Validate the rebuilt dsh-better-workspace-custom source tree.
 
 Usage:
   python tools/preflight.py
-  python tools/preflight.py --pristine <unpacked-0.44.1-package> --installed <installed-package>
+  python tools/preflight.py --pristine <unpacked-0.44.1-package> --installed <installed-custom-package>
 """
 from __future__ import annotations
 
 import argparse
 import glob
 import hashlib
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -17,7 +19,13 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ["src/client.js", "src/client.styles.js", "src/client.locales.js"]
+FILES = [
+    "src/index.js",
+    "src/client.js",
+    "src/client.styles.js",
+    "src/client.locales.js",
+    "src/title-source.js",
+]
 
 
 def run(cmd: list[str], cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
@@ -61,6 +69,25 @@ def main() -> int:
     results.append(check("icon/rail variable wiring", "--bw-icon-color" in js and "--bw-rail-color" in js and ".bw-session-body::before" in css))
     results.append(check("glow/stroke removed", not any(t in js for t in ("STROKE_MAX", "STROKE_PRESETS", "GLOW_MAX", "strokeStyleOf", "previewStroke")) and "bw-glow-row" not in css))
     results.append(check("21 locale key pairs", locales.count("'custom.colorIconRailOnly':") == 21 and locales.count("'custom.colorIconRailOnly.hint':") == 21))
+
+    pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    results.append(check(
+        "package identity",
+        pkg["name"] == "dsh-better-workspace-custom" and pkg["version"].startswith("0.44.1-custom."),
+        pkg["name"] + "@" + pkg["version"],
+    ))
+    stale = re.compile(r"dsh-better-workspace(?!-custom)")
+    leftovers = {f: len(stale.findall(text)) for f, text in sources.items()}
+    results.append(check("no stale package identity", not any(leftovers.values()), str(leftovers)))
+    custom_id = "id: 'dsh-better-workspace-custom'"
+    results.append(check(
+        "three client module ids use the custom package",
+        js.count(custom_id) == 1 and css.count(custom_id) == 1 and locales.count(custom_id) == 1,
+    ))
+    results.append(check(
+        "bundle settings key uses the custom package",
+        js.count("key: 'dsh-better-workspace-custom'") == 1 and js.count("name: 'dsh-better-workspace-custom'") == 1,
+    ))
 
     patch_path = ROOT / "patches/0001-better-workspace-0.44.1-custom.patch"
     patch_text = patch_path.read_text(encoding="utf-8") if patch_path.exists() else ""

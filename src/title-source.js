@@ -50,7 +50,7 @@ export async function registerTitleSource(ctx, log = () => {}) {
   try {
     ({ z } = await import('zod'))
   } catch (error) {
-    log('[dsh-better-workspace] zod is not resolvable; session title provenance falls back to display heuristics: '
+    log('[dsh-better-workspace-custom] zod is not resolvable; session title provenance falls back to display heuristics: '
       + (error && error.message || String(error)))
     return false
   }
@@ -58,7 +58,7 @@ export async function registerTitleSource(ctx, log = () => {}) {
     await ctx.sessionProjections.register(titleSourceProjection(z))
     return true
   } catch (error) {
-    log('[dsh-better-workspace] title provenance projection was not registered; '
+    log('[dsh-better-workspace-custom] title provenance projection was not registered; '
       + 'session titles fall back to display heuristics: ' + (error && error.message || String(error)))
     return false
   }
