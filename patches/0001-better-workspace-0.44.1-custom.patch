@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..be31b43 100644
+index 9d21dbd..596ebb8 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -35,7 +35,7 @@ index 9d21dbd..be31b43 100644
 +      // color, weight, shadow). The record is a LITERAL, not a spread of
 +      // DEFAULT_APPEARANCE: init() is eval-harness friendly (no cross-section
 +      // reference), and the smoke suite asserts the two stay in lockstep.
-+      init: () => ({ expanded: {}, sessionsExpanded: {}, sessionGroups: {}, sessionOrder: {}, prefs: { compactChains: true, sessionLimit: 0, sessionAgeDays: 0, colorIconRailOnly: false, appearance: { color: '', weight: 0, shadow: false } }, styling: {}, groupBy: 'workspace-tree', orderBy: 'manual', archivedFilter: 'default', workspaceArchivedFilters: {}, workspaceGroupMode: 'disk', sessionTitleSlash: true, workspaceTitleSlash: false, ungroupedOpen: true, folders: { ws: {}, sess: {} }, folderOrder: {}, sessionGroupOrder: {} }),
++      init: () => ({ expanded: {}, sessionsExpanded: {}, sessionGroups: {}, sessionOrder: {}, prefs: { compactChains: true, sessionLimit: 0, sessionAgeDays: 0, appearance: { color: '', textColor: '', weight: 0 } }, styling: {}, groupBy: 'workspace-tree', orderBy: 'manual', archivedFilter: 'default', workspaceArchivedFilters: {}, workspaceGroupMode: 'disk', sessionTitleSlash: true, workspaceTitleSlash: false, ungroupedOpen: true, folders: { ws: {}, sess: {} }, folderOrder: {}, sessionGroupOrder: {} }),
        // NOTE: hydration REPLACES the state with the persisted whole value —
        // init defaults never merge. Every action must tolerate a missing key
        // (states persisted by older plugin versions lack sessionGroups), and
@@ -101,7 +101,7 @@ index 9d21dbd..be31b43 100644
  
      /* ---------- auto palette slots + theme resolution (v0.25.0, pure) ---------- */
      /**
-@@ -2177,57 +2206,22 @@ window.__ModuleLoader__.load({
+@@ -2177,57 +2206,23 @@ window.__ModuleLoader__.load({
      /* ---------- end of the auto palette slot block ---------- */
  
  
@@ -142,10 +142,10 @@ index 9d21dbd..be31b43 100644
 -    // outline enabled — an upgrade must not silently restyle an existing tree.
 +    /* ------------------- appearance: defaults ------------------- */
 +
-+    // Appearance is colour + weight only. Glow, the text outline and the
-+    // text shadow were retired — all three read as noise on a clean theme.
-+    const DEFAULT_APPEARANCE = { color: '', weight: 0 }
-+    const APPEARANCE_FIELDS = ['color', 'weight']
++    // Appearance is colour + text colour + weight. Glow, the text outline and
++    // the text shadow were retired — all three read as noise on a clean theme.
++    const DEFAULT_APPEARANCE = { color: '', textColor: '', weight: 0 }
++    const APPEARANCE_FIELDS = ['color', 'textColor', 'weight']
 +    // Persisted values arrive from older versions: unknown keys are ignored,
 +    // missing keys fall back to the default.
      const readAppearance = (raw) => {
@@ -153,6 +153,7 @@ index 9d21dbd..be31b43 100644
        return {
          color: typeof src.color === 'string' ? src.color : '',
 -        glow: Math.max(0, Number(src.glow) || 0),
++        textColor: /^#[0-9a-f]{6}$/i.test(String(src.textColor || '')) ? src.textColor : '',
          weight: Number(src.weight) || 0,
 -        shadow: src.shadow === true,
 -        stroke: src.stroke !== false,
@@ -168,7 +169,7 @@ index 9d21dbd..be31b43 100644
      const mergeAppearance = (base, entry) => {
        if (!entry || typeof entry !== 'object') return readAppearance(base)
        const merged = { ...base }
-@@ -2236,66 +2230,68 @@ window.__ModuleLoader__.load({
+@@ -2236,66 +2231,68 @@ window.__ModuleLoader__.load({
        }
        return readAppearance(merged)
      }
@@ -291,7 +292,7 @@ index 9d21dbd..be31b43 100644
  
      // rc.1 keyboard trigger, mirroring the shared menu's own getTriggerProps:
      // ContextMenu or Shift+F10 opens the row menu and the row itself is
-@@ -2314,7 +2310,7 @@ window.__ModuleLoader__.load({
+@@ -2314,7 +2311,7 @@ window.__ModuleLoader__.load({
        },
      }
  
@@ -300,7 +301,7 @@ index 9d21dbd..be31b43 100644
        const total = countWorkspaces(node)
        const iconEl = iconOf(iconMode, expanded)
        // Hidden status dots breathe on the icon; with the icon hidden (mode
-@@ -2327,7 +2323,7 @@ window.__ModuleLoader__.load({
+@@ -2327,7 +2324,7 @@ window.__ModuleLoader__.load({
          // the row grows by one row height on the dropped side, so the
          // insertion point is a real gap the block slides into (the user
          // report: a thin line is not "撑开让位").
@@ -309,7 +310,7 @@ index 9d21dbd..be31b43 100644
            dropSlot === 'before' && 'bw-slot-above',
            dropSlot === 'after' && 'bw-slot-below',
            dropInto && 'bw-drop-into', dropInto && 'bw-drop-into-strong'),
-@@ -2646,16 +2642,12 @@ window.__ModuleLoader__.load({
+@@ -2646,16 +2643,12 @@ window.__ModuleLoader__.load({
              onClick: (e) => { e.stopPropagation(); if (typeof onSelectToggle === 'function') onSelectToggle(node.id) },
            }, selected ? icon('IconCheckOutlineRegular', 12) : null)
            : null,
@@ -332,7 +333,7 @@ index 9d21dbd..be31b43 100644
          ),
          E('span', { className: 'bw-row-label bw-title', ref: marquee.titleRef }, title),
          // Official blank rows carry no time, no pin, no actions (a standing
-@@ -2663,6 +2655,17 @@ window.__ModuleLoader__.load({
+@@ -2663,6 +2656,17 @@ window.__ModuleLoader__.load({
          !node.blank ? E('span', { className: 'bw-row-time' }, timeLabel(node.updatedAt, now, t)) : null,
          trailingNode,
          !node.blank && node.pinned ? E('span', { className: 'bw-pin-indicator', role: 'img', 'aria-label': pinnedTitle || undefined, title: pinnedTitle || undefined }, icon('IconPinFillRegular', 13)) : null,
@@ -350,7 +351,7 @@ index 9d21dbd..be31b43 100644
          strip,
        )
        if (hoverCard) {
-@@ -2816,11 +2819,6 @@ window.__ModuleLoader__.load({
+@@ -2816,11 +2820,6 @@ window.__ModuleLoader__.load({
      /* --------------------- customization dialog ----------------------- */
  
      const SWATCHES = ['', '#5b8def', '#3fb950', '#d29922', '#f85149', '#a371f7', '#39c5cf', '#ec6cb9', '#ff9f45', '#6e7681']
@@ -362,7 +363,7 @@ index 9d21dbd..be31b43 100644
      const ICON_CHOICES = [
        'solid', 'outline', 'none',
        'IconProjectAddOutline16', 'IconBranchOutline16', 'IconArchiveOutline20', 'IconCodeOutline16',
-@@ -3014,14 +3012,11 @@ window.__ModuleLoader__.load({
+@@ -3014,14 +3013,11 @@ window.__ModuleLoader__.load({
  
      /**
       * Appearance controls shared by the per-row dialog and the settings card's
@@ -377,15 +378,16 @@ index 9d21dbd..be31b43 100644
 +     * text outline; the dialog also carries the global icon/rail-only switch.
       */
 -    function AppearanceControls({ value, onChange, allowIcon, t }) {
-+    function AppearanceControls({ value, onChange, allowIcon, colorIconRailOnly, hidePreview, t }) {
++    function AppearanceControls({ value, onChange, allowIcon, hidePreview, t }) {
        const appearance = readAppearance(value)
        // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
        // controls must show/preview the colour that token paints right now.
-@@ -3030,33 +3025,12 @@ window.__ModuleLoader__.load({
+@@ -3030,33 +3026,13 @@ window.__ModuleLoader__.load({
        // in the draft, so committing without touching the colour keeps the token
        // (and with it the theme-following behaviour).
        const color = resolveColorValue(appearance.color || '')
 -      const glow = appearance.glow
++      const textColor = appearance.textColor
        const weight = appearance.weight
 -      const shadow = appearance.shadow
 -      const stroke = appearance.stroke
@@ -415,7 +417,7 @@ index 9d21dbd..be31b43 100644
        const channels = colorToRgb(color)
        const setChannel = (index, raw) => {
          const n = Math.max(0, Math.min(255, parseInt(raw, 10) || 0))
-@@ -3065,27 +3039,6 @@ window.__ModuleLoader__.load({
+@@ -3065,27 +3041,6 @@ window.__ModuleLoader__.load({
          next[index] = n
          patch({ color: rgbToHex(next[0], next[1], next[2]) })
        }
@@ -443,14 +445,31 @@ index 9d21dbd..be31b43 100644
        return E('div', { className: 'bw-appearance' },
          E('div', { className: 'bw-field' },
            t('custom.color'),
-@@ -3120,22 +3073,6 @@ window.__ModuleLoader__.load({
-             )),
+@@ -3121,19 +3076,31 @@ window.__ModuleLoader__.load({
            ),
          ),
--        E('div', { className: 'bw-field' },
+         E('div', { className: 'bw-field' },
 -          t('custom.glow'),
 -          E('div', { className: 'bw-glow-row' },
--            E('input', {
++          t('custom.textColor'),
++          E('div', { className: 'bw-dialog-input-row' },
++            E('button', {
++              type: 'button',
++              className: cls('bw-swatch', !textColor && 'bw-swatch-active'),
++              style: { background: 'var(--dsw-alias-label-primary, #e6e6e6)' },
++              'aria-label': t('custom.textColor.default'),
++              title: t('custom.textColor.default'),
++              onClick: () => patch({ textColor: '' }),
++            }),
++            SWATCHES.filter((swatch) => swatch !== '').map((swatch) => E('button', {
++              key: swatch,
++              type: 'button',
++              className: cls('bw-swatch', textColor === swatch && 'bw-swatch-active'),
++              style: { background: swatch },
++              'aria-label': swatch,
++              onClick: () => patch({ textColor: swatch }),
++            })),
+             E('input', {
 -              type: 'range',
 -              className: 'bw-slider',
 -              min: 0,
@@ -459,14 +478,17 @@ index 9d21dbd..be31b43 100644
 -              value: glow,
 -              'aria-label': t('custom.glow'),
 -              onChange: (e) => patch({ glow: Number(e.target.value) }),
--            }),
++              type: 'color',
++              className: 'bw-color-input',
++              value: textColor || '#ffffff',
++              'aria-label': t('custom.textColor'),
++              onChange: (e) => patch({ textColor: e.target.value }),
+             }),
 -            E('span', { className: 'bw-glow-value' }, glow === 0 ? t('custom.none') : glow + 'px'),
--          ),
--        ),
+           ),
+         ),
          E('div', { className: 'bw-field' },
-           t('custom.weight'),
-           E('div', { className: 'bw-seg' },
-@@ -3147,106 +3084,9 @@ window.__ModuleLoader__.load({
+@@ -3147,106 +3114,9 @@ window.__ModuleLoader__.load({
              }, wt === 400 ? t('custom.weight.regular') : wt === 500 ? t('custom.weight.medium') : wt === 600 ? t('custom.weight.semibold') : t('custom.weight.bold'))),
            ),
          ),
@@ -574,7 +596,7 @@ index 9d21dbd..be31b43 100644
                ICON_PICKER_CHOICES.map((mode) => E('button', {
                  key: mode,
                  type: 'button',
-@@ -3260,16 +3100,14 @@ window.__ModuleLoader__.load({
+@@ -3260,16 +3130,14 @@ window.__ModuleLoader__.load({
                }, mode === 'none' ? E('span', { className: 'bw-icon-none' }) : iconOf(mode, false))),
              ),
          ) : null,
@@ -586,20 +608,20 @@ index 9d21dbd..be31b43 100644
              className: 'bw-preview',
              style: {
 -              color: color || undefined,
-+              ...(colorIconRailOnly ? null : { color: color || undefined }),
++              ...(textColor ? { color: textColor } : null),
                fontWeight: weight > 0 ? weight : undefined,
 -              textShadow: previewShadows.length > 0 ? previewShadows.join(',') : undefined,
 -              ...(previewStroke || null),
-+              ...(colorIconRailOnly && color ? { '--bw-preview-icon-color': color } : null),
++              ...(color ? { '--bw-preview-icon-color': color } : null),
              },
            },
              allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
-@@ -3285,14 +3123,18 @@ window.__ModuleLoader__.load({
+@@ -3285,14 +3153,18 @@ window.__ModuleLoader__.load({
       * solid icon) clears the row's entry instead of pinning a redundant copy;
       * Reset removes the entry outright.
       */
 -    function CustomizeDialog({ open, seedKey, initial, defaults, kind, onChange, onReset, onClose, t }) {
-+    function CustomizeDialog({ open, seedKey, initial, toneEntry, globalTone, onGlobalToneChange, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
++    function CustomizeDialog({ open, seedKey, initial, toneEntry, globalTone, onGlobalToneChange, defaults, kind, onChange, onReset, onClose, t }) {
        // Icons render only for workspace / workspace-folder rows. Session rows
        // already carry the official status dot (pending/running/done) in the
        // leading slot, and session sub-group rows have no icon either — so the
@@ -614,7 +636,7 @@ index 9d21dbd..be31b43 100644
        // The seed reads the CURRENT initial through a ref, and the effect keys
        // on the edited row (seedKey) instead of the initial object: the owner
        // rebuilds that object on every render, and a running Session re-renders
-@@ -3301,28 +3143,73 @@ window.__ModuleLoader__.load({
+@@ -3301,28 +3173,74 @@ window.__ModuleLoader__.load({
        // default" report). Only opening the dialog or switching rows re-seeds.
        const initialRef = React.useRef(initial)
        initialRef.current = initial
@@ -650,6 +672,7 @@ index 9d21dbd..be31b43 100644
          const entry = {
            color: draft.color,
 -          glow: draft.glow,
++          textColor: draft.textColor || undefined,
            weight: draft.weight > 0 ? draft.weight : undefined,
 -          shadow: draft.shadow || undefined,
 -          stroke: draft.stroke,
@@ -694,7 +717,7 @@ index 9d21dbd..be31b43 100644
        return E(ui.Modal, {
          open: true,
          onClose,
-@@ -3337,6 +3224,168 @@ window.__ModuleLoader__.load({
+@@ -3337,6 +3255,152 @@ window.__ModuleLoader__.load({
          ),
        },
          E('div', { className: 'bw-modal-body' },
@@ -712,28 +735,12 @@ index 9d21dbd..be31b43 100644
 +              E('span', {
 +                className: 'bw-preview-label',
 +                style: {
-+                  color: draft.color ? resolveColorValue(draft.color) : undefined,
++                  color: draft.textColor || undefined,
 +                  fontWeight: draft.weight > 0 ? draft.weight : undefined,
 +                },
 +              }, t('custom.preview.sample')),
 +            ),
 +          ),
-+          E('div', { className: 'bw-setting-row' },
-+            E('div', { className: 'bw-setting-label' }, t('custom.colorIconRailOnly')),
-+            E('button', {
-+              type: 'button',
-+              role: 'switch',
-+              'aria-checked': colorIconRailOnly === true,
-+              'aria-label': t('custom.colorIconRailOnly'),
-+              className: cls('bw-switch', colorIconRailOnly === true && 'bw-switch-on'),
-+              onClick: () => {
-+                if (typeof onColorIconRailOnlyChange === 'function') {
-+                  onColorIconRailOnlyChange(!(colorIconRailOnly === true))
-+                }
-+              },
-+            }, E('span', { className: 'bw-switch-thumb' })),
-+          ),
-+          E('div', { className: 'bw-hint' }, t('custom.colorIconRailOnly.hint')),
 +          allowGroupTone ? E('div', { className: 'bw-group-tone' },
 +            E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
 +            E('div', { className: 'bw-range-row' },
@@ -863,16 +870,15 @@ index 9d21dbd..be31b43 100644
            E(AppearanceControls, {
              value: draft,
              // patch.icon must WIN: the trailing fallback only fills the
-@@ -3344,6 +3393,8 @@ window.__ModuleLoader__.load({
+@@ -3344,6 +3408,7 @@ window.__ModuleLoader__.load({
              // (issue #9: the old spelling made the icon grid a no-op).
              onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
              allowIcon,
-+            colorIconRailOnly: colorIconRailOnly === true,
 +            hidePreview: true,
              t,
            }),
          ),
-@@ -3385,8 +3436,7 @@ window.__ModuleLoader__.load({
+@@ -3385,8 +3450,7 @@ window.__ModuleLoader__.load({
          ? workspaceGroupModeOf(useStore(s => s.workspaceGroupMode), useStore(s => s.workspaceTitleSlash))
          : 'disk'
        // Default appearance: the base every row inherits unless it carries its
@@ -882,15 +888,7 @@ index 9d21dbd..be31b43 100644
        const appearance = readAppearance(prefs.appearance)
        const setPref = (key, value) => {
          if (actions && typeof actions.setPref === 'function') actions.setPref(key, value)
-@@ -3580,6 +3630,7 @@ window.__ModuleLoader__.load({
-             value: appearance,
-             onChange: (patch) => setAppearance({ ...appearance, ...patch }),
-             allowIcon: false,
-+            colorIconRailOnly: prefs.colorIconRailOnly === true,
-             t,
-           }),
-           E('div', { style: { marginTop: 10 } },
-@@ -3954,13 +4005,24 @@ window.__ModuleLoader__.load({
+@@ -3954,13 +4018,24 @@ window.__ModuleLoader__.load({
        const activeContextMenu = useActiveContextMenu(contextMenuFaceOf)
  
        if (typeof useWorkspaces !== 'function' || typeof useSessions !== 'function') {
@@ -917,17 +915,17 @@ index 9d21dbd..be31b43 100644
  
        const storedItems = useWorkspaces(s => s.items)
        // Official rc.2 first-use naming (see withDisplayTitles): every surface
-@@ -4042,6 +4104,9 @@ window.__ModuleLoader__.load({
+@@ -4042,6 +4117,9 @@ window.__ModuleLoader__.load({
        // Auto color + icon for new items (v0.24.0). Default OFF: absent key =
        // off, so every existing snapshot keeps its behavior untouched.
        const autoStyle = prefsMap.autoStyle === true
-+      // Global icon/rail mode (v0.45.0): ON paints custom colors on glyphs and
-+      // the session rail while labels keep the theme's default white.
-+      const colorIconRailOnly = prefsMap.colorIconRailOnly === true
++      // Icon + rail colouring is permanent (v0.46.0): the switch is gone, custom
++      // colours always paint the glyphs and the session rail, and labels keep
++      // the theme default unless a row sets its own text colour.
        // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
        // stored `auto:N` token reads the live theme, but a read alone never
        // repaints — without this subscription the rows kept the light pool after
-@@ -4285,47 +4350,8 @@ window.__ModuleLoader__.load({
+@@ -4285,47 +4363,8 @@ window.__ModuleLoader__.load({
          }
        }, [list ? list.byId : null])
  
@@ -976,7 +974,7 @@ index 9d21dbd..be31b43 100644
  
        // Modal surface handoff for dsh-any-background: that plugin sorts dialog
        // surfaces by [aria-labelledby] (settings panels have it; confirm dialogs
-@@ -4530,27 +4556,134 @@ window.__ModuleLoader__.load({
+@@ -4530,27 +4569,129 @@ window.__ModuleLoader__.load({
        // field by this row's own entry.
        const defaultAppearance = readAppearance(prefsMap.appearance)
        const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
@@ -993,28 +991,24 @@ index 9d21dbd..be31b43 100644
 -        const glow = Number(appearance.glow) || 0
 +        const color = colorOf(key)
          const weight = Number(appearance.weight) || 0
-         const shadow = appearance.shadow === true
+-        const shadow = appearance.shadow === true
 -        const shadows = []
 -        if (glow > 0 && color) shadows.push('0 0 ' + glow + 'px ' + color)
 -        if (shadow) shadows.push('1px 1px 2px rgba(0,0,0,.85)')
++        const textColor = appearance.textColor
          const style = {}
 -        if (color) style.color = color
 +        if (color) {
-+          // The glyph always follows the row colour; the global mode only
-+          // decides whether the LABEL keeps the theme default and whether the
-+          // session rail inherits the colour.
++          // Colour always paints the glyph and the session rail; the label keeps
++          // the theme default unless the row sets its own text colour.
 +          style['--bw-icon-color'] = color
-+          if (colorIconRailOnly) {
-+            style['--bw-rail-color'] = color
-+          } else {
-+            style.color = color
-+          }
++          style['--bw-rail-color'] = color
 +        }
++        if (textColor) style.color = textColor
          if (weight > 0) style.fontWeight = weight
 -        if (shadows.length > 0) style.textShadow = shadows.join(',')
 -        const stroke = strokeStyleOf(appearance)
 -        if (stroke) Object.assign(style, stroke)
-+        if (shadow) style.textShadow = '1px 1px 2px rgba(0,0,0,.85)'
          return Object.keys(style).length > 0 ? style : null
        }
 +      const hueOfColor = (value) => {
@@ -1120,7 +1114,7 @@ index 9d21dbd..be31b43 100644
        const keyOf = (kind, payload) => {
          // Render keys folders by idPath (renderPlainFolder), which prefixes
          // the ws id to disambiguate same-named groups across disk levels;
-@@ -4813,7 +4946,7 @@ window.__ModuleLoader__.load({
+@@ -4813,7 +4954,7 @@ window.__ModuleLoader__.load({
                setCtx(null)
                return
              } catch (error) {
@@ -1129,7 +1123,7 @@ index 9d21dbd..be31b43 100644
              }
            }
          }
-@@ -6884,7 +7017,7 @@ window.__ModuleLoader__.load({
+@@ -6884,7 +7025,7 @@ window.__ModuleLoader__.load({
          })
        }
  
@@ -1138,7 +1132,7 @@ index 9d21dbd..be31b43 100644
          const { workspace } = entry
          if (!workspaceVisible(workspace)) return []
          const count = countSessionTree(buildSessionTree(visibleSessionsOf(workspace), sessionSlash, sessFolders, workspace.workspaceId, sessionGroupOrderMap))
-@@ -6933,10 +7066,46 @@ window.__ModuleLoader__.load({
+@@ -6933,10 +7074,46 @@ window.__ModuleLoader__.load({
          // fact; the sessions still belong to this row. Search views are
          // flattened, so sub levels never render there.
          if (workspace.sub && !searching && sessionsOpenOf(workspace.workspaceId)) {
@@ -1155,7 +1149,7 @@ index 9d21dbd..be31b43 100644
 +            className: 'bw-session-body',
 +            style: {
 +              '--bw-session-rail-left': (16 + depth * 12) + 'px',
-+              ...(colorIconRailOnly && wsColor ? { '--bw-rail-color': wsColor } : null),
++              ...(wsColor ? { '--bw-rail-color': wsColor } : null),
 +            },
 +          }, ...sessionRows))
 +        }
@@ -1188,7 +1182,7 @@ index 9d21dbd..be31b43 100644
        }
  
        // Official folderActive semantics (Rows.tsx ProjectRow): a folder or
-@@ -6970,18 +7139,18 @@ window.__ModuleLoader__.load({
+@@ -6970,18 +7147,18 @@ window.__ModuleLoader__.load({
        const currentWsPath = currentId
          ? ((items || []).find((w) => (w.sessionIds || []).includes(currentId)) || {}).path
          : undefined
@@ -1212,7 +1206,7 @@ index 9d21dbd..be31b43 100644
          // Archived-only view: a group whose Workspaces all lost their archived
          // Sessions is as empty as they are (see countVisibleAt).
          if (archivedOnly && countVisibleAt(node) === 0) return []
-@@ -6989,7 +7158,16 @@ window.__ModuleLoader__.load({
+@@ -6989,7 +7166,16 @@ window.__ModuleLoader__.load({
          // disk levels; path stays the semantic key (rename prefix logic).
          const idPath = node.idPath || node.path
          const expanded = searching || folderExpanded(idPath)
@@ -1230,7 +1224,7 @@ index 9d21dbd..be31b43 100644
            key: 'f-' + idPath,
            node,
            depth,
-@@ -6999,20 +7177,29 @@ window.__ModuleLoader__.load({
+@@ -6999,20 +7185,29 @@ window.__ModuleLoader__.load({
            dropInto: wsDropInto(idPath),
            dropSlot: wsFolderSlotOf(idPath),
            dragEvents: folderDropEvents(idPath, node.path, node),
@@ -1267,7 +1261,7 @@ index 9d21dbd..be31b43 100644
        }
  
        // Single flat list (v0.13 groupBy:'flat', official FlatList semantics):
-@@ -7969,9 +8156,22 @@ window.__ModuleLoader__.load({
+@@ -7969,6 +8164,15 @@ window.__ModuleLoader__.load({
            initial: customize
              ? { ...appearanceOf(customize.entryKey), icon: (styleEntry(customize.entryKey) || {}).icon || 'solid' }
              : undefined,
@@ -1283,14 +1277,7 @@ index 9d21dbd..be31b43 100644
            onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
            onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
            onClose: () => setCustomize(null),
-+          colorIconRailOnly: prefsMap.colorIconRailOnly === true,
-+          onColorIconRailOnlyChange: (next) => {
-+            if (actions && typeof actions.setPref === 'function') actions.setPref('colorIconRailOnly', next === true)
-+          },
-           t,
-         }),
-         E(ui.Modal, {
-@@ -8011,25 +8211,25 @@ window.__ModuleLoader__.load({
+@@ -8011,25 +8215,25 @@ window.__ModuleLoader__.load({
        try {
          localeTables = await require.async('./client.locales.js')
        } catch (localeChunkError) {
@@ -1320,7 +1307,7 @@ index 9d21dbd..be31b43 100644
            sessions: !!sessions, workspaces: !!workspaces, uiWorkspace: !!uiWorkspace,
          })
          return
-@@ -8125,7 +8325,7 @@ window.__ModuleLoader__.load({
+@@ -8125,7 +8329,7 @@ window.__ModuleLoader__.load({
          }
          if (presetFaceReady(agentPresets)) presetFace = buildPresetFace(agentPresets)
        } catch (presetFaceError) {
@@ -1329,7 +1316,7 @@ index 9d21dbd..be31b43 100644
          presetFace = null
        }
        if (!presetFace && ctx && typeof ctx.inject === 'function') {
-@@ -8141,14 +8341,14 @@ window.__ModuleLoader__.load({
+@@ -8141,14 +8345,14 @@ window.__ModuleLoader__.load({
                const agentPresets = fctx && fctx['remote.agentPresets']
                if (presetFaceReady(agentPresets)) {
                  presetFace = buildPresetFace(agentPresets)
@@ -1347,7 +1334,7 @@ index 9d21dbd..be31b43 100644
          }
        }
  
-@@ -8260,10 +8460,10 @@ window.__ModuleLoader__.load({
+@@ -8260,10 +8464,10 @@ window.__ModuleLoader__.load({
            ctx.effect(() => {
              const disposers = []
              try { disposers.push(menus.register(sessionExtras)) } catch (registerError) {
@@ -1360,7 +1347,7 @@ index 9d21dbd..be31b43 100644
              }
              return () => {
                for (const dispose of disposers) {
-@@ -8272,7 +8472,7 @@ window.__ModuleLoader__.load({
+@@ -8272,7 +8476,7 @@ window.__ModuleLoader__.load({
              }
            }, 'better-workspace: context menu contributions')
          } catch (effectError) {
@@ -1369,7 +1356,7 @@ index 9d21dbd..be31b43 100644
          }
        }
        const adoptContextMenus = (candidate) => {
-@@ -8283,7 +8483,7 @@ window.__ModuleLoader__.load({
+@@ -8283,7 +8487,7 @@ window.__ModuleLoader__.load({
          if (changed) notifyMenuFace()
        }
        try { adoptContextMenus(ctx.get('contextMenus')) } catch (contextMenuProbeError) {
@@ -1378,7 +1365,7 @@ index 9d21dbd..be31b43 100644
        }
        if (!contextMenus && ctx && typeof ctx.inject === 'function') {
          // Late arrival: the shared menu service mounts after this bundle on
-@@ -8292,11 +8492,11 @@ window.__ModuleLoader__.load({
+@@ -8292,11 +8496,11 @@ window.__ModuleLoader__.load({
          try {
            ctx.inject(['contextMenus'], (fctx) => {
              try { adoptContextMenus(fctx && fctx.contextMenus) } catch (lateError) {
@@ -1392,7 +1379,7 @@ index 9d21dbd..be31b43 100644
          }
        }
  
-@@ -8305,7 +8505,7 @@ window.__ModuleLoader__.load({
+@@ -8305,7 +8509,7 @@ window.__ModuleLoader__.load({
            try {
              return ctx.locale.register(NS, Object.assign({ zh: localeTables.zh, en: localeTables.en }, localeTables.LOCALES))
            } catch (localeError) {
@@ -1401,7 +1388,7 @@ index 9d21dbd..be31b43 100644
              return () => {}
            }
          }, 'better-workspace: dictionaries')
-@@ -8488,7 +8688,7 @@ window.__ModuleLoader__.load({
+@@ -8488,7 +8692,7 @@ window.__ModuleLoader__.load({
          try {
            return slots.register(options, (props) => E(QuietBoundary, null, E(component, props)))
          } catch (registerError) {
@@ -1410,7 +1397,7 @@ index 9d21dbd..be31b43 100644
            return undefined
          }
        }
-@@ -8565,12 +8765,12 @@ window.__ModuleLoader__.load({
+@@ -8565,12 +8769,12 @@ window.__ModuleLoader__.load({
                  prefsScopeRef = forms.get('better-workspace')
                }
              } catch (error) {
@@ -1425,7 +1412,7 @@ index 9d21dbd..be31b43 100644
        }
  
        // Third-party configuration lives on the Plugins panel's bundle page:
-@@ -8580,7 +8780,7 @@ window.__ModuleLoader__.load({
+@@ -8580,7 +8784,7 @@ window.__ModuleLoader__.load({
          'plugins.bundle.config',
          {
            name: 'plugins.bundle.config',
@@ -1434,7 +1421,7 @@ index 9d21dbd..be31b43 100644
            locale: NS,
            store: viewStore,
            // Issue #13: the settings card reads/writes through our PRIVATE store
-@@ -8651,7 +8851,7 @@ window.__ModuleLoader__.load({
+@@ -8651,7 +8855,7 @@ window.__ModuleLoader__.load({
      }
  
      return {
@@ -1444,7 +1431,7 @@ index 9d21dbd..be31b43 100644
        // generation (a hard inject of anything optional pends this whole
        // bundle forever). 'remote' + 'remote.agentPresets' are acquired SOFTLY
 diff --git a/src/client.locales.js b/src/client.locales.js
-index 4f2e80b..823538c 100644
+index 4f2e80b..26ed7fe 100644
 --- a/src/client.locales.js
 +++ b/src/client.locales.js
 @@ -1,5 +1,5 @@
@@ -1463,13 +1450,15 @@ index 4f2e80b..823538c 100644
    chunk: 'client.locales.js',
    factory: () => {
  
-@@ -126,7 +126,19 @@ window.__ModuleLoader__.load({
+@@ -126,7 +126,21 @@ window.__ModuleLoader__.load({
        'settings.appearance.hint': '没有单独自定义过的行使用这套外观;字体描边新安装默认关闭——干净主题下描边更像浮凸噪点,配背景图时再打开。字体颜色留空即跟随主题。',
        'settings.appearance.reset': '恢复默认外观',
        'custom.title': '自定义外观',
 + 'custom.colorIconRailOnly': '全局：颜色只作用于图标和包含线',
 + 'custom.colorIconRailOnly.hint': '开启后，自定义颜色只绘制图标和左侧包含线，文字保持主题默认颜色。',
        'custom.color': '颜色',
++      'custom.textColor': '文字颜色',
++      'custom.textColor.default': '默认',
 +      'custom.groupBg': '分组背景',
 +      'custom.groupBg.opacity': '背景透明度',
 +      'custom.groupBg.radius': '圆角',
@@ -1483,13 +1472,15 @@ index 4f2e80b..823538c 100644
        'custom.glow': '发光',
        'custom.preview': '实时预览',
        'custom.preview.sample': '工作区示例',
-@@ -307,7 +319,19 @@ window.__ModuleLoader__.load({
+@@ -307,7 +321,21 @@ window.__ModuleLoader__.load({
        'settings.appearance.hint': 'Rows that were never customized use this appearance; the outline ships off on fresh installs — on a clean theme it reads as embossed noise, so turn it on when a background image needs it. Leave the color empty to follow the theme.',
        'settings.appearance.reset': 'Reset to default',
        'custom.title': 'Customize',
 + 'custom.colorIconRailOnly': 'Global: color icons and rails only',
 + 'custom.colorIconRailOnly.hint': 'When on, custom colors paint only row icons and the left rail; labels keep the theme\'s default color.',
        'custom.color': 'Color',
++      'custom.textColor': 'Text color',
++      'custom.textColor.default': 'Default',
 +      'custom.groupBg': 'Group background',
 +      'custom.groupBg.opacity': 'Background opacity',
 +      'custom.groupBg.radius': 'Radius',
@@ -1503,13 +1494,15 @@ index 4f2e80b..823538c 100644
        'custom.glow': 'Glow',
        'custom.preview': 'Live preview',
        'custom.preview.sample': 'Workspace sample',
-@@ -496,7 +520,19 @@ window.__ModuleLoader__.load({
+@@ -496,7 +524,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'تستخدم الأسطر غير المخصصة هذا المظهر؛ حدّ النص مغلق افتراضياً في التثبيتات الجديدة — على السمة النظيفة يبدو كضجيج محفور، فعّله عندما تحتاج إلى صورة خلفية. اترك اللون فارغاً لاتباع السمة.',
          'settings.appearance.reset': 'استعادة المظهر الافتراضي',
          'custom.title': 'تخصيص المظهر',
 + 'custom.colorIconRailOnly': 'عام: الألوان للأيقونات والخطوط فقط',
 + 'custom.colorIconRailOnly.hint': 'عند التفعيل، تُلوّن الألوان المخصصة الأيقونات والخط الجانبي فقط، وتبقى النصوص بلون السمة الافتراضي.',
          'custom.color': 'اللون',
++        'custom.textColor': 'لون النص',
++        'custom.textColor.default': 'افتراضي',
 +        'custom.groupBg': 'لون خلفية المجموعة',
 +        'custom.groupBg.opacity': 'التعتيم',
 +        'custom.groupBg.radius': 'الاستدارة',
@@ -1523,13 +1516,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'التوهج',
          'custom.preview': 'معاينة مباشرة',
          'custom.preview.sample': 'مساحة عمل نموذجية',
-@@ -677,7 +713,19 @@ window.__ModuleLoader__.load({
+@@ -677,7 +719,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Zeilen ohne eigene Anpassung nutzen dieses Aussehen; die Textkontur ist bei neuen Installationen standardmäßig aus – auf einem schlichten Thema wirkt sie wie geprägte Ränder, also einschalten, wenn ein Hintergrundbild sie braucht. Bleibt die Farbe leer, folgt sie dem Thema.',
          'settings.appearance.reset': 'Standard wiederherstellen',
          'custom.title': 'Aussehen anpassen',
 + 'custom.colorIconRailOnly': 'Global: Farbe nur für Symbole und Linien',
 + 'custom.colorIconRailOnly.hint': 'Wenn aktiv, färben eigene Farben nur Symbole und die linke Linie; Text behält die Standardfarbe des Themes.',
          'custom.color': 'Farbe',
++        'custom.textColor': 'Textfarbe',
++        'custom.textColor.default': 'Standard',
 +        'custom.groupBg': 'Gruppenhintergrund',
 +        'custom.groupBg.opacity': 'Deckkraft',
 +        'custom.groupBg.radius': 'Eckenradius',
@@ -1543,13 +1538,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Leuchten',
          'custom.preview': 'Live-Vorschau',
          'custom.preview.sample': 'Beispiel-Arbeitsbereich',
-@@ -858,7 +906,19 @@ window.__ModuleLoader__.load({
+@@ -858,7 +914,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Les lignes sans personnalisation utilisent cette apparence; le contour du texte est désactivé par défaut sur les nouvelles installations — sur un thème épuré il fait plutôt bruit de relief, activez-le quand une image de fond le réclame. Laissez la couleur vide pour suivre le thème.',
          'settings.appearance.reset': 'Rétablir l\'apparence par défaut',
          'custom.title': 'Personnaliser l\'apparence',
 + 'custom.colorIconRailOnly': 'Global : couleur des icônes et lignes uniquement',
 + 'custom.colorIconRailOnly.hint': 'Activé, les couleurs personnalisées ne colorent que les icônes et la ligne de gauche ; le texte garde la couleur par défaut du thème.',
          'custom.color': 'Couleur',
++        'custom.textColor': 'Couleur du texte',
++        'custom.textColor.default': 'Par défaut',
 +        'custom.groupBg': 'Fond du groupe',
 +        'custom.groupBg.opacity': 'Opacité',
 +        'custom.groupBg.radius': 'Rayon',
@@ -1563,13 +1560,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Lueur',
          'custom.preview': 'Aperçu en direct',
          'custom.preview.sample': 'Exemple d\'espace de travail',
-@@ -1039,7 +1099,19 @@ window.__ModuleLoader__.load({
+@@ -1039,7 +1109,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'जिन पंक्तियों को अलग से अनुकूलित नहीं किया गया वे यह रूप इस्तेमाल करती हैं; पाठ की रूपरेखा नए इंस्टॉलेशन में डिफ़ॉल्ट रूप से बंद है — साफ़ थीम पर यह उभरा हुआ शोर जैसी लगती है, पृष्ठभूमि छवि की ज़रूरत होने पर इसे चालू करें। रंग खाली छोड़ने पर वह थीम का अनुसरण करता है।',
          'settings.appearance.reset': 'डिफ़ॉल्ट रूप पर लौटें',
          'custom.title': 'रूप अनुकूलित करें',
 + 'custom.colorIconRailOnly': 'वैश्विक: रंग केवल आइकन और रेखाओं पर',
 + 'custom.colorIconRailOnly.hint': 'चालू होने पर, कस्टम रंग केवल आइकन और बाईं रेखा को रंगते हैं; टेक्स्ट थीम का डिफ़ॉल्ट रंग रखता है।',
          'custom.color': 'रंग',
++        'custom.textColor': 'टेक्स्ट रंग',
++        'custom.textColor.default': 'डिफ़ॉल्ट',
 +        'custom.groupBg': 'समूह पृष्ठभूमि',
 +        'custom.groupBg.opacity': 'अपारदर्शिता',
 +        'custom.groupBg.radius': 'कोना घुमाव',
@@ -1583,13 +1582,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'चमक',
          'custom.preview': 'लाइव पूर्वावलोकन',
          'custom.preview.sample': 'नमूना कार्यस्थान',
-@@ -1220,7 +1292,19 @@ window.__ModuleLoader__.load({
+@@ -1220,7 +1304,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Baris yang belum disesuaikan memakai tampilan ini; garis luar teks mati secara bawaan pada pemasangan baru — pada tema bersih terasa seperti derau timbul, nyalakan saat gambar latar membutuhkannya. Biarkan warna kosong agar mengikuti tema.',
          'settings.appearance.reset': 'Kembalikan tampilan bawaan',
          'custom.title': 'Sesuaikan tampilan',
 + 'custom.colorIconRailOnly': 'Global: warna hanya ikon dan garis',
 + 'custom.colorIconRailOnly.hint': 'Saat aktif, warna khusus hanya mewarnai ikon dan garis kiri; teks tetap memakai warna tema default.',
          'custom.color': 'Warna',
++        'custom.textColor': 'Warna teks',
++        'custom.textColor.default': 'Bawaan',
 +        'custom.groupBg': 'Latar grup',
 +        'custom.groupBg.opacity': 'Opasitas',
 +        'custom.groupBg.radius': 'Sudut lengkung',
@@ -1603,13 +1604,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Pendar',
          'custom.preview': 'Pratinjau langsung',
          'custom.preview.sample': 'Contoh ruang kerja',
-@@ -1401,7 +1485,19 @@ window.__ModuleLoader__.load({
+@@ -1401,7 +1499,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Le righe mai personalizzate usano questo aspetto; il contorno del testo è disattivato per impostazione predefinita sulle nuove installazioni — su un tema pulito sembra rumore in rilievo, attivalo quando un\'immagine di sfondo lo richiede. Lascia il colore vuoto per seguire il tema.',
          'settings.appearance.reset': 'Ripristina l\'aspetto predefinito',
          'custom.title': 'Personalizza aspetto',
 + 'custom.colorIconRailOnly': 'Globale: colore solo icone e linee',
 + 'custom.colorIconRailOnly.hint': 'Se attivo, i colori personalizzati colorano solo le icone e la linea a sinistra; il testo mantiene il colore predefinito del tema.',
          'custom.color': 'Colore',
++        'custom.textColor': 'Colore del testo',
++        'custom.textColor.default': 'Predefinito',
 +        'custom.groupBg': 'Sfondo del gruppo',
 +        'custom.groupBg.opacity': 'Opacità',
 +        'custom.groupBg.radius': 'Raggio',
@@ -1623,13 +1626,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Bagliore',
          'custom.preview': 'Anteprima dal vivo',
          'custom.preview.sample': 'Area di lavoro di esempio',
-@@ -1582,7 +1678,19 @@ window.__ModuleLoader__.load({
+@@ -1582,7 +1694,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': '個別にカスタマイズしていない行に適用される外観です;文字の縁取りは新規インストールでは既定でオフです——クリーンなテーマでは浮き彫りのノイズに見えるため、背景画像が必要なときにオンにしてください。色を空にするとテーマに従います。',
          'settings.appearance.reset': '既定の外観に戻す',
          'custom.title': '外観をカスタマイズ',
 + 'custom.colorIconRailOnly': 'グローバル：色をアイコンとラインのみに',
 + 'custom.colorIconRailOnly.hint': 'オンの場合、カスタム色はアイコンと左側のラインだけに適用され、テキストはテーマの既定色のままです。',
          'custom.color': '色',
++        'custom.textColor': '文字色',
++        'custom.textColor.default': 'デフォルト',
 +        'custom.groupBg': 'グループ背景',
 +        'custom.groupBg.opacity': '不透明度',
 +        'custom.groupBg.radius': '角丸',
@@ -1643,13 +1648,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'グロー',
          'custom.preview': 'ライブプレビュー',
          'custom.preview.sample': 'ワークスペースの例',
-@@ -1763,7 +1871,19 @@ window.__ModuleLoader__.load({
+@@ -1763,7 +1889,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': '따로 지정하지 않은 행에 적용되는 모양입니다; 글자 외곽선은 새 설치에서 기본으로 꺼져 있습니다——깔끔한 테마에서는 엠보싱 잡음처럼 보이므로 배경 이미지가 필요할 때 켜세요. 색을 비우면 테마를 따릅니다.',
          'settings.appearance.reset': '기본 모양으로 되돌리기',
          'custom.title': '모양 사용자 지정',
 + 'custom.colorIconRailOnly': '전역: 색상을 아이콘과 선에만',
 + 'custom.colorIconRailOnly.hint': '켜면 사용자 지정 색상이 아이콘과 왼쪽 선에만 적용되고 텍스트는 테마 기본 색상을 유지합니다.',
          'custom.color': '색',
++        'custom.textColor': '텍스트 색상',
++        'custom.textColor.default': '기본',
 +        'custom.groupBg': '그룹 배경',
 +        'custom.groupBg.opacity': '불투명도',
 +        'custom.groupBg.radius': '모서리 반경',
@@ -1663,13 +1670,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': '글로우',
          'custom.preview': '실시간 미리보기',
          'custom.preview.sample': '워크스페이스 예시',
-@@ -1944,7 +2064,19 @@ window.__ModuleLoader__.load({
+@@ -1944,7 +2084,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Regels zonder eigen aanpassing gebruiken dit uiterlijk; de tekstomtrek staat bij nieuwe installaties standaard uit — op een strak thema oogt het als reliërruis, zet het aan zodra een achtergrondafbeelding het nodig heeft. Laat de kleur leeg om het thema te volgen.',
          'settings.appearance.reset': 'Standaarduiterlijk herstellen',
          'custom.title': 'Uiterlijk aanpassen',
 + 'custom.colorIconRailOnly': 'Globaal: kleur alleen voor pictogrammen en lijnen',
 + 'custom.colorIconRailOnly.hint': 'Aan: aangepaste kleuren kleuren alleen pictogrammen en de linker lijn; tekst houdt de standaardkleur van het thema.',
          'custom.color': 'Kleur',
++        'custom.textColor': 'Tekstkleur',
++        'custom.textColor.default': 'Standaard',
 +        'custom.groupBg': 'Groepsachtergrond',
 +        'custom.groupBg.opacity': 'Dekking',
 +        'custom.groupBg.radius': 'Hoekradius',
@@ -1683,13 +1692,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Gloed',
          'custom.preview': 'Live voorbeeld',
          'custom.preview.sample': 'Voorbeeldwerkruimte',
-@@ -2125,7 +2257,19 @@ window.__ModuleLoader__.load({
+@@ -2125,7 +2279,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Wiersze bez własnych ustawień używają tego wyglądu; obrys tekstu jest domyślnie wyłączony w nowych instalacjach — na czystym motywie wygląda jak wytłoczony szum, włącz go, gdy potrzebuje go obraz tła. Puste pole koloru oznacza podążanie za motywem.',
          'settings.appearance.reset': 'Przywróć domyślny wygląd',
          'custom.title': 'Dostosuj wygląd',
 + 'custom.colorIconRailOnly': 'Globalnie: kolor tylko ikon i linii',
 + 'custom.colorIconRailOnly.hint': 'Po włączeniu własne kolory dotyczą tylko ikon i lewej linii; tekst zachowuje domyślny kolor motywu.',
          'custom.color': 'Kolor',
++        'custom.textColor': 'Kolor tekstu',
++        'custom.textColor.default': 'Domyślny',
 +        'custom.groupBg': 'Tło grupy',
 +        'custom.groupBg.opacity': 'Krycie',
 +        'custom.groupBg.radius': 'Promień',
@@ -1703,13 +1714,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Poświata',
          'custom.preview': 'Podgląd na żywo',
          'custom.preview.sample': 'Przykładowy obszar roboczy',
-@@ -2306,7 +2450,19 @@ window.__ModuleLoader__.load({
+@@ -2306,7 +2474,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Linhas sem personalização usam esta aparência; o contorno do texto vem desativado por padrão nas novas instalações — num tema limpo parece ruído em relevo, ative-o quando uma imagem de fundo precisar dele. Deixe a cor vazia para seguir o tema.',
          'settings.appearance.reset': 'Restaurar aparência padrão',
          'custom.title': 'Personalizar aparência',
 + 'custom.colorIconRailOnly': 'Global: cor apenas em ícones e linhas',
 + 'custom.colorIconRailOnly.hint': 'Ativado, as cores personalizadas pintam apenas os ícones e a linha à esquerda; o texto mantém a cor padrão do tema.',
          'custom.color': 'Cor',
++        'custom.textColor': 'Cor do texto',
++        'custom.textColor.default': 'Padrão',
 +        'custom.groupBg': 'Fundo do grupo',
 +        'custom.groupBg.opacity': 'Opacidade',
 +        'custom.groupBg.radius': 'Raio',
@@ -1723,13 +1736,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Brilho',
          'custom.preview': 'Prévia ao vivo',
          'custom.preview.sample': 'Espaço de trabalho de exemplo',
-@@ -2487,7 +2643,19 @@ window.__ModuleLoader__.load({
+@@ -2487,7 +2669,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Строки без своей настройки используют это оформление; обводка текста по умолчанию выключена в новых установках — на чистой теме она выглядит как тиснёный шум, включайте её, когда нужно фоновое изображение. Пустой цвет означает следование теме.',
          'settings.appearance.reset': 'Вернуть оформление по умолчанию',
          'custom.title': 'Настроить оформление',
 + 'custom.colorIconRailOnly': 'Глобально: цвет только для значков и линий',
 + 'custom.colorIconRailOnly.hint': 'Если включено, пользовательские цвета применяются только к значкам и левой линии; текст сохраняет цвет темы по умолчанию.',
          'custom.color': 'Цвет',
++        'custom.textColor': 'Цвет текста',
++        'custom.textColor.default': 'По умолчанию',
 +        'custom.groupBg': 'Фон группы',
 +        'custom.groupBg.opacity': 'Непрозрачность',
 +        'custom.groupBg.radius': 'Скругление',
@@ -1743,13 +1758,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Свечение',
          'custom.preview': 'Живой предпросмотр',
          'custom.preview.sample': 'Пример рабочей области',
-@@ -2668,7 +2836,19 @@ window.__ModuleLoader__.load({
+@@ -2668,7 +2864,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Rader utan egen anpassning använder detta utseende; textkonturen är av som standard vid nya installationer — på ett rent tema ser den ut som präglad brus, slå på den när en bakgrundsbild behöver den. Lämna färgen tom för att följa temat.',
          'settings.appearance.reset': 'Återställ standardutseende',
          'custom.title': 'Anpassa utseende',
 + 'custom.colorIconRailOnly': 'Globalt: färg endast för ikoner och linjer',
 + 'custom.colorIconRailOnly.hint': 'På: anpassade färger målar bara ikoner och den vänstra linjen; texten behåller temats standardfärg.',
          'custom.color': 'Färg',
++        'custom.textColor': 'Textfärg',
++        'custom.textColor.default': 'Standard',
 +        'custom.groupBg': 'Gruppbakgrund',
 +        'custom.groupBg.opacity': 'Opacitet',
 +        'custom.groupBg.radius': 'Hörnradie',
@@ -1763,13 +1780,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Glöd',
          'custom.preview': 'Liveförhandsvisning',
          'custom.preview.sample': 'Exempelarbetsyta',
-@@ -2849,7 +3029,19 @@ window.__ModuleLoader__.load({
+@@ -2849,7 +3059,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'แถวที่ยังไม่ได้กำหนดเองจะใช้รูปลักษณ์นี้ เส้นขอบตัวอักษรปิดไว้เป็นค่าเริ่มต้นสำหรับการติดตั้งใหม่ — บนธีมสะอาดมันดูเหมือนจุดนูน จึงเปิดเมื่อภาพพื้นหลังต้องการ เว้นสีว่างไว้เพื่อตามธีม',
          'settings.appearance.reset': 'คืนค่ารูปลักษณ์เริ่มต้น',
          'custom.title': 'ปรับแต่งรูปลักษณ์',
 + 'custom.colorIconRailOnly': 'ทั้งระบบ: สีเฉพาะไอคอนและเส้น',
 + 'custom.colorIconRailOnly.hint': 'เมื่อเปิด สีที่กำหนดเองจะใช้กับไอคอนและเส้นด้านซ้ายเท่านั้น ข้อความยังใช้สีเริ่มต้นของธีม',
          'custom.color': 'สี',
++        'custom.textColor': 'สีข้อความ',
++        'custom.textColor.default': 'ค่าเริ่มต้น',
 +        'custom.groupBg': 'พื้นหลังกลุ่ม',
 +        'custom.groupBg.opacity': 'ความทึบ',
 +        'custom.groupBg.radius': 'มุมโค้ง',
@@ -1783,13 +1802,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'การเรืองแสง',
          'custom.preview': 'ตัวอย่างสด',
          'custom.preview.sample': 'ตัวอย่างพื้นที่ทำงาน',
-@@ -3030,7 +3222,19 @@ window.__ModuleLoader__.load({
+@@ -3030,7 +3254,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Özel olarak uyarlanmamış satırlar bu görünümü kullanır; metin konturu yeni kurulumlarda varsayılan olarak kapalıdır — sade bir temada kabartma gürültüsü gibi durur, arka plan görseli gerektirdiğinde açın. Rengi boş bırakırsanız temayı izler.',
          'settings.appearance.reset': 'Varsayılan görünüme dön',
          'custom.title': 'Görünümü özelleştir',
 + 'custom.colorIconRailOnly': 'Genel: renk yalnızca simgeler ve çizgiler için',
 + 'custom.colorIconRailOnly.hint': 'Açıkken özel renkler yalnızca simgeleri ve soldaki çizgiyi boyar; metin temanın varsayılan rengini korur.',
          'custom.color': 'Renk',
++        'custom.textColor': 'Metin rengi',
++        'custom.textColor.default': 'Varsayılan',
 +        'custom.groupBg': 'Grup arka planı',
 +        'custom.groupBg.opacity': 'Opaklık',
 +        'custom.groupBg.radius': 'Köşe yarıçapı',
@@ -1803,13 +1824,15 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Işıma',
          'custom.preview': 'Canlı önizleme',
          'custom.preview.sample': 'Örnek çalışma alanı',
-@@ -3211,7 +3415,19 @@ window.__ModuleLoader__.load({
+@@ -3211,7 +3449,21 @@ window.__ModuleLoader__.load({
          'settings.appearance.hint': 'Những hàng chưa tùy chỉnh riêng dùng giao diện này; viền chữ mặc định tắt trên bản cài mới — trên chủ đề sạch nó giống chấm nổi, hãy bật khi ảnh nền cần. Để trống màu để theo chủ đề.',
          'settings.appearance.reset': 'Khôi phục giao diện mặc định',
          'custom.title': 'Tùy chỉnh giao diện',
 + 'custom.colorIconRailOnly': 'Toàn cục: chỉ tô màu biểu tượng và đường',
 + 'custom.colorIconRailOnly.hint': 'Khi bật, màu tùy chỉnh chỉ tô biểu tượng và đường bên trái; chữ giữ màu mặc định của giao diện.',
          'custom.color': 'Màu',
++        'custom.textColor': 'Màu chữ',
++        'custom.textColor.default': 'Mặc định',
 +        'custom.groupBg': 'Nền nhóm',
 +        'custom.groupBg.opacity': 'Độ mờ đục',
 +        'custom.groupBg.radius': 'Bo góc',
@@ -1823,7 +1846,7 @@ index 4f2e80b..823538c 100644
          'custom.glow': 'Phát sáng',
          'custom.preview': 'Xem trước trực tiếp',
          'custom.preview.sample': 'Không gian làm việc mẫu',
-@@ -3280,6 +3496,8 @@ window.__ModuleLoader__.load({
+@@ -3280,6 +3532,8 @@ window.__ModuleLoader__.load({
        },
        /* locale: zh-HK */
        'zh-HK': {
@@ -1832,10 +1855,12 @@ index 4f2e80b..823538c 100644
          'title': '工作區',
          'search.placeholder': '搵工作區或者對話',
          'add': '新增工作區',
-@@ -3393,6 +3611,16 @@ window.__ModuleLoader__.load({
+@@ -3393,6 +3647,18 @@ window.__ModuleLoader__.load({
          'settings.appearance.reset': '還原預設外觀',
          'custom.title': '自訂外觀',
          'custom.color': '顏色',
++        'custom.textColor': '文字顏色',
++        'custom.textColor.default': '預設',
 +        'custom.groupBg': '分組背景',
 +        'custom.groupBg.opacity': '背景透明度',
 +        'custom.groupBg.radius': '圓角',
@@ -1849,7 +1874,7 @@ index 4f2e80b..823538c 100644
          'custom.glow': '發光',
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區示例',
-@@ -3461,6 +3689,8 @@ window.__ModuleLoader__.load({
+@@ -3461,6 +3727,8 @@ window.__ModuleLoader__.load({
        },
        /* locale: zh-MO */
        'zh-MO': {
@@ -1858,10 +1883,12 @@ index 4f2e80b..823538c 100644
          'title': '工作區',
          'search.placeholder': '搵工作區或者對話',
          'add': '新增工作區',
-@@ -3574,6 +3804,16 @@ window.__ModuleLoader__.load({
+@@ -3574,6 +3842,18 @@ window.__ModuleLoader__.load({
          'settings.appearance.reset': '還原預設外觀',
          'custom.title': '自訂外觀',
          'custom.color': '顏色',
++        'custom.textColor': '文字顏色',
++        'custom.textColor.default': '預設',
 +        'custom.groupBg': '分組背景',
 +        'custom.groupBg.opacity': '背景透明度',
 +        'custom.groupBg.radius': '圓角',
@@ -1875,7 +1902,7 @@ index 4f2e80b..823538c 100644
          'custom.glow': '發光',
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區示例',
-@@ -3642,6 +3882,8 @@ window.__ModuleLoader__.load({
+@@ -3642,6 +3922,8 @@ window.__ModuleLoader__.load({
        },
        /* locale: zh-TW */
        'zh-TW': {
@@ -1884,10 +1911,12 @@ index 4f2e80b..823538c 100644
          'title': '工作區',
          'search.placeholder': '搜尋工作區或工作階段',
          'add': '新增工作區',
-@@ -3755,6 +3997,16 @@ window.__ModuleLoader__.load({
+@@ -3755,6 +4037,18 @@ window.__ModuleLoader__.load({
          'settings.appearance.reset': '還原預設外觀',
          'custom.title': '自訂外觀',
          'custom.color': '顏色',
++        'custom.textColor': '文字顏色',
++        'custom.textColor.default': '預設',
 +        'custom.groupBg': '分組背景',
 +        'custom.groupBg.opacity': '背景透明度',
 +        'custom.groupBg.radius': '圓角',

@@ -11,19 +11,21 @@ const locales = read('src/client.locales.js');
 const readme = read('README.md');
 const readmeEn = read('README_EN.md');
 const patch = read('patches/0001-better-workspace-0.44.1-custom.patch');
+const dialogStart = js.indexOf('function CustomizeDialog');
+const dialogBody = js.indexOf("E('div', { className: 'bw-modal-body' }", dialogStart);
+const previewAt = js.indexOf('bw-field-preview', dialogStart);
 
 const cases = [
-  ['global colorIconRailOnly pref exists', js.includes('colorIconRailOnly: false')],
-  ['customize dialog exposes the global switch', js.includes('custom.colorIconRailOnly') && js.includes('onColorIconRailOnlyChange')],
+  ['icon/rail colouring is permanent (no switch in the dialog)', !js.includes("t('custom.colorIconRailOnly')") && !js.includes('onColorIconRailOnlyChange') && js.includes("style['--bw-rail-color'] = color")],
   ['row styles publish icon and rail variables', js.includes('--bw-icon-color') && js.includes('--bw-rail-color')],
   ['session rail CSS is present', css.includes('.bw-session-body::before') && css.includes('--bw-session-rail-left')],
   ['glow/stroke implementation is gone', !/(STROKE_MAX|STROKE_PRESETS|GLOW_MAX|strokeStyleOf|previewStroke|bw-glow-row|bw-glow-value|bw-swatch-wide)/.test(js) && !/(bw-glow-row|bw-glow-value|bw-swatch-wide)/.test(css)],
-  ['21 locales carry the switch and hint', (locales.match(/'custom\.colorIconRailOnly':/g) || []).length === 21 && (locales.match(/'custom\.colorIconRailOnly\.hint':/g) || []).length === 21],
-  ['both READMEs document the switch', readme.includes('颜色只作用于图标和包含线') && readmeEn.includes('Color icons and rails only')],
+  ['21 locales carry the text colour field', (locales.match(/'custom\.textColor':/g) || []).length === 21 && js.includes("t('custom.textColor')")],
+  ['both READMEs document the permanent icon colouring and text colour', readme.includes('文字颜色') && readmeEn.includes('text color')],
   ['folder dialog edits the group background', js.includes('readGroupTone') && js.includes('custom.groupBg') && js.includes('custom.groupHue') && js.includes('groupToneColorOf')],
   ['group background exposes a hue strip', css.includes('.bw-hue-slider') && js.includes('bw-hue-slider')],
   ['all 21 locales label the group background', locales.split("'custom.groupBg':").length - 1 === 21 && locales.split("'custom.groupHue':").length - 1 === 21],
-  ['the live preview leads the dialog body', js.includes('bw-field-preview') && js.indexOf('bw-field-preview') < js.indexOf("t('custom.colorIconRailOnly')")],
+  ['the live preview leads the dialog body', previewAt > dialogBody && previewAt - dialogBody < 500],
   ['the font shadow option is gone', !js.includes("t('custom.shadow')") && !js.includes('shadow: src.shadow')],
   ['the emoji picker is gone', !js.includes("t('custom.icon.emoji')") && !js.includes('bw-emoji-panel')],
   ['replay patch covers the five shipped files', (patch.match(/^--- a\//gm) || []).length === 5],

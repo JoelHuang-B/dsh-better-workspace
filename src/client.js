@@ -1283,7 +1283,7 @@ window.__ModuleLoader__.load({
       // color, weight, shadow). The record is a LITERAL, not a spread of
       // DEFAULT_APPEARANCE: init() is eval-harness friendly (no cross-section
       // reference), and the smoke suite asserts the two stay in lockstep.
-      init: () => ({ expanded: {}, sessionsExpanded: {}, sessionGroups: {}, sessionOrder: {}, prefs: { compactChains: true, sessionLimit: 0, sessionAgeDays: 0, colorIconRailOnly: false, appearance: { color: '', weight: 0, shadow: false } }, styling: {}, groupBy: 'workspace-tree', orderBy: 'manual', archivedFilter: 'default', workspaceArchivedFilters: {}, workspaceGroupMode: 'disk', sessionTitleSlash: true, workspaceTitleSlash: false, ungroupedOpen: true, folders: { ws: {}, sess: {} }, folderOrder: {}, sessionGroupOrder: {} }),
+      init: () => ({ expanded: {}, sessionsExpanded: {}, sessionGroups: {}, sessionOrder: {}, prefs: { compactChains: true, sessionLimit: 0, sessionAgeDays: 0, appearance: { color: '', textColor: '', weight: 0 } }, styling: {}, groupBy: 'workspace-tree', orderBy: 'manual', archivedFilter: 'default', workspaceArchivedFilters: {}, workspaceGroupMode: 'disk', sessionTitleSlash: true, workspaceTitleSlash: false, ungroupedOpen: true, folders: { ws: {}, sess: {} }, folderOrder: {}, sessionGroupOrder: {} }),
       // NOTE: hydration REPLACES the state with the persisted whole value —
       // init defaults never merge. Every action must tolerate a missing key
       // (states persisted by older plugin versions lack sessionGroups), and
@@ -2208,16 +2208,17 @@ window.__ModuleLoader__.load({
 
     /* ------------------- appearance: defaults ------------------- */
 
-    // Appearance is colour + weight only. Glow, the text outline and the
-    // text shadow were retired — all three read as noise on a clean theme.
-    const DEFAULT_APPEARANCE = { color: '', weight: 0 }
-    const APPEARANCE_FIELDS = ['color', 'weight']
+    // Appearance is colour + text colour + weight. Glow, the text outline and
+    // the text shadow were retired — all three read as noise on a clean theme.
+    const DEFAULT_APPEARANCE = { color: '', textColor: '', weight: 0 }
+    const APPEARANCE_FIELDS = ['color', 'textColor', 'weight']
     // Persisted values arrive from older versions: unknown keys are ignored,
     // missing keys fall back to the default.
     const readAppearance = (raw) => {
       const src = raw && typeof raw === 'object' ? raw : {}
       return {
         color: typeof src.color === 'string' ? src.color : '',
+        textColor: /^#[0-9a-f]{6}$/i.test(String(src.textColor || '')) ? src.textColor : '',
         weight: Number(src.weight) || 0,
       }
     }
@@ -3016,7 +3017,7 @@ window.__ModuleLoader__.load({
      * actually renders one — the folder glyph. v0.45.0 retired glow and the
      * text outline; the dialog also carries the global icon/rail-only switch.
      */
-    function AppearanceControls({ value, onChange, allowIcon, colorIconRailOnly, hidePreview, t }) {
+    function AppearanceControls({ value, onChange, allowIcon, hidePreview, t }) {
       const appearance = readAppearance(value)
       // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
       // controls must show/preview the colour that token paints right now.
@@ -3025,6 +3026,7 @@ window.__ModuleLoader__.load({
       // in the draft, so committing without touching the colour keeps the token
       // (and with it the theme-following behaviour).
       const color = resolveColorValue(appearance.color || '')
+      const textColor = appearance.textColor
       const weight = appearance.weight
       const iconMode = value && value.icon ? value.icon : 'solid'
       // The glyph this choice actually resolves to on THIS host: a value saved
@@ -3074,6 +3076,34 @@ window.__ModuleLoader__.load({
           ),
         ),
         E('div', { className: 'bw-field' },
+          t('custom.textColor'),
+          E('div', { className: 'bw-dialog-input-row' },
+            E('button', {
+              type: 'button',
+              className: cls('bw-swatch', !textColor && 'bw-swatch-active'),
+              style: { background: 'var(--dsw-alias-label-primary, #e6e6e6)' },
+              'aria-label': t('custom.textColor.default'),
+              title: t('custom.textColor.default'),
+              onClick: () => patch({ textColor: '' }),
+            }),
+            SWATCHES.filter((swatch) => swatch !== '').map((swatch) => E('button', {
+              key: swatch,
+              type: 'button',
+              className: cls('bw-swatch', textColor === swatch && 'bw-swatch-active'),
+              style: { background: swatch },
+              'aria-label': swatch,
+              onClick: () => patch({ textColor: swatch }),
+            })),
+            E('input', {
+              type: 'color',
+              className: 'bw-color-input',
+              value: textColor || '#ffffff',
+              'aria-label': t('custom.textColor'),
+              onChange: (e) => patch({ textColor: e.target.value }),
+            }),
+          ),
+        ),
+        E('div', { className: 'bw-field' },
           t('custom.weight'),
           E('div', { className: 'bw-seg' },
             [400, 500, 600, 700].map((wt) => E('button', {
@@ -3105,9 +3135,9 @@ window.__ModuleLoader__.load({
           E('div', {
             className: 'bw-preview',
             style: {
-              ...(colorIconRailOnly ? null : { color: color || undefined }),
+              ...(textColor ? { color: textColor } : null),
               fontWeight: weight > 0 ? weight : undefined,
-              ...(colorIconRailOnly && color ? { '--bw-preview-icon-color': color } : null),
+              ...(color ? { '--bw-preview-icon-color': color } : null),
             },
           },
             allowIcon ? E('span', { className: 'bw-preview-icon' }, iconOf(iconMode, true)) : null,
@@ -3123,7 +3153,7 @@ window.__ModuleLoader__.load({
      * solid icon) clears the row's entry instead of pinning a redundant copy;
      * Reset removes the entry outright.
      */
-    function CustomizeDialog({ open, seedKey, initial, toneEntry, globalTone, onGlobalToneChange, defaults, kind, onChange, onReset, onClose, colorIconRailOnly, onColorIconRailOnlyChange, t }) {
+    function CustomizeDialog({ open, seedKey, initial, toneEntry, globalTone, onGlobalToneChange, defaults, kind, onChange, onReset, onClose, t }) {
       // Icons render only for workspace / workspace-folder rows. Session rows
       // already carry the official status dot (pending/running/done) in the
       // leading slot, and session sub-group rows have no icon either — so the
@@ -3173,6 +3203,7 @@ window.__ModuleLoader__.load({
       const commit = () => {
         const entry = {
           color: draft.color,
+          textColor: draft.textColor || undefined,
           weight: draft.weight > 0 ? draft.weight : undefined,
           ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
         }
@@ -3238,28 +3269,12 @@ window.__ModuleLoader__.load({
               E('span', {
                 className: 'bw-preview-label',
                 style: {
-                  color: draft.color ? resolveColorValue(draft.color) : undefined,
+                  color: draft.textColor || undefined,
                   fontWeight: draft.weight > 0 ? draft.weight : undefined,
                 },
               }, t('custom.preview.sample')),
             ),
           ),
-          E('div', { className: 'bw-setting-row' },
-            E('div', { className: 'bw-setting-label' }, t('custom.colorIconRailOnly')),
-            E('button', {
-              type: 'button',
-              role: 'switch',
-              'aria-checked': colorIconRailOnly === true,
-              'aria-label': t('custom.colorIconRailOnly'),
-              className: cls('bw-switch', colorIconRailOnly === true && 'bw-switch-on'),
-              onClick: () => {
-                if (typeof onColorIconRailOnlyChange === 'function') {
-                  onColorIconRailOnlyChange(!(colorIconRailOnly === true))
-                }
-              },
-            }, E('span', { className: 'bw-switch-thumb' })),
-          ),
-          E('div', { className: 'bw-hint' }, t('custom.colorIconRailOnly.hint')),
           allowGroupTone ? E('div', { className: 'bw-group-tone' },
             E('div', { className: 'bw-setting-label' }, t('custom.groupBg')),
             E('div', { className: 'bw-range-row' },
@@ -3393,7 +3408,6 @@ window.__ModuleLoader__.load({
             // (issue #9: the old spelling made the icon grid a no-op).
             onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
             allowIcon,
-            colorIconRailOnly: colorIconRailOnly === true,
             hidePreview: true,
             t,
           }),
@@ -3630,7 +3644,6 @@ window.__ModuleLoader__.load({
             value: appearance,
             onChange: (patch) => setAppearance({ ...appearance, ...patch }),
             allowIcon: false,
-            colorIconRailOnly: prefs.colorIconRailOnly === true,
             t,
           }),
           E('div', { style: { marginTop: 10 } },
@@ -4104,9 +4117,9 @@ window.__ModuleLoader__.load({
       // Auto color + icon for new items (v0.24.0). Default OFF: absent key =
       // off, so every existing snapshot keeps its behavior untouched.
       const autoStyle = prefsMap.autoStyle === true
-      // Global icon/rail mode (v0.45.0): ON paints custom colors on glyphs and
-      // the session rail while labels keep the theme's default white.
-      const colorIconRailOnly = prefsMap.colorIconRailOnly === true
+      // Icon + rail colouring is permanent (v0.46.0): the switch is gone, custom
+      // colours always paint the glyphs and the session rail, and labels keep
+      // the theme default unless a row sets its own text colour.
       // Subscribe the ROW renderer to the theme flip (v0.25.0 P1): resolving a
       // stored `auto:N` token reads the live theme, but a read alone never
       // repaints — without this subscription the rows kept the light pool after
@@ -4567,21 +4580,16 @@ window.__ModuleLoader__.load({
         // same value, but only the subscription guarantees the repaint.
         const color = colorOf(key)
         const weight = Number(appearance.weight) || 0
-        const shadow = appearance.shadow === true
+        const textColor = appearance.textColor
         const style = {}
         if (color) {
-          // The glyph always follows the row colour; the global mode only
-          // decides whether the LABEL keeps the theme default and whether the
-          // session rail inherits the colour.
+          // Colour always paints the glyph and the session rail; the label keeps
+          // the theme default unless the row sets its own text colour.
           style['--bw-icon-color'] = color
-          if (colorIconRailOnly) {
-            style['--bw-rail-color'] = color
-          } else {
-            style.color = color
-          }
+          style['--bw-rail-color'] = color
         }
+        if (textColor) style.color = textColor
         if (weight > 0) style.fontWeight = weight
-        if (shadow) style.textShadow = '1px 1px 2px rgba(0,0,0,.85)'
         return Object.keys(style).length > 0 ? style : null
       }
       const hueOfColor = (value) => {
@@ -7076,7 +7084,7 @@ window.__ModuleLoader__.load({
             className: 'bw-session-body',
             style: {
               '--bw-session-rail-left': (16 + depth * 12) + 'px',
-              ...(colorIconRailOnly && wsColor ? { '--bw-rail-color': wsColor } : null),
+              ...(wsColor ? { '--bw-rail-color': wsColor } : null),
             },
           }, ...sessionRows))
         }
@@ -8168,10 +8176,6 @@ window.__ModuleLoader__.load({
           onChange: (style) => { if (customize) shared.setStyling(customize.entryKey, style) },
           onReset: () => { if (customize) shared.setStyling(customize.entryKey, null) },
           onClose: () => setCustomize(null),
-          colorIconRailOnly: prefsMap.colorIconRailOnly === true,
-          onColorIconRailOnlyChange: (next) => {
-            if (actions && typeof actions.setPref === 'function') actions.setPref('colorIconRailOnly', next === true)
-          },
           t,
         }),
         E(ui.Modal, {
