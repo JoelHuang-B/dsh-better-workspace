@@ -76,9 +76,8 @@
       "optional": true
     }
   },
-  "homepage": "https://github.com/KannaKuron/dsh-better-workspace",
   "bugs": {
-    "url": "https://github.com/KannaKuron/dsh-better-workspace/issues"
+    "url": "https://github.com/JoelHuang-B/dsh-better-workspace/issues"
   },
   "icon": "./icon.svg",
   "devDependencies": {
