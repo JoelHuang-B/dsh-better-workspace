@@ -17,7 +17,11 @@ echo
 mkdir -p dist
 pnpm pack --pack-destination dist
 
-TGZ="$(ls -t dist/dsh-better-workspace-custom-*.tgz | head -1)"
+# Derive the exact filename from the manifest: `ls -t` proved unreliable on
+# this host (it listed an older tarball as newest), and a wrong pick silently
+# reports the previous build's hash and contents.
+VERSION="$(node -p "require('./package.json').version")"
+TGZ="dist/dsh-better-workspace-custom-${VERSION}.tgz"
 echo
 echo "tarball: $TGZ"
 sha256sum "$TGZ"
