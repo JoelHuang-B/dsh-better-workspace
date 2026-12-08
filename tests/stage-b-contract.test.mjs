@@ -15,7 +15,7 @@ const cases = [
   ['group header brightness ladder exists', ['headAt(0)', 'headAt(3)', 'headAt(6)', 'headAt(9)'].every((s) => js.includes(s))],
   ['group box exposes active state', js.includes("'data-group-active': groupActive")],
   ['active workspace name row shares the block fill', css.includes('.bw-ws-block.bw-ws-active .bw-container-row.bw-row-current{background:transparent!important}')],
-  ['selected session is the brightest rung', css.includes('.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current') && css.includes(' 16%,transparent')],
+  ['selected session is the brightest rung', css.includes('.bw-ws-block.bw-ws-active .bw-session-row.bw-row-current') && css.includes(' 13%,transparent')],
   ['group header gets the bw-group-head class', js.includes("groupHead && 'bw-group-head'")],
   ['session hover is 3%', css.includes('.bw-session-row:not(.bw-row-current):hover') && css.includes(' 3%,transparent')],
   ['group header CSS variables are wired', ['--bw-group-head-base', '--bw-group-head-hover', '--bw-group-head-active', '--bw-group-head-active-hover'].every((s) => css.includes(s))],
