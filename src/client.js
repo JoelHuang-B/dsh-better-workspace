@@ -3116,8 +3116,8 @@ window.__ModuleLoader__.load({
                 textColor: '',
               }),
             }),
-            E('span', { className: 'bw-range-value' },
-              textHue === null ? t('custom.none') : t('custom.textHue') + ' ' + textHue + '°'),
+            E('span', { className: 'bw-range-value bw-hue-value' },
+              t('custom.textHue') + ' ' + (textHue === null ? 0 : textHue) + '°'),
             E('button', {
               type: 'button',
               className: cls('bw-seg-btn', textHue === null && 'bw-seg-btn-active'),
@@ -3357,7 +3357,7 @@ window.__ModuleLoader__.load({
                   }))
                 },
               }),
-              E('span', { className: 'bw-range-value' }, t('custom.groupHue') + ' ' + hueShown + '°'),
+              E('span', { className: 'bw-range-value bw-hue-value' }, t('custom.groupHue') + ' ' + hueShown + '°'),
               E('button', {
                 type: 'button',
                 className: cls('bw-seg-btn', tone.bg === '' && 'bw-seg-btn-active'),

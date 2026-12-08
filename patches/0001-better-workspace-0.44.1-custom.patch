@@ -1,5 +1,5 @@
 diff --git a/src/client.js b/src/client.js
-index 9d21dbd..6417689 100644
+index 9d21dbd..b16b9cf 100644
 --- a/src/client.js
 +++ b/src/client.js
 @@ -1,5 +1,5 @@
@@ -498,8 +498,8 @@ index 9d21dbd..6417689 100644
 +              }),
              }),
 -            E('span', { className: 'bw-glow-value' }, glow === 0 ? t('custom.none') : glow + 'px'),
-+            E('span', { className: 'bw-range-value' },
-+              textHue === null ? t('custom.none') : t('custom.textHue') + ' ' + textHue + '°'),
++            E('span', { className: 'bw-range-value bw-hue-value' },
++              t('custom.textHue') + ' ' + (textHue === null ? 0 : textHue) + '°'),
 +            E('button', {
 +              type: 'button',
 +              className: cls('bw-seg-btn', textHue === null && 'bw-seg-btn-active'),
@@ -826,7 +826,7 @@ index 9d21dbd..6417689 100644
 +                  }))
 +                },
 +              }),
-+              E('span', { className: 'bw-range-value' }, t('custom.groupHue') + ' ' + hueShown + '°'),
++              E('span', { className: 'bw-range-value bw-hue-value' }, t('custom.groupHue') + ' ' + hueShown + '°'),
 +              E('button', {
 +                type: 'button',
 +                className: cls('bw-seg-btn', tone.bg === '' && 'bw-seg-btn-active'),
@@ -2108,7 +2108,7 @@ index 4f2e80b..32581e8 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..0fd44dd 100644
+index 21b7b2c..46e941d 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -2233,7 +2233,7 @@ index 21b7b2c..0fd44dd 100644
        '.bw-session-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary,#e6e6e6);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row{font-size:14px;line-height:20px;color:var(--dsw-alias-label-tertiary,#9a9a9a);height:var(--bw-session-h,32px)}',
        '.bw-sgroup-row:hover{color:var(--dsw-alias-label-secondary,#b8b8b8)}',
-@@ -204,9 +252,20 @@ window.__ModuleLoader__.load({
+@@ -204,9 +252,21 @@ window.__ModuleLoader__.load({
        '.bw-toast-close{flex:none;width:20px;height:20px;border:none;background:transparent;color:inherit;border-radius:var(--dsw-radius-xs,4px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.75}',
        '.bw-toast-close:hover{opacity:1;background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.15))}',
        '.bw-swatch{width:20px;height:20px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));cursor:pointer;flex:none;background:transparent;padding:0}',
@@ -2251,11 +2251,12 @@ index 21b7b2c..0fd44dd 100644
 +      '.bw-hue-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--dsw-alias-border-l2,rgba(0,0,0,.35));box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}',
 +      '.bw-hue-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--dsw-alias-border-l2,rgba(0,0,0,.35));cursor:pointer}',
 +      '.bw-range-value{flex:none;min-width:40px;text-align:right;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-tertiary,#9a9a9a)}',
++      '.bw-hue-value{width:64px;min-width:64px}',
 +      '.bw-group-preview{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));border-radius:8px;font-size:12px;color:var(--dsw-alias-label-secondary,#b8b8b8)}',
        '.bw-seg{display:flex;gap:6px;flex-wrap:wrap}',
        '.bw-seg-btn{height:24px;padding:0 10px;border-radius:var(--dsw-radius-sm,6px);border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.25));background:transparent;color:var(--dsw-alias-label-secondary,#b8b8b8);font-size:12px;cursor:pointer;font-family:inherit}',
        '.bw-seg-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.12))}',
-@@ -287,12 +346,11 @@ window.__ModuleLoader__.load({
+@@ -287,12 +347,11 @@ window.__ModuleLoader__.load({
        '.bw-btn:disabled{opacity:.5;cursor:default}',
  '.bw-error-text{font-size:13px;color:var(--dsw-alias-state-error-primary,#f85149);word-break:break-all;max-width:380px}',
        '.bw-dialog-input-row{display:flex;gap:6px;align-items:center}',
