@@ -1283,7 +1283,7 @@ window.__ModuleLoader__.load({
       // color, weight, shadow). The record is a LITERAL, not a spread of
       // DEFAULT_APPEARANCE: init() is eval-harness friendly (no cross-section
       // reference), and the smoke suite asserts the two stay in lockstep.
-      init: () => ({ expanded: {}, sessionsExpanded: {}, sessionGroups: {}, sessionOrder: {}, prefs: { compactChains: true, sessionLimit: 0, sessionAgeDays: 0, appearance: { color: '', textColor: '', weight: 0 } }, styling: {}, groupBy: 'workspace-tree', orderBy: 'manual', archivedFilter: 'default', workspaceArchivedFilters: {}, workspaceGroupMode: 'disk', sessionTitleSlash: true, workspaceTitleSlash: false, ungroupedOpen: true, folders: { ws: {}, sess: {} }, folderOrder: {}, sessionGroupOrder: {} }),
+      init: () => ({ expanded: {}, sessionsExpanded: {}, sessionGroups: {}, sessionOrder: {}, prefs: { compactChains: true, sessionLimit: 0, sessionAgeDays: 0, appearance: { color: '', weight: 0 } }, styling: {}, groupBy: 'workspace-tree', orderBy: 'manual', archivedFilter: 'default', workspaceArchivedFilters: {}, workspaceGroupMode: 'disk', sessionTitleSlash: true, workspaceTitleSlash: false, ungroupedOpen: true, folders: { ws: {}, sess: {} }, folderOrder: {}, sessionGroupOrder: {} }),
       // NOTE: hydration REPLACES the state with the persisted whole value —
       // init defaults never merge. Every action must tolerate a missing key
       // (states persisted by older plugin versions lack sessionGroups), and
@@ -2210,8 +2210,8 @@ window.__ModuleLoader__.load({
 
     // Appearance is colour + text colour + weight. Glow, the text outline and
     // the text shadow were retired — all three read as noise on a clean theme.
-    const DEFAULT_APPEARANCE = { color: '', textColor: '', textHue: null, textLightness: 80, textSaturation: 20, weight: 0 }
-    const APPEARANCE_FIELDS = ['color', 'textColor', 'textHue', 'textLightness', 'textSaturation', 'weight']
+    const DEFAULT_APPEARANCE = { color: '', colorHue: null, colorLightness: 55, colorSaturation: 70, weight: 0 }
+    const APPEARANCE_FIELDS = ['color', 'colorHue', 'colorLightness', 'colorSaturation', 'weight']
     const pctOr = (value, fallback) => {
       const n = Number(value)
       return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback
@@ -2226,21 +2226,20 @@ window.__ModuleLoader__.load({
       const src = raw && typeof raw === 'object' ? raw : {}
       return {
         color: typeof src.color === 'string' ? src.color : '',
-        textColor: /^#[0-9a-f]{6}$/i.test(String(src.textColor || '')) ? src.textColor : '',
-        textHue: hueOrNull(src.textHue),
-        textLightness: pctOr(src.textLightness, 80),
-        textSaturation: pctOr(src.textSaturation, 20),
+        colorHue: hueOrNull(src.colorHue),
+        colorLightness: pctOr(src.colorLightness, 55),
+        colorSaturation: pctOr(src.colorSaturation, 70),
         weight: Number(src.weight) || 0,
       }
     }
-    // Text colour derives from hue + lightness + saturation; the legacy hex
+    // Icon colour derives from hue + lightness + saturation; the legacy hex
     // field still wins when no hue was ever picked.
-    const textColorOf = (appearance) => {
+    const iconColorOf = (appearance) => {
       const a = appearance || {}
-      if (a.textHue !== null && a.textHue !== undefined) {
-        return 'hsl(' + a.textHue + ' ' + pctOr(a.textSaturation, 20) + '% ' + pctOr(a.textLightness, 80) + '%)'
+      if (a.colorHue !== null && a.colorHue !== undefined) {
+        return 'hsl(' + a.colorHue + ' ' + pctOr(a.colorSaturation, 70) + '% ' + pctOr(a.colorLightness, 55) + '%)'
       }
-      return typeof a.textColor === 'string' ? a.textColor : ''
+      return typeof a.color === 'string' ? a.color : ''
     }
     // A row's own entry overrides the default appearance FIELD BY FIELD.
     const mergeAppearance = (base, entry) => {
@@ -3037,119 +3036,90 @@ window.__ModuleLoader__.load({
      * actually renders one — the folder glyph. v0.45.0 retired glow and the
      * text outline; the dialog also carries the global icon/rail-only switch.
      */
-    function AppearanceControls({ value, onChange, allowIcon, hidePreview, t }) {
+    function AppearanceControls({ value, onChange, allowIcon, allowColor = true, hidePreview, t }) {
       const appearance = readAppearance(value)
-      const [textOpen, setTextOpen] = React.useState(false)
+      
       // Subscribe to the theme flip: a row may carry an `auto:N` token, and the
       // controls must show/preview the colour that token paints right now.
       useAutoThemeDark()
       // Displayed/every control below uses the RESOLVED hex; the raw value stays
       // in the draft, so committing without touching the colour keeps the token
       // (and with it the theme-following behaviour).
-      const color = resolveColorValue(appearance.color || '')
-      const textHue = appearance.textHue
-      const textLightness = appearance.textLightness
-      const textSaturation = appearance.textSaturation
-      const textColor = textColorOf(appearance)
+      const iconHue = appearance.colorHue
+      const iconLightness = appearance.colorLightness
+      const iconSaturation = appearance.colorSaturation
+      const color = resolveColorValue(iconColorOf(appearance))
+      // Legacy rows only carry a hex; show the hue it stands for so the slider
+      // starts where the glyph actually is, not at zero.
+      const iconHueShown = iconHue !== null ? iconHue : (color ? hueOfHex(color) : null)
+      const [iconOpen, setIconOpen] = React.useState(false)
       const weight = appearance.weight
       const iconMode = value && value.icon ? value.icon : 'solid'
       // The glyph this choice actually resolves to on THIS host: a value saved
       // before the host renamed its icon set still highlights a real cell.
       const activeGlyph = resolveIconName(iconMode)
       const patch = (next) => { if (typeof onChange === 'function') onChange(next) }
-      const channels = colorToRgb(color)
-      const setChannel = (index, raw) => {
-        const n = Math.max(0, Math.min(255, parseInt(raw, 10) || 0))
-        const base = channels || [0, 0, 0]
-        const next = base.slice()
-        next[index] = n
-        patch({ color: rgbToHex(next[0], next[1], next[2]) })
-      }
+      
       return E('div', { className: 'bw-appearance' },
-        E('div', { className: 'bw-field bw-field-card' },
+        allowColor ? E('div', { className: 'bw-field bw-field-card' },
           t('custom.color'),
-          E('div', { className: 'bw-dialog-input-row' },
-            
-            E('input', {
-              type: 'color',
-              className: 'bw-color-input',
-              value: color || '#5b8def',
-              onChange: (e) => patch({ color: e.target.value }),
-            }),
-          ),
-          E('div', { className: 'bw-rgb-row' },
-            ['R', 'G', 'B'].map((label, index) => E('label', { key: label, className: 'bw-rgb-label' },
-              label,
-              E('input', {
-                type: 'number',
-                className: 'bw-rgb-input',
-                min: 0,
-                max: 255,
-                value: channels ? channels[index] : '',
-                placeholder: '—',
-                onChange: (e) => setChannel(index, e.target.value),
-              }),
-            )),
-          ),
-        ),
-        E('div', { className: 'bw-field bw-field-card' },
-          t('custom.textColor'),
           E('div', { className: 'bw-range-row' },
             E('input', {
               type: 'range',
               className: 'bw-slider bw-hue-slider',
               min: 0,
               max: 359,
-              value: textHue === null ? 0 : textHue,
-              'aria-label': t('custom.textHue'),
+              value: iconHueShown === null ? 0 : iconHueShown,
+              'aria-label': t('custom.groupHue'),
               onChange: (e) => patch({
-                textHue: Number(e.target.value),
-                textLightness,
-                textSaturation,
-                textColor: '',
+                colorHue: Number(e.target.value),
+                colorLightness: iconLightness,
+                colorSaturation: iconSaturation,
+                color: '',
               }),
             }),
             E('span', { className: 'bw-range-value bw-hue-value' },
-              t('custom.groupHue') + ' ' + (textHue === null ? 0 : textHue) + '°'),
+              t('custom.groupHue') + ' ' + (iconHueShown === null ? 0 : iconHueShown) + '°'),
             E('button', {
               type: 'button',
-              className: cls('bw-seg-btn', textHue === null && 'bw-seg-btn-active'),
-              onClick: () => patch({ textHue: null, textColor: '' }),
+              className: cls('bw-seg-btn', iconHue === null && 'bw-seg-btn-active'),
+              onClick: () => patch({ colorHue: null, color: '' }),
             }, t('custom.none')),
           ),
           E('button', {
             type: 'button',
             className: 'bw-more-toggle',
-            'aria-expanded': textOpen,
-            onClick: () => setTextOpen((open) => !open),
-          }, textOpen ? t('custom.less') : t('custom.more')),
-          textOpen ? E('div', { className: 'bw-tone-more' },
+            'aria-expanded': iconOpen,
+            onClick: () => setIconOpen((open) => !open),
+          }, iconOpen ? t('custom.less') : t('custom.more')),
+          iconOpen ? E('div', { className: 'bw-tone-more' },
             E('div', { className: 'bw-range-row' },
-              E('span', { className: 'bw-range-label' }, t('custom.textLightness')),
+              E('span', { className: 'bw-range-label' }, t('custom.groupLightness')),
               E('input', {
                 type: 'range',
                 className: 'bw-slider',
                 min: 0,
                 max: 100,
-                value: textLightness,
-                onChange: (e) => patch({ textLightness: Number(e.target.value), textHue: textHue === null ? 0 : textHue }),
+                value: iconLightness,
+                onChange: (e) => patch({ colorLightness: Number(e.target.value), colorHue: iconHue === null ? 0 : iconHue }),
               }),
-              E('span', { className: 'bw-range-value' }, textLightness + '%'),
+              E('span', { className: 'bw-range-value' }, iconLightness + '%'),
             ),
             E('div', { className: 'bw-range-row' },
-              E('span', { className: 'bw-range-label' }, t('custom.textSaturation')),
+              E('span', { className: 'bw-range-label' }, t('custom.groupSaturation')),
               E('input', {
                 type: 'range',
                 className: 'bw-slider',
                 min: 0,
                 max: 100,
-                value: textSaturation,
-                onChange: (e) => patch({ textSaturation: Number(e.target.value), textHue: textHue === null ? 0 : textHue }),
+                value: iconSaturation,
+                onChange: (e) => patch({ colorSaturation: Number(e.target.value), colorHue: iconHue === null ? 0 : iconHue }),
               }),
-              E('span', { className: 'bw-range-value' }, textSaturation + '%'),
+              E('span', { className: 'bw-range-value' }, iconSaturation + '%'),
             ),
           ) : null,
-        ),
+        ) : null,
+        
         E('div', { className: 'bw-field bw-field-card' },
           t('custom.weight'),
           E('div', { className: 'bw-seg' },
@@ -3182,7 +3152,6 @@ window.__ModuleLoader__.load({
           E('div', {
             className: 'bw-preview',
             style: {
-              ...(textColor ? { color: textColor } : null),
               fontWeight: weight > 0 ? weight : undefined,
               ...(color ? { '--bw-preview-icon-color': color, '--bw-preview-rail-color': color } : null),
             },
@@ -3252,11 +3221,12 @@ window.__ModuleLoader__.load({
       )
       const commit = () => {
         const entry = {
-          color: draft.color,
-          textColor: draft.textHue === null ? (draft.textColor || undefined) : undefined,
-          textHue: draft.textHue === null ? undefined : draft.textHue,
-          textLightness: draft.textHue === null ? undefined : draft.textLightness,
-          textSaturation: draft.textHue === null ? undefined : draft.textSaturation,
+          ...(kind === 'folder' ? {} : {
+            color: draft.colorHue === null ? draft.color : '',
+            colorHue: draft.colorHue === null ? undefined : draft.colorHue,
+            colorLightness: draft.colorHue === null ? undefined : draft.colorLightness,
+            colorSaturation: draft.colorHue === null ? undefined : draft.colorSaturation,
+          }),
           weight: draft.weight > 0 ? draft.weight : undefined,
           ...(allowIcon ? { icon: draft.icon || 'solid' } : {}),
         }
@@ -3320,14 +3290,15 @@ window.__ModuleLoader__.load({
                   background: previewColor || undefined,
                   borderRadius: tone.radius + 'px',
                 } : null),
-                ...(resolveColorValue(draft.color || '') ? { '--bw-preview-rail-color': resolveColorValue(draft.color || '') } : null),
+                ...(allowGroupTone && tone.bg !== '' && tone.hue !== null
+                  ? { '--bw-preview-icon-color': 'hsl(' + tone.hue + ' ' + Math.min(100, tone.saturation + 45) + '% ' + Math.min(92, tone.lightness + 30) + '%)' }
+                  : (resolveColorValue(iconColorOf(draft)) ? { '--bw-preview-icon-color': resolveColorValue(iconColorOf(draft)), '--bw-preview-rail-color': resolveColorValue(iconColorOf(draft)) } : null)),
               },
             },
               isSessionPreview ? null : E('span', { className: 'bw-preview-icon' }, iconOf(draft.icon || 'solid', true)),
               E('span', {
                 className: 'bw-preview-label',
                 style: {
-                  color: textColorOf(draft) || undefined,
                   fontWeight: draft.weight > 0 ? draft.weight : previewWeight,
                 },
               }, t('custom.preview.sample')),
@@ -3497,6 +3468,7 @@ window.__ModuleLoader__.load({
             // (issue #9: the old spelling made the icon grid a no-op).
             onChange: (patch) => setDraft((prev) => ({ ...readAppearance(prev), ...patch, icon: patch.icon || prev.icon || 'solid' })),
             allowIcon,
+            allowColor: kind !== 'folder',
             hidePreview: true,
             t,
           }),
@@ -4679,28 +4651,35 @@ window.__ModuleLoader__.load({
       const appearanceOf = (key) => mergeAppearance(defaultAppearance, styleEntry(key))
       // The resolved custom colour, independent of how it is painted. Used by
       // the workspace hover tint and by the icon/rail-only mode.
-      const colorOf = (key) => resolveColorValue(appearanceOf(key).color || '', autoDarkTheme)
+      const colorOf = (key) => resolveColorValue(iconColorOf(appearanceOf(key)) || '', autoDarkTheme)
       const rowStyleOf = (key) => {
         const appearance = appearanceOf(key)
         // `auto:N` tokens resolve against the LIVE theme here, which is what makes
         // a theme flip re-colour every auto-assigned row. `autoDarkTheme` is the
         // subscribed snapshot, passed explicitly: reading the DOM would give the
         // same value, but only the subscription guarantees the repaint.
-        const color = colorOf(key)
+                let color = colorOf(key)
         // Kind defaults (v0.55): groups bold, workspaces semibold, sessions
         // regular. A stored weight or the settings default still wins.
         const kind = String(key || '').split(':')[0]
+        // Groups do not own an icon colour: their glyph is derived from the
+        // background hue, pushed far more vivid and brighter than the fill.
+        if (kind === 'folder') {
+          const entry = styleEntry(key)
+          const tone = readGroupTone(entry, readGlobalTone(prefsMap.groupTone))
+          color = tone.bg !== '' && tone.hue !== null
+            ? resolveColorValue('hsl(' + tone.hue + ' ' + Math.min(100, tone.saturation + 45) + '% ' + Math.min(92, tone.lightness + 30) + '%)', autoDarkTheme)
+            : ''
+        }
         const kindWeight = kind === 'folder' ? 700 : kind === 'workspace' ? 600 : kind === 'session' || kind === 'sgroup' ? 400 : 0
         const weight = Number(appearance.weight) || kindWeight
-        const textColor = textColorOf(appearance)
         const style = {}
         if (color) {
           // Colour always paints the glyph and the session rail; the label keeps
-          // the theme default unless the row sets its own text colour.
+          // the theme default so custom text colours never leak into a row.
           style['--bw-icon-color'] = color
           style['--bw-rail-color'] = color
         }
-        if (textColor) style.color = textColor
         if (weight > 0) style.fontWeight = weight
         return Object.keys(style).length > 0 ? style : null
       }

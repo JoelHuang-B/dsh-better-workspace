@@ -68,7 +68,7 @@ def main() -> int:
     results.append(check("icon/rail colouring is permanent (no switch)", "custom.colorIconRailOnly" not in js and "onColorIconRailOnlyChange" not in js and "style['--bw-rail-color'] = color" in js))
     results.append(check("icon/rail variable wiring", "--bw-icon-color" in js and "--bw-rail-color" in js and ".bw-session-body::before" in css))
     results.append(check("glow/stroke removed", not any(t in js for t in ("STROKE_MAX", "STROKE_PRESETS", "GLOW_MAX", "strokeStyleOf", "previewStroke")) and "bw-glow-row" not in css))
-    results.append(check("21 locale text colour keys", locales.count("'custom.textColor':") == 21 and "custom.textColor" in js))
+    results.append(check("21 locale icon colour keys", locales.count("'custom.color':") == 21 and "custom.color" in js))
 
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     results.append(check(
