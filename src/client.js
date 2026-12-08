@@ -4766,10 +4766,10 @@ window.__ModuleLoader__.load({
           + Math.max(0, Math.min(100, base + lift)) + '% / '
           + (Math.max(0, Math.min(100, t.headOpacity)) / 100) + ')'
         const active = groupFillOf(key, HEAD_ACTIVE_LIFT, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
-        const activeHover = 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)'
+        const activeHover = groupFillOf(key, HEAD_ACTIVE_LIFT + 8, WS_ACTIVE_ALPHA, HEAD_ACTIVE_SAT)
         return {
           '--bw-group-head-base': headAt(0),
-          '--bw-group-head-hover': 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)',
+          '--bw-group-head-hover': headAt(12),
           '--bw-group-head-active': active || headAt(6),
           '--bw-group-head-active-hover': activeHover || headAt(9),
         }
