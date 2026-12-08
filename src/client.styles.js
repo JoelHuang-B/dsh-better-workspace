@@ -195,6 +195,10 @@ window.__ModuleLoader__.load({
       // cancels it, so text still starts and truncates where it did.
       '.bw-row-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;margin:-3px}',
       '.bw-session-row .bw-row-label{padding:0;margin:0 6px 0 10px}',
+      // CJK ink sits on the cap line with no descender, so an equal-box flex
+      // centre reads ~2px high inside the 38px row. Nudge the text line down
+      // optically so the glyphs sit in the middle of the selected card.
+      '.bw-session-row>.bw-row-label,.bw-session-row>.bw-row-time,.bw-session-row>.bw-row-run,.bw-session-row>.bw-pin-indicator{position:relative;top:2px}',
       /* Marquee: Chromium keeps painting the ellipsis at the right edge of a
          scrolling ellipsis element (engine behavior; official rows share it).
          Switch to clip while scrolling — the fade masks carry both edges and
