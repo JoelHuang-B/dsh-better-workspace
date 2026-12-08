@@ -25,6 +25,7 @@ const cases = [
   ['group header gets the bw-group-head class', js.includes("groupHead && 'bw-group-head'")],
   ['session hover is 3%', css.includes('.bw-session-row:not(.bw-row-current):hover') && css.includes(' 3%,transparent')],
   ['group header CSS variables are wired', ['--bw-group-head-base', '--bw-group-head-hover', '--bw-group-head-active', '--bw-group-head-active-hover'].every((s) => css.includes(s))],
+  ['session rail stops two thirds down the last row', css.includes('bottom:calc(var(--bw-session-h,32px) / 3)')],
   ['all 21 locales expose colorIconRailOnly', (locales.match(/'custom\.colorIconRailOnly':/g) || []).length === 21],
 ];
 
