@@ -7139,20 +7139,14 @@ window.__ModuleLoader__.load({
               ? 'color-mix(in srgb, ' + wsColor + ' 14%, transparent)'
               : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 10%, transparent)')
           : null
-        // The name row inside a selected block needs its own rung: sharing the
-        // block fill made the title look like it never lit up.
-        const wsActiveHead = wsActive
-          ? (groupKey && groupFillOf(groupKey, 30, 20))
-            || (wsColor
-              ? 'color-mix(in srgb, ' + wsColor + ' 20%, transparent)'
-              : 'color-mix(in srgb, var(--dsw-alias-label-primary, #fff) 14%, transparent)')
-          : null
+        // One flat rung for the whole block: the name row must not carry a
+        // brighter tier of its own, otherwise the title looks lit while the
+        // rest of the workspace does not.
         return [E('div', {
           key: 'wsblock-' + workspace.workspaceId,
           className: cls('bw-ws-block', wsActive && 'bw-ws-active', wsHoverTint && 'bw-ws-hover-tint'),
           style: {
             ...(wsActiveTint ? { backgroundColor: wsActiveTint } : null),
-            ...(wsActiveHead ? { '--bw-ws-active-head': wsActiveHead } : null),
             ...(wsHoverTint ? { '--bw-ws-hover-tint': wsHoverTint } : null),
           },
         }, ...rows)]
