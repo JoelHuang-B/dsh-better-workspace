@@ -58,7 +58,7 @@ window.__ModuleLoader__.load({
       '.bw-group-box>.bw-ws-block{margin:0;border-radius:0}',
       // Inside a group the selected block is a card with a little air around
       // it: the rows keep their exact layout, only the painted fill is inset.
-      '.bw-group-box>.bw-ws-block::before{inset:2px 3px 3px 3px;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}',
+      '.bw-group-box>.bw-ws-block::before{inset:0 3px 3px 3px;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}',
       '.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}',
       '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
       '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:transparent}',

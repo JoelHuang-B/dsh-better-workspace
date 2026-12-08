@@ -1761,7 +1761,7 @@ index 4f2e80b..823538c 100644
          'custom.preview': '即時預覽',
          'custom.preview.sample': '工作區範例',
 diff --git a/src/client.styles.js b/src/client.styles.js
-index 21b7b2c..dedc168 100644
+index 21b7b2c..c979074 100644
 --- a/src/client.styles.js
 +++ b/src/client.styles.js
 @@ -1,5 +1,5 @@
@@ -1792,7 +1792,7 @@ index 21b7b2c..dedc168 100644
 +      '.bw-group-box>.bw-ws-block{margin:0;border-radius:0}',
 +      // Inside a group the selected block is a card with a little air around
 +      // it: the rows keep their exact layout, only the painted fill is inset.
-+      '.bw-group-box>.bw-ws-block::before{inset:2px 3px 3px 3px;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}',
++      '.bw-group-box>.bw-ws-block::before{inset:0 3px 3px 3px;border-radius:2px 2px var(--dsw-radius-md,8px) var(--dsw-radius-md,8px)}',
 +      '.bw-ws-block.bw-ws-active::before{background-color:var(--bw-ws-active-tint,transparent)}',
 +      '.bw-ws-block.bw-ws-hover-tint:not(.bw-ws-active):hover::before{background-color:var(--bw-ws-hover-tint,transparent)}',
 +      '.bw-ws-block .bw-container-row:hover,.bw-ws-block .bw-container-row.menu-open{background:transparent}',
