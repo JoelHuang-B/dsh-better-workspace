@@ -22,7 +22,7 @@ Session rails, hover feedback, context menus, drag-and-drop ordering and groupin
 
 ```bash
 pnpm pack
-dsh plugin --profile desktop add "$PWD/dsh-better-workspace-custom-<version>.tgz"
+dsh plugin --profile desktop add "$PWD"/dsh-better-workspace-custom-*.tgz
 ```
 
 The tarball is a profile dependency, so keep it. To upgrade, remove the old version first, install the new one, then reload the page.
@@ -42,7 +42,7 @@ The colour model is hue-based: backgrounds and icons are described by hue plus l
 ```bash
 node --check src/*.js
 node --test tests/*.mjs
-python tools/preflight.py --pristine <pristine-0.44.1-dir>
+python tools/preflight.py --pristine ../pristine-0.44.1/package
 ```
 
 Patch and rebuild workflow: [MAINTENANCE.md](MAINTENANCE.md).
