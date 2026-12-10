@@ -73,7 +73,7 @@ def main() -> int:
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     results.append(check(
         "package identity",
-        pkg["name"] == "dsh-better-workspace-custom" and pkg["version"].startswith("0.44.1-custom."),
+        pkg["name"] == "dsh-better-workspace-custom" and bool(re.match(r"0\.44\.(1-custom\.\d+|2)$", pkg["version"])),
         pkg["name"] + "@" + pkg["version"],
     ))
     stale = re.compile(r"dsh-better-workspace(?!-custom)")
